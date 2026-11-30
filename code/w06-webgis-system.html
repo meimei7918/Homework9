@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>WebGIS 展示系統：繪圖、刪除與 Popup · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w06-code-webgis-system" data-type="code">
   <div class="page">
@@ -33,6 +33,18 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這是老師 11/19 更新的完整版。請按「新分頁開啟」src/index.html：先按「圖層列表」打開側邊欄，勾選套疊圖層；點機場捷運站會跳出資訊表；展開「繪圖」選 Point／LineString／Polygon 在地圖上畫，按 Edit 修改節點，按下載存成 GeoJSON；Alt＋點選圖徵後按 Delete 刪除。輸入資料是 src/data/ 的五個 GeoJSON（自行車站是 TWD97 座標，要靠 proj4 轉換）。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/index.html</code></td><td>導覽列、側邊欄三個區塊（圖層列表、資料查詢、繪圖）</td><td>版面同上一版，最後依序載入 map.js、main.js、draw.js</td><td>可操作的 WebGIS 介面</td></tr>
+          <tr><td><code>src/js/map.js</code></td><td>勾選圖層；點地圖上的點；讀 metro、taipei-metro、bike、metroline、county 五個 GeoJSON</td><td><code>proj4.defs('EPSG:3826', …)</code> 後 <code>ol.proj.proj4.register(proj4)</code>；每個圖層套樣式函式；<code>singleclick</code> 取得點到的圖徵，有 name 屬性才組資訊表放進 Overlay</td><td>各圖層用不同顏色符號；點機場捷運站跳出表格（其他圖層沒有 name 欄位所以不跳）</td></tr>
+          <tr><td><code>src/js/draw.js</code></td><td>選幾何類型後在地圖上點；Edit；下載；Alt＋點選＋Delete</td><td>依選擇建立 <code>ol.interaction.Draw</code> 畫到暫存圖層；Edit 加 Select＋Modify；下載把圖徵 <code>writeFeatures</code> 成 GeoJSON 字串做成 data: 連結；keydown 偵測 Delete（keyCode 46）刪除選到的圖徵</td><td>畫出的點線面、拖曳節點、下載 draw.geojson；資料圖層的點也刪得掉</td></tr>
+          <tr><td><code>src/js/main.js</code></td><td>側邊欄開關、視窗縮放</td><td>和上一版相同，切換 class 後 <code>map.updateSize()</code></td><td>地圖大小跟著版面調整</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>map.js 開頭：用 proj4 讓 OpenLayers 認得 TWD97</h3>

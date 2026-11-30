@@ -1,0 +1,21 @@
+<!-- 【說明】這個範例示範「透過自己的 PHP 代理（proxy）取得別人網站的資料」。
+     瀏覽器不能直接讀沒開 CORS 的別站資料，所以改成呼叫同一台伺服器上的 php1_proxy.php，由 PHP 去抓。
+     需要 PHP 伺服器：php -S localhost:8000，開 http://localhost:8000/getdatafp.html，結果在 Console（F12）。
+     這個檔只有 script，沒有 html、body 標籤，瀏覽器仍會自動補上，所以畫面是空白的。 -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script>
+  $.ajax({
+    // 【說明】url 寫的是自己的 PHP，而不是後面註解裡的外部網址；直接寫外部網址會被瀏覽器的同源政策擋下。
+    //   dataType:'json' 要求把回應當 JSON 解析；若 PHP 回傳空白或錯誤（500），就會進 error 印出 ajax error。
+    url: 'php1_proxy.php',   //https://mw.cbe.tw/receiver/info   
+    //type: 'POST',
+    dataType: 'json',
+    success: function(result){
+      console.log(result);
+    },
+    error: function(){
+      console.log('ajax error');
+    },
+  });
+</script>
+

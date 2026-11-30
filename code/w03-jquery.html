@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>jQuery 範例：選擇器、事件、特效、走訪、圖表、小專案 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w03-code-jquery" data-type="code">
   <div class="page">
@@ -31,6 +31,47 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>jQuery 範例大多是「按按鈕 → 改畫面」：輸入是點擊、滑鼠移動或表單欄位，程式在 <code>$(function(){ … })</code>（DOM 準備好）裡綁定事件，輸出是頁面上元素的變化，或印在 Console（F12）。AJAX 兩個檔需要老師的 PHP 伺服器；part2 是計時器、jQuery UI 與圖表函式庫；example 是記帳小專案的四個版本。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>script_jq/jq_jquery.html</code></td><td>無</td><td>從 CDN 載入 jQuery，在 <code>$(function(){ … })</code> 裡執行 <code>$("#para1").hide()</code></td><td>para1 被隱藏，代表 jQuery 有載入成功</td></tr>
+          <tr><td><code>script_jq/jq_jquery2.html</code></td><td>無</td><td>一段程式在 document ready 裡、一段在外面且寫在元素出現之前</td><td>para1 被隱藏，para2 還在：寫在外面的程式執行時元素還不存在</td></tr>
+          <tr><td><code>script_jq/jq_selector.html</code></td><td>點按鈕</td><td>用標籤、class、id、屬性選擇器找元素，<code>css()</code> 改樣式、<code>html()</code> 改內容，可以串接</td><td>對應的元素變色或換字</td></tr>
+          <tr><td><code>script_jq/jq_event.html</code></td><td>點擊、雙擊、滑鼠移入移出</td><td><code>click</code>、<code>dblclick</code>、<code>mouseenter</code>、<code>hover</code> 各綁一個處理函式</td><td>跳出 alert 或元素樣式改變</td></tr>
+          <tr><td><code>script_jq/jq_event2.html</code></td><td>點進／點出表單欄位</td><td><code>on()</code> 用物件一次綁多個事件；focus 時改背景、blur 時改回</td><td>正在輸入的欄位會變色，離開時恢復</td></tr>
+          <tr><td><code>script_jq/jq_effect.html</code></td><td>按 Hide、Show、toggle</td><td><code>hide()</code>、<code>show()</code>、<code>toggle()</code>、<code>slideToggle()</code></td><td>段落消失、出現或滑動收合</td></tr>
+          <tr><td><code>script_jq/jq_effect_animate.html</code></td><td>按 press me，動畫中按 stop</td><td><code>animate({CSS 屬性}, 時間)</code> 改變方塊大小與位置；<code>stop()</code> 中斷</td><td>方塊慢慢變大移動；按 stop 停在當下位置</td></tr>
+          <tr><td><code>script_jq/jq_get.html</code></td><td>在輸入框打字後按 press me</td><td><code>text()</code>、<code>html()</code>、<code>val()</code>、<code>attr()</code> 不帶參數 = 取值</td><td>Console 印出文字、含標籤的 HTML、輸入框的值與屬性</td></tr>
+          <tr><td><code>script_jq/jq_set.html</code></td><td>按 press me</td><td>同一組方法帶參數 = 設值</td><td>段落文字、HTML 與輸入框內容被換掉</td></tr>
+          <tr><td><code>script_jq/jq_append.html</code></td><td>按 Add contents／Add elements</td><td><code>prepend()</code> 把內容加在元素裡的最前面（同類還有 append、before、after）</td><td>清單前面多出新文字或新元素</td></tr>
+          <tr><td><code>script_jq/jq_remove.html</code></td><td>按 press me 或 remove</td><td><code>empty()</code> 只清空子元素；<code>remove()</code> 連元素本身一起刪</td><td>框框還在但內容清空，或整個框消失</td></tr>
+          <tr><td><code>script_jq/jq_addclass.html</code></td><td>按 press me</td><td>樣式寫在 &lt;style&gt;，jQuery 只用 <code>addClass</code>／<code>toggleClass</code> 加減 class 名稱</td><td>元素切換成另一種外觀</td></tr>
+          <tr><td><code>script_jq/jq_traversing.html</code></td><td>無（打開不同行的註解比較）；不要按 Submit</td><td>從某個元素往上找 <code>parent()</code>、<code>parents()</code>、<code>parentsUntil()</code>，把找到的祖先加紅框</td><td>紅框標出找到的範圍；按 Submit 會送到不存在的 processing.php 而出現 404</td></tr>
+          <tr><td><code>script_jq/jq_traversing_children.html</code></td><td>無</td><td><code>children()</code> 只找下一層；<code>find()</code> 往下找所有層</td><td>符合的子孫元素被框起來</td></tr>
+          <tr><td><code>script_jq/jq_traversing_next.html</code></td><td>無</td><td><code>next()</code> 找同一層的下一個元素</td><td>下一個兄弟元素被標示</td></tr>
+          <tr><td><code>script_jq/jq_traversing_filter.html</code></td><td>無</td><td><code>filter()</code> 留下符合條件者、<code>not()</code> 留下不符合者</td><td>只有被篩到的元素改變樣式</td></tr>
+          <tr><td><code>script_jq/jq_ajax1.html</code></td><td>無；結果在 Console</td><td>向 <code>demo.chiaoling.com/ajax001.php?demo=1&amp;b=2</code> 送 POST（data: id=123），沒有指定 dataType</td><td>Console 先印 Hello!!，再印 ajax error。原因不只是跨網域：ajax001.php 的回應標頭宣告是 JSON，內容卻是 print_r 的文字，jQuery 照標頭解析 JSON 失敗就進 error（W07 的 ajax 範例頁實際跑過）</td></tr>
+          <tr><td><code>script_jq/jq_ajax2.html</code></td><td>無</td><td>同上，但指定 <code>dataType:'json'</code>，伺服器用 json_encode 回傳</td><td>伺服器有回應且允許跨網域時，para1 顯示 1（<code>result.GET.demo</code>）；否則 Console 印 ajax error</td></tr>
+          <tr><td><code>part2/ass3_settimeout_easy.html</code></td><td>按兩顆按鈕</td><td><code>setTimeout</code> 延遲後執行一次；<code>setInterval</code> 每隔一段時間重複執行</td><td>一個只變一次，一個持續變化</td></tr>
+          <tr><td><code>part2/ass3_settimeout.html</code></td><td>按 press me、stop 等四顆按鈕</td><td>animate 10 秒長大，完成後的 callback 再用 setTimeout 等 2 秒移回；另一組按鈕開關 setInterval</td><td>方塊動畫；計時器持續更新直到按停止</td></tr>
+          <tr><td><code>part2/ass3_settimeout2.html</code></td><td>同上</td><td>animate 寫法不同，且 b3 綁了兩次 click</td><td>連按 b3 會重複開計時器，第二個計時器停不掉</td></tr>
+          <tr><td><code>part2/ass3_settimeout2-copy.html</code></td><td>同上</td><td>開計時器前先檢查是否已在跑，並記住每個計時器的編號</td><td>修正版：按停止一定能停</td></tr>
+          <tr><td><code>part2/ass3_jUI_datepicker.html</code></td><td>點輸入框、選日期；按 Click me</td><td><code>$('#datepicker').datepicker()</code> 把輸入框變成月曆；按鈕讀取選到的值</td><td>跳出月曆，選完日期填入輸入框；按鈕 alert 日期</td></tr>
+          <tr><td><code>part2/ass3_jUI_autocomplete.html</code></td><td>在輸入框打「物理」或「研究」</td><td><code>autocomplete({source: 陣列})</code>，每次輸入都比對陣列</td><td>下方列出含有該字的選項</td></tr>
+          <tr><td><code>part2/ass3_jUI_slider.html</code></td><td>拖動滑桿</td><td><code>slider()</code> 的 slide 事件回傳目前的值</td><td>Console 印出目前數值（<code>ui.value</code>）</td></tr>
+          <tr><td><code>part2/ass3_Chart.js.html</code></td><td>無</td><td>Chart.js 2.7.2 在 &lt;canvas&gt; 上畫圓餅圖，資料寫在 config</td><td>一個圓餅圖（Chart.js 重複載入兩次，不影響結果）</td></tr>
+          <tr><td><code>part2/ass3_HighCharts.html</code></td><td>滑鼠移到扇形上</td><td><code>Highcharts.chart('container', 設定)</code></td><td>附提示框的圓餅圖</td></tr>
+          <tr><td><code>part2/ass3_GoogleCharts.html</code></td><td>無</td><td>先載入 loader.js，<code>google.charts.load</code> 完成後在 callback 裡畫圖</td><td>Google 圓餅圖</td></tr>
+          <tr><td><code>part2/ass3_D3js.html</code></td><td>切換 Apples／Oranges 單選鈕</td><td>D3 v3 把資料綁到 SVG path，change 事件換資料後重畫</td><td>圓餅圖在兩組資料間變化</td></tr>
+          <tr><td><code>example/version-001.html</code></td><td>按「新增」、在對話框按 Save／Cancel</td><td>Bootstrap 4 modal 開關；還沒有存資料</td><td>只會開關對話框</td></tr>
+          <tr><td><code>example/version-002.html</code></td><td>在對話框輸入項目、金額後按 Save</td><td>讀取輸入框的值，組成一列 &lt;tr&gt; 加到表格</td><td>表格多一列</td></tr>
+          <tr><td><code>example/version-003.html</code></td><td>同上</td><td>開對話框時自動填目前時間；存檔後清空輸入框</td><td>每列有時間、項目、金額三欄</td></tr>
+          <tr><td><code>example/version-004.html</code></td><td>同上</td><td>依時間插入到正確位置（新的在上面），並重新加總金額</td><td>表格依時間排序，底下顯示合計</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>jq_jquery.html 與 jq_jquery2.html：對照組</h3>

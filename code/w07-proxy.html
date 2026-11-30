@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>Proxy 範例：用 PHP 代抓別站資料解決跨來源 · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+</head>
+<body data-id="w07-code-proxy" data-type="code">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>這包範例在做什麼</h2>
+      <p>講義「What is the same origin」一節的解法：瀏覽器的同源政策不讓網頁讀取沒開 CORS 的別站資料，於是讓<strong>自己的伺服器</strong>去抓，再轉給前端。getdatafp.html 呼叫同一台伺服器上的 php1_proxy.php，PHP 用 <code>file_get_contents</code> 讀外部 API（<code>https://mw.cbe.tw/receiver/info</code>），確認是合法 JSON 後輸出。伺服器端抓資料不受同源政策限制。</p>
+      <div class="callout warn"><p>GitHub Pages 不執行 PHP，網站上只能看原始碼。下面的結果用 <code>php -S</code> 實測；沙盒連不到外部 API，成功的情況是把網址換成本機測試 JSON 跑出來的。</p></div>
+
+      <h2>範例檔案</h2>
+      <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>在自己電腦上：進資料夾執行 <code>php -S localhost:8000</code>，開 <code>http://localhost:8000/getdatafp.html</code>，按 F12 看 Console。也可以直接開 <code>http://localhost:8000/php1_proxy.php</code> 看 PHP 轉出來的 JSON。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>getdatafp.html</code></td><td>打開頁面即可（畫面是空白的，只有 script）</td><td><code>$.ajax({url:'php1_proxy.php', dataType:'json'})</code>，以 GET 呼叫自己的 PHP</td><td>成功：Console 印出外部 API 的資料物件；PHP 回 500 或空白時：Console 印 ajax error</td></tr>
+          <tr><td><code>php1_proxy.php</code></td><td>外部網址 <code>https://mw.cbe.tw/receiver/info</code> 的內容</td><td><code>file_get_contents</code> → 不是 false 就 <code>json_decode($m,1)</code> → <code>json_last_error()</code> 沒錯才加 JSON 標頭並 <code>json_encode($data,384)</code> 輸出；讀取失敗回 500</td><td>三種結果：排版過、中文不跳脫的 JSON；連不上時 Warning＋HTTP 500；內容不是 JSON 時<strong>空白、狀態碼 200</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h2>重點解說</h2>
+      <h3>為什麼要繞一圈</h3>
+      <p>同源 = 協定、網域、連接埠都相同。前端直接 <code>$.ajax({url:'https://mw.cbe.tw/…'})</code> 時，請求其實有送出、對方也有回應，但對方沒加 <code>Access-Control-Allow-Origin</code>，瀏覽器就不讓 JavaScript 讀。改成呼叫自己的 PHP 之後，前端和 PHP 同源；PHP 不是瀏覽器，沒有這個限制。</p>
+      <h3>php1_proxy.php：384 是什麼</h3>
+<pre><code class="language-php">echo json_encode($data, 384);   // 384 = 256 + 128
+// 256 = JSON_UNESCAPED_UNICODE：中文直接輸出，不變成 \u 碼
+// 128 = JSON_PRETTY_PRINT：換行縮排</code></pre>
+      <p>寫成 <code>JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT</code> 意思一樣、也比較好讀。實測斜線仍會變成 <code>\/</code>，要保留斜線再加 <code>JSON_UNESCAPED_SLASHES</code>。</p>
+      <h3>三種結果實測</h3>
+      <ul>
+        <li>來源正常：輸出排版過的 JSON，前端 success。</li>
+        <li>連不上（網址錯或網路不通）：<code>file_get_contents</code> 回傳 false 並產生 Warning，程式走 else 回 HTTP 500，前端 error。</li>
+        <li>來源不是 JSON：<code>if</code> 裡什麼都沒輸出，結果是<strong>空白內容、狀態碼 200</strong>，前端用 dataType:'json' 解析空字串失敗，一樣是 error。這種情況最好也回錯誤碼，比較好除錯。</li>
+      </ul>
+      <h3>被註解掉的四行</h3>
+      <p>開頭四行是另一種做法：自己就是資料提供者時，加上 <code>header('Access-Control-Allow-Origin: …')</code> 允許特定網站或所有網站（<code>*</code>）跨來源讀取，對方的網頁就能直接呼叫，不需要 proxy。Proxy 適合「資料是別人的，沒辦法要求對方開 CORS」的情況。</p>
+
+      <h2>為了在網站上執行所做的修改</h2>
+      <p>無，這包範例沒有修改任何檔案，只加上【說明】註解。壓縮檔原本的最外層資料夾 <code>proxy/</code> 拿掉了。</p>
+
+      <h2>動手改改看</h2>
+      <ul class="todo">
+        <li>把 php1_proxy.php 改成讀講義提到的臺南市交通開放資料網址（註解裡那一行），看前端拿到什麼</li>
+        <li>在 json_last_error 失敗時也回傳 <code>http_response_code(502)</code> 並 echo 錯誤訊息</li>
+        <li>在 getdatafp.html 的 success 裡把資料的前幾個欄位寫到頁面上，而不只是印在 Console</li>
+      </ul>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

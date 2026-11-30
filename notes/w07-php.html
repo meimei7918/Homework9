@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>W07 筆記：PHP 語法、JSON、HTTP 與 AJAX · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+</head>
+<body data-id="w07-note-php" data-type="note">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>今日重點</h2>
+      <ol>
+        <li><strong>Client Browser執行的code: 明碼，user可以直接copy</strong>；<strong>Server的語法: 可以保護資料以及利用伺服器的分散式處理進行</strong></li>
+        <li><strong>===, ! == 都會加入型態的判斷</strong></li>
+        <li>關鍵在於 <strong>'Access-Control-Allow-Origin' header. (但是是對方要開)</strong></li>
+      </ol>
+
+      <h2>課堂筆記</h2>
+      <p><em>原筆記中的截圖沒有隨文字匯出，以下只整理文字部分。</em></p>
+
+      <h3>PHP</h3>
+      <div class="callout tip">
+        <p>PHP (<strong>PHP: Hypertext Preprocessor</strong>) is a server scripting language, and a powerful tool for making dynamic and interactive Web pages.</p>
+        <p>PHP is a widely used, free, efficient, and intuitive web programming language.</p>
+        <p><strong>→ Client Browser執行的code: 明碼，user可以直接copy</strong></p>
+        <p><strong>→Server的語法: 可以保護資料以及利用伺服器的分散式處理進行</strong></p>
+      </div>
+      <ul>
+        <li>PHP files can contain HTML, CSS, JavaScript, and PHP code → <strong>只要有php語法就一定要是.php</strong></li>
+        <li>File extension: *.php</li>
+        <li>Version:8.5</li>
+        <li>佔了大約7成的網頁
+          <ul><li>NodeJS是另外的，基本上是javascript的語法，建議用於平行處理資料</li></ul></li>
+      </ul>
+
+      <h3>基本語法</h3>
+<pre><code class="language-php">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+
+&lt;?
+  echo "The first PHP script!";
+  //phpinfo();
+  //echo -&gt; print
+?&gt;
+
+&lt;!--如果short_open_tag=Off就要寫&lt;?php ?&gt;--&gt;
+&lt;?php
+  phpinfo(); // phpinfo()裡面可以寫他的設定
+?&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <p>file_upload也是可以設定的</p>
+      <p>（原筆記為截圖）</p>
+      <p><strong>小小程式碼</strong></p>
+<pre><code class="language-php">date_default_timezone_set(時區);
+while(1){
+echo date(日期時間, time()).”\n”;
+echo chr(7);
+sleep(1);
+}</code></pre>
+      <p>（原筆記為截圖）</p>
+
+      <h3>Basic PHP syntax</h3>
+      <ul>
+        <li>A PHP script starts: with <code>&lt;?php and ends with ?&gt;</code></li>
+        <li>Comments
+          <ul><li>Single line comments: <code>//this is a comment</code></li><li>Multi-line comments: <code>/*Here are comment*/</code></li></ul></li>
+        <li>Output: <code>echo</code>: output strings（echo(space)”string”;）</li>
+        <li>Stop: <code>exit</code>: terminate the current script</li>
+        <li>結束: <strong>“;”</strong></li>
+      </ul>
+
+      <h3>Variables</h3>
+      <p>Variables are declared by the "$" sign</p>
+      <ul>
+        <li>e.g. $x=10;</li>
+        <li><code>$y=10.5</code>; //float</li>
+        <li><code>$m=NULL</code>; //NULL</li>
+        <li><code>$a=$b=1</code>;</li>
+        <li><strong>$z="WebGIS ".$x."is fun"</strong>; <strong>//use . to combine string</strong></li>
+      </ul>
+      <p><strong>Rules of names/identifiers while variables declaration</strong></p>
+      <ul>
+        <li><strong>Names must begin with a letter or underline/underscore(_) .</strong></li>
+        <li>Names are casesensitive.</li>
+        <li>Reserved words (like <code>$_POST, $_GET</code>) cannot be used as names.</li>
+      </ul>
+      <p>（原筆記為截圖）</p>
+
+      <h3>Variables scope</h3>
+      <ul>
+        <li>local：A variable declared within a function has a LOCAL SCOPE and can only be accessed within that function.</li>
+        <li>global：A variable declared outside a function has a GLOBAL SCOPE and can only be accessed outside a function.</li>
+        <li>$GLOBALS：PHP also stores all global variables in an array called $GLOBALS[index] that references all variables available in global scope. The index holds the name of the variable.</li>
+        <li>static：A static variable exists only in a local function scope, but it does not lose its value when program execution leaves this scope.</li>
+      </ul>
+      <table>
+        <thead><tr><th>範圍</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>區域（local）</td><td>在函式裡宣告，只能在該函式內使用</td></tr>
+          <tr><td>全域（global）</td><td>在函式外宣告，<strong>函式裡預設看不到</strong>；要在函式內用，必須先寫 <code>global $c; // c = variable</code></td></tr>
+          <tr><td><code>$GLOBALS</code></td><td>存放所有全域變數的陣列，在函式裡可以用 <code>$GLOBALS['f']</code> 讀取</td></tr>
+          <tr><td>static</td><td>只存在函式內，但函式結束後值會保留，下次呼叫時接著用</td></tr>
+        </tbody>
+      </table>
+      <p>（原筆記為截圖）</p>
+      <table>
+        <thead><tr><th>變數</th><th>Inside tFun</th><th>Run again tFun</th><th>Outside tFun</th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td>no value</td><td>no value</td><td>100</td></tr>
+          <tr><td>b</td><td>200</td><td>200</td><td>no value</td></tr>
+          <tr><td>c</td><td>300</td><td>300</td><td>300</td></tr>
+          <tr><td>d</td><td>400</td><td>400 (宣告過global $d)</td><td>400 (宣告過global $d)</td></tr>
+          <tr><td>e</td><td>600</td><td>700(600+100)</td><td>600</td></tr>
+          <tr><td>f</td><td>600</td><td>600</td><td>600</td></tr>
+          <tr><td>g</td><td>700</td><td>700</td><td>700</td></tr>
+        </tbody>
+      </table>
+
+      <h3>JavaScript variable scope</h3>
+      <ul>
+        <li>Local：Variables declared within a function, become LOCAL to the function. Local variables can only be accessed within the function.</li>
+        <li>Global：A variable declared outside a function, becomes GLOBAL. All scripts and functions on a web page can access it.</li>
+        <li>Automatically Global：If you assign a value to a variable that has not been declared, it will automatically become a GLOBAL variable.（m = 400;）</li>
+      </ul>
+      <p>（原筆記為截圖）</p>
+      <table>
+        <thead><tr><th>變數</th><th>Inside tFun</th><th>Outside</th></tr></thead>
+        <tbody>
+          <tr><td>x</td><td>100</td><td>100</td></tr>
+          <tr><td>y</td><td>200</td><td>200</td></tr>
+          <tr><td>z</td><td>300</td><td>not defined</td></tr>
+          <tr><td>m</td><td>400</td><td>error(since z is not defined, code will report error)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>PHP data type</h3>
+      <p>PHP supports the following data types: <strong>String, Integer, Float/Double/Real, Boolean, Array, Object, NULL</strong>, etc.</p>
+      <p><strong>var_dump</strong>：var_dump() dumps information about a variable. Namely, it shows the data type and value of a variable. (For debug)，e.g., <code>var_dump($a)</code> or <code>var_dump($a,$b)</code> or <code>var_dump($f['color1'])</code></p>
+
+      <h3>PHP Operator</h3>
+      <p>Operators are the mathematical, string, comparison, and logical commands such as plus, minus, times, and divide, etc. PHP divides the operators in the following groups:</p>
+      <ul>
+        <li><strong>Arithmetic operators</strong></li>
+        <li><strong>Assignment operators</strong></li>
+        <li><strong>Comparison operators</strong></li>
+        <li><strong>Increment/Decrement operators</strong></li>
+        <li><strong>Logical operators</strong></li>
+      </ul>
+      <p>（原筆記為截圖）</p>
+      <p><strong>===, ! == 都會加入型態的判斷</strong></p>
+
+      <h3>Conditional</h3>
+      <p>Conditional statements are used to perform different actions based on different conditions.</p>
+<pre><code class="language-php">if (condition) {
+  code to be executed if condition is true;
+} elseif (condition) {
+  code to be executed if this condition is true;
+} else {
+  code to be executed if all conditions are false;
+}
+
+switch (n) {
+  case label1:
+    code to be executed if n=label1;
+    break;
+  case label2:
+    code to be executed if n=label2;
+    break;
+  ...
+  default:
+    code to be executed if n is different from all labels;
+}</code></pre>
+
+      <h3>PHP Loop- for, while, do while</h3>
+      <p>To repeat the same sequence of code again and again. PHP’s various loop structures provide the perfect way to do this.</p>
+<pre><code class="language-php">for (init counter; test counter; increment counter) {
+  code to be executed;
+}
+while (condition is true) {
+  code to be executed;
+}
+do {
+  code to be executed;
+} while (condition is true);</code></pre>
+
+      <h3>PHP Arrays</h3>
+      <p>An array stores multiple values in one single variable. Syntax: <code>[]</code> or <code>array()</code>, e.g., <code>$info=[]</code>; // <code>$info=array()</code>; empty array</p>
+      <ul>
+        <li><strong>Indexed arrays</strong> - Arrays with a numeric index：<code>$cars = ["Volvo", "BMW", "Toyota"]</code>; //index:0,1,2</li>
+        <li><strong>Associative arrays</strong> - Arrays with named keys：<code>$age = ["Peter"=&gt;"35", "Ben"=&gt;"37", "Joe"=&gt;"43"]</code>;
+          <ul><li>比較常用，類似json有key/value</li></ul></li>
+        <li>Multidimensional arrays - Arrays containing one or more arrays</li>
+      </ul>
+      <ul>
+        <li>Add value to an array：<code>array_push(arrayName,value1, value2,…)</code>, e.g. array_push($cars,"Benz","Porsche");</li>
+        <li>Size of an Array：<code>count(arrayName [, int $mode = COUNT_NORMAL ] )</code>, e.g. count($people) or count($people,1) è count all the elements of a multidimensional array</li>
+      </ul>
+<pre><code class="language-php">$people = [                      //=====Multidimensional arrays=====
+  ["Peter",35,175],
+  ["Ben",37,180],
+  ["Joe",43,162],
+  ["Amy"]
+ ];
+echo "people:".count($people)."\br";  //$people=4, $people[0]=3, count($people,1)=14;
+//count($people,1)=14; 1-&gt;遞迴計數（COUNT_RECURSIVE）：不只數最外層有幾個元素，也會往內數子陣列裡的元素</code></pre>
+      <ul>
+        <li>Is it an array：<code>is_array(arrayName)</code>, e.g. is_array($age) è especially before inserting value.</li>
+        <li>Is a value in an array：<code>in_array (value, arrayName)</code>, e.g. in_array("Subaru", $cars);</li>
+        <li>Sort an array (sort, rsort) //sort:ascending order, rsort: descending order：<code>sort(arrayName [, int $sort_flags = SORT_REGULAR ] )</code>, e.g. sort($fred, SORT_NUMERIC); sort($fred, SORT_STRING);</li>
+      </ul>
+
+      <h3>PHP echo, print_r, print</h3>
+      <ul>
+        <li>print_r: print出完整array</li>
+        <li>Print: 型態</li>
+      </ul>
+<pre><code class="language-plaintext">Warning:  Array to string conversion in /scripts/php1_print.php on line 4
+
+Array
+Array
+(
+    [0] =&gt; Volvo
+    [1] =&gt; BMW
+    [2] =&gt; Toyota
+)
+1
+
+Warning:  Array to string conversion in /scripts/php1_print.php on line 27
+
+Array
+1</code></pre>
+      <p>（原筆記為截圖）</p>
+      <p><strong>printf</strong>：格式化輸出：<code>%d</code> 整數、<code>%s</code> 字串、<code>%X</code> 十六進位、<code>%.2f</code> 小數兩位、<code>%015.2f</code> 補零到 15 字元；<code>sprintf</code> 回傳字串而不輸出</p>
+
+      <h3>Loop- foreach</h3>
+      <p>The foreach loop works only on arrays, and is used to loop through each key/value pair in an array.</p>
+<pre><code class="language-php">foreach ($array as $value) {
+  code to be executed;
+}
+foreach ($array as $key=&gt;$value) {
+  code to be executed;
+}
+
+foreach ($age as $key =&gt; $item) {
+  echo "key:{$key} and age:{item}\n";   // 雙引號字串裡可以用 {變數} 直接嵌入
+}</code></pre>
+      <p>（原筆記為截圖）</p>
+
+      <h3>Function</h3>
+<pre><code class="language-php">function functionName(var1,var2=100,…) {
+  code to be executed; // Statements
+}</code></pre>
+      <ul>
+        <li><strong>A default argument value is allowed.</strong></li>
+        <li>To let a function return a value, use the return statement.</li>
+      </ul>
+      <p>（原筆記為截圖）</p>
+
+      <h3>PHP Include files</h3>
+      <p>It is possible to insert the content of one PHP file into another PHP file (before the server executes it), with the include or require statement.</p>
+      <ul>
+        <li>Syntax: <code>include "filename"</code> ; <code>include_once "filename"</code>; require "filename"; require_once "filename";</li>
+        <li>Include: only produce a warning (E_WARNING) and the script will continue when file is absent.</li>
+        <li>Require: produce a fatal error (E_COMPILE_ERROR) and stop the script when file is absent.</li>
+        <li>_once: avoid problems of files being included or functions/constants being defined multiple times.</li>
+      </ul>
+      <table>
+        <thead><tr><th>寫法</th><th>檔案不存在時</th><th>使用時機</th></tr></thead>
+        <tbody>
+          <tr><td><code>include "a.php";</code></td><td>只發出警告，程式繼續執行</td><td>如果開發的時候可以先run</td></tr>
+          <tr><td><code>require "a.php";</code></td><td>嚴重錯誤，程式停止</td><td></td></tr>
+          <tr><td><code>include_once</code>／<code>require_once</code></td><td>同一個檔案只載入一次，避免函式被重複定義</td><td>project ready之後，避免有錯</td></tr>
+        </tbody>
+      </table>
+
+      <h3>PHP useful functions</h3>
+      <ul>
+        <li>explode: breaks a string into an array (by a single character)：<code>explode(separator,string,limit)</code>, e.g. explode(" ","Learning WebGIS is fun")</li>
+        <li>implode: returns a string from the elements of an array.：<code>implode(separator,arrayName), e.g. implode(" ",$cars)</code></li>
+        <li>compact: creates an associative array from variables and their values.：<code>compact(var1,var2...)</code></li>
+        <li>extract: imports variables into the local symbol table from an array.：<code>extract(array,extract_rules,prefix)</code></li>
+      </ul>
+      <ul>
+        <li><code>explode(" ", "Learning WebGIS is fun")</code>：依分隔字元把字串切成陣列</li>
+        <li><code>implode(",", $cars)</code>：把陣列接成一個字串</li>
+        <li><code>compact('Peter', 'Ben')</code>：用變數名稱與值組成關聯陣列</li>
+        <li><code>extract($arr)</code>：反過來，把關聯陣列的每個鍵變成變數（同名變數會被覆蓋）</li>
+      </ul>
+      <p><strong>Date, Time</strong></p>
+
+      <h3>PHP+JSON</h3>
+      <p><strong>Decode JSON</strong></p>
+      <ul>
+        <li>Get the file content by the file_get_contents () function.</li>
+        <li>Convert a json string to a json array via the json_decode (arrayName, 1) function. If 1 is not provided, return an Object.</li>
+        <li>Get contents by the foreach loop.</li>
+        <li>Note: <code>json_decode</code> — Decodes a JSON string</li>
+      </ul>
+      <p><strong>Encode JSON</strong></p>
+      <ul>
+        <li>Input an array to be encoded as JSON via the <code>json_encode()</code> function</li>
+        <li>Note: <code>json_encode</code> — Returns the JSON representation (string) of a value</li>
+      </ul>
+      <p>（原筆記為截圖）</p>
+      <p>json_encode($value, $flags);</p>
+      <table>
+        <thead><tr><th>參數</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><code>$value</code></td><td>欲轉換成 JSON 的資料</td></tr>
+          <tr><td><code>$flags</code></td><td>設定 JSON 的輸出方式</td></tr>
+        </tbody>
+      </table>
+      <p>（原筆記為截圖）</p>
+      <p><strong>JSON_UNESCAPED_UNICODE</strong></p>
+      <p>（原筆記為截圖）</p>
+      <p><code>\</code>（反斜線）是<strong>跳脫字元（Escape character）</strong></p>
+      <p>（原筆記為截圖）</p>
+
+      <h3>PHP Global Variables - Superglobals</h3>
+      <p>Several predefined variables in PHP are "superglobals", which means that they are always accessible, regardless of scope and you can access them from any function, class or file without having to do anything special.</p>
+      <ul>
+        <li>$GLOBALS：stores all global variables in an array called $GLOBALS[index]. The index holds the name of the variable.</li>
+        <li>$_SERVER：holds information about headers, paths, and script locations.</li>
+        <li>$_REQUEST：is used to collect data after submitting an HTML form.</li>
+        <li>$_POST: client</li>
+        <li>$_GET: server
+          <ul><li>widely used to collect form data after submitting an HTML form with method="post".</li><li>can also be used to collect form data after submitting an HTML form with method="get". $_GET can also collect data sent in the URL.</li></ul></li>
+        <li>$_FILES：an associative array of items uploaded to the current script.</li>
+        <li>$_ENV: environment：an associative array of variables passed to the current script via the environment method.</li>
+        <li>$_COOKIE</li>
+        <li>$_SESSION
+          <ul><li>an associative array of variables passed to the current script via HTTP Cookies.</li><li>an associative array containing session variables available to the current script.</li></ul></li>
+      </ul>
+
+      <h3>PHP File Handling-Open/Read/Write/Close</h3>
+      <p>File handling is an important part of any web application. You often need to open and process a file for different tasks.</p>
+      <ul>
+        <li>The <code>file_exists ()</code> function: checks whether a file exists or not.</li>
+        <li>The <code>fopen()</code> function: <strong>opens a file for a specific purpose</strong> e.g. read or write .（原筆記為截圖）</li>
+        <li>The <code>fgets()</code> function: reads <strong>a single line</strong> from a file.
+          <ul><li>The <code>fgetc()</code> function: gets <strong>character</strong> from file pointer</li><li>The <code>fread()</code> function: <strong>retrieves multiple lines or portions of lines</strong>.</li></ul></li>
+        <li>The <code>file_get_contents</code> function: reads an entire file or a web resource. → 直接開檔、關檔、讀檔</li>
+        <li>The <code>feof()</code> function (End-Of-File): <strong>checks if the "EOF" has been reached</strong>. →關檔</li>
+        <li>The <code>fwrite()</code> function: writes contents to a file.</li>
+        <li>The <code>file_put_contents</code> function: outputs contents to a file.</li>
+        <li>The <code>fclose()</code> function: closes an open file. (for fopen() and fwrite())</li>
+      </ul>
+
+      <h3>PHP File Handling- Upload file, Form</h3>
+      <p>Upload files to the server via PHP. Steps are as follows:</p>
+      <ol>
+        <li>Configure The "php.ini" File: set file_uploads = On</li>
+        <li>Create a HTML form to choose certain file to upload
+<pre><code class="language-html">&lt;form enctype="multipart/form-data" method='post' action=''&gt; method=post是為了讓使用者不知道儲存位置
+     &lt;label&gt;Example file input&lt;/label&gt;
+     &lt;input type="file" name='fileX'&gt;
+&lt;/form&gt;</code></pre></li>
+        <li>Create an upload file PHP script：move_uploaded_file ($filename, $destination)</li>
+        <li>Check if a file already exists or not:
+          <ol><li>確認是否有存在檔案：若有，則覆蓋原先檔案或重新命名現有檔案(1)</li></ol></li>
+        <li>Other rules (optional) for uploaded files such as size of a file, file type, etc.</li>
+      </ol>
+      <p>（原筆記為截圖）</p>
+
+      <h3>HTTP Request Methods</h3>
+      <p>The Hypertext Transfer Protocol (HTTP) is designed to enable communications between clients and servers. HTTP works as a request-response protocol between a client and server.</p>
+      <ul>
+        <li><strong>GET</strong>: to request data from a specified resource. Query string (name/value pairs) is sent in the URL</li>
+        <li><strong>POST</strong>: to send data to a server to request, create or update a resource. The data sent to the server with POST is stored in the request body of the HTTP request.
+          <ul><li>不想讓大家知道盡量用post(基本防護)</li></ul></li>
+        <li><strong>PUT, HEAD, DELETE, PATCH, OPTIONS, CONNECT, TRACE</strong></li>
+      </ul>
+      <p>（原筆記為截圖）</p>
+
+      <h3>$ajex</h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;jQuery Example&lt;/title&gt;
+
+    &lt;!-- 引入 jQuery 函式庫，才能使用 $、$.ajax() 等方法 --&gt;
+    &lt;script src="https://code.jquery.com/jquery-3.7.1.min.js"
+        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+        crossorigin="anonymous"&gt;&lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;script&gt;
+
+        // 等待 DOM 準備完成後才執行程式
+        // 等同於 $(document).ready(function(){});
+        $(function(){
+
+            // 使用 AJAX 向 Server 發送非同步 HTTP Request
+            $.ajax({
+
+                // 指定 Request 的目的地(link)
+                // ./ 表示目前網頁所在的目錄
+                // ? 後面為 Query String
+                // &amp; 用來分隔不同參數
+                // PHP 透過 $_GET 接收 demo 和 b
+                url: './ajax001.php?demo=1&amp;b=2',
+
+                // 指定 HTTP Request Method
+                // 常見方法有 GET、POST
+                type: 'POST',
+
+                // 要傳送給 Server 的資料（JavaScript Object）
+                // jQuery 將其轉換為 id=123，放入 Request Body
+                // PHP 透過 $_POST 接收 id
+                data: {id:123},
+
+                // Callback function：成功取得並解析回應後執行
+                // result 儲存 Server 回傳的資料
+                success: function(result) {
+
+                    // 選取 id 為 para1 的 HTML 元素
+                    // 使用 result 替換原本的文字內容
+                    $('#para1').text(result);
+                },
+
+                // Callback function：Request 或解析失敗時執行
+                error: function(){
+
+                    // 在瀏覽器的 Console 顯示錯誤訊息
+                    console.log('ajax error');
+                }
+            });
+
+            // AJAX 預設為非同步（Asynchronous）
+            // 不需要等待 Server 回傳結果
+            // 因此 Hello!! 會先於 success 或 error 執行
+            console.log("Hello!!");
+        });
+
+    &lt;/script&gt;
+
+    &lt;!-- 用來顯示 PHP 回傳的結果 --&gt;
+    &lt;!-- pre：保留文字原有的空格、縮排及換行 --&gt;
+    &lt;pre id="para1"&gt;para1&lt;/pre&gt; &lt;br/&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <p>ajax001.php</p>
+<pre><code class="language-php">&lt;?php
+
+// 設定 HTTP Response Header
+// CORS (Cross-Origin Resource Sharing)
+// * 表示允許任意 Origin 讀取符合 CORS 條件的回應,允許跨域
+header('Access-Control-Allow-Origin: *');
+
+// 告訴 Client 回傳的資料格式為 JSON
+// 並指定字元編碼為 UTF-8
+// 注意：header 不會自動將資料轉換為 JSON
+header('Content-Type: application/json; charset=utf-8');
+
+// $_GET：PHP 超全域變數（Superglobal Variable）
+// 自動儲存 URL Query String 中的參數
+// 即使 HTTP Method 是 POST，仍然可以使用 $_GET
+// 此範例接收 demo=1 和 b=2
+
+// print_r()：以容易閱讀的方式呈現陣列
+// 第二個參數 1 等同於 true，表示將結果以字串回傳
+// . 是字串串接運算子（Concatenation Operator）
+// echo 將結果輸出至 HTTP Response Body
+echo "GET:".print_r($_GET,1);
+
+// $_POST：PHP 超全域變數
+// 接收 POST Request Body 中的表單資料
+// 此範例接收 id=123
+echo "POST:".print_r($_POST,1);</code></pre>
+      <p>ajax002.php</p>
+<pre><code class="language-php">&lt;?php
+
+// CORS：允許任意 Origin 讀取符合 CORS 條件的回應
+header('Access-Control-Allow-Origin: *');
+
+// 宣告 HTTP Response 的資料格式為 JSON
+// 字元編碼使用 UTF-8
+header('Content-Type: application/json; charset=utf-8');
+
+// 建立 Associative Array（關聯式陣列）
+// 將收到的 GET 和 POST 資料整合成一個陣列
+// json_encode()：將 PHP Array 轉換為 JSON 字串
+// JSON_PRETTY_PRINT：加入換行及縮排
+// echo：將 JSON 字串回傳給前端 JavaScript
+
+echo json_encode(array(
+    "GET" =&gt; $_GET,      // URL Query String 的參數
+    "POST" =&gt; $_POST,    // POST Body 中的表單資料
+), JSON_PRETTY_PRINT);</code></pre>
+
+      <h3>What is the same original?</h3>
+      <p><strong>The same origin,</strong> e.g., https://chiaoling.com/index.php</p>
+      <ul>
+        <li>The same protocol <strong>(http or https)</strong></li>
+        <li>The same domain, https://chiaoling.com/<strong>a.php</strong></li>
+        <li>The same port</li>
+      </ul>
+      <p><strong>Various origins</strong></p>
+      <ul>
+        <li>Various protocols, e.g., http://chiaoling.com/</li>
+        <li>Various domains, e.g., https://demo.chiaoling.com/</li>
+        <li>Various ports, https://chiaoling.com:20080/</li>
+      </ul>
+      <p>關鍵在於 <strong>'Access-Control-Allow-Origin' header. (但是是對方要開)</strong></p>
+      <p>→ 其實沒開還是可以拿到資料，但browser不會顯示</p>
+      <p><strong>Solutions</strong></p>
+      <p>Using a proxy server to get data instead of client.</p>
+      <p>（原筆記為截圖）</p>
+
+      <h2>疑問與解答</h2>
+      <p>這份筆記沒有記下疑問。</p>
+
+      <h2>待辦</h2>
+      <p>這份筆記沒有記下待辦事項。</p>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

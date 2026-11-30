@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>OpenLayers 框架範例：Bootstrap 介面＋圖層控制＋繪圖 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w06-code-framework" data-type="code">
   <div class="page">
@@ -29,6 +29,18 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這是一個「網頁應用程式的骨架」：index.html 負責版面，地圖與圖層邏輯在 map.js、介面開關在 main.js。打開 index.html 後，按導覽列的「圖層列表」打開側邊欄，用單選鈕換底圖、勾選框開關套疊圖層。圖層資料（三個 GeoJSON）是 map.js 讀進來的輸入。draw.js 已經寫好但 index.html 沒載入，所以畫面上沒有繪圖功能。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.html</code></td><td>按「圖層列表」開側邊欄</td><td>Bootstrap 3 導覽列＋jQuery UI Accordion 側邊欄＋地圖 div；最後依序載入 map.js、main.js</td><td>左邊可收合的圖層選單、右邊滿版地圖</td></tr>
+          <tr><td><code>js/map.js</code></td><td>側邊欄的單選鈕（底圖）與勾選框（套疊）；讀 data/ 的三個 GeoJSON</td><td>把圖層放進 layers 物件，<code>initLayers()</code> 依物件自動產生選單並綁 change 事件，切換 <code>setVisible</code></td><td>底圖切換、捷運站／路線／縣市界開關；樣式物件寫了但還沒套用，所以是預設藍色</td></tr>
+          <tr><td><code>js/main.js</code></td><td>按側邊欄的開關按鈕、改變視窗大小</td><td>切換側邊欄 class 後呼叫 <code>map.updateSize()</code></td><td>側邊欄開合時地圖跟著重新計算大小，不會變形</td></tr>
+          <tr><td><code>js/draw.js</code></td><td>（未被載入）</td><td>建立 Draw、Select、Modify 互動，drawend 後把圖徵轉成 GeoJSON 下載</td><td>要在 index.html 加上 &lt;script src="js/draw.js"&gt; 才會生效</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>index.html：載入順序很重要</h3>

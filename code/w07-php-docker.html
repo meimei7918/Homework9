@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>用 Docker 架 PHP 環境（phptest） · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w07-code-php-docker" data-type="code">
   <div class="page">
@@ -26,6 +26,16 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這包是「在自己電腦上用 Docker 跑 PHP」的環境，網站上無法執行。用法：安裝並打開 Docker Desktop → 在資料夾裡 <code>docker build -t phptest .</code> → <code>docker run -p 8080:80 phptest</code> → 瀏覽器開 <code>http://localhost:8080/first.php</code>。輸入是瀏覽器送出的網址（HTTP 請求），輸出是 PHP 產生的 HTML。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/first.php</code></td><td>瀏覽器開 /first.php</td><td>短標籤 <code>&lt;? echo … ?&gt;</code> 輸出一行字（custom.ini 開了 short_open_tag 才有效），再呼叫 <code>phpinfo()</code></td><td>一行文字，接著是整頁 PHP 設定表</td></tr>
+          <tr><td><code>src/showtime.php</code></td><td>在終端機執行 <code>php showtime.php</code></td><td>設定時區後進入 <code>while(1)</code>，每秒 echo 一次時間並發出嗶聲（chr(7)）</td><td>每秒一行時間，按 Ctrl＋C 停止；用瀏覽器開會一直轉圈</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>Dockerfile：從建立映像檔到開網頁</h3>

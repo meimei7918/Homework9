@@ -3,10 +3,10 @@
 新增一個內容頁，自動完成：
   1. 從 templates/ 複製對應模板並填入 ID、標題
   2. 在 data/catalog.json 加入一筆項目（該週不存在時一併建立 weeks）
-  3. code 類型另外建立 code/demos/<檔名>/ 資料夾
+  3. code 類型另外建立 code/demos/<檔名>/ 資料夾；homework 類型建立 homework/files/<檔名>/
 
 用法：
-  python3 scripts/new.py <lecture|code|practice|note> <週次> <slug> "<標題>" \
+  python3 scripts/new.py <lecture|code|practice|note|homework> <週次> <slug> "<標題>" \
       [--tags A,B] [--summary "..."] [--date YYYY-MM-DD] [--topic "週主題"] \
       [--source 講義檔名.pdf] [--related id1,id2]
 
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FOLDERS = {"lecture": "lectures", "code": "code", "practice": "practice", "note": "notes"}
+FOLDERS = {"lecture": "lectures", "code": "code", "practice": "practice", "note": "notes", "homework": "homework"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -35,7 +35,7 @@ def main() -> int:
     ap.add_argument("--summary", default="（待補：一到兩句摘要）")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--topic", default=None, help="該週主題（weeks 裡還沒有這週時必填）")
-    ap.add_argument("--source", default=None, help="lecture / practice 依據的老師講義檔名")
+    ap.add_argument("--source", default=None, help="lecture / practice 依據的老師講義檔名；homework 填繳交的壓縮檔名")
     ap.add_argument("--related", default="", help="相關項目 id，逗號分隔")
     a = ap.parse_args()
 
@@ -63,6 +63,7 @@ def main() -> int:
         cat["weeks"] = dict(sorted(cat["weeks"].items()))
 
     tpl = (ROOT / "templates" / f"{a.type}.html").read_text(encoding="utf-8")
+    page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(tpl.replace("{{ID}}", item_id).replace("{{TITLE}}", a.title), encoding="utf-8")
     print(f"建立 {rel_path}")
 
@@ -82,6 +83,11 @@ def main() -> int:
         (ROOT / ddir).mkdir(parents=True, exist_ok=True)
         item["demo"] = {"dir": ddir, "zip": f"{ddir}.zip", "files": []}
         print(f"建立 {ddir}/（把範例檔放進去，並在 catalog 的 demo.files 逐一登錄）")
+    if a.type == "homework":
+        ddir = f"homework/files/{base}"
+        (ROOT / ddir).mkdir(parents=True, exist_ok=True)
+        item["demo"] = {"dir": ddir, "zip": f"{ddir}.zip", "files": []}
+        print(f"建立 {ddir}/（把作業檔放進去，不要修改內容，並在 catalog 的 demo.files 逐一登錄）")
 
     cat["items"].append(item)
     catalog_path.write_text(json.dumps(cat, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

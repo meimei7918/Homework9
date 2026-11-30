@@ -13,6 +13,7 @@
     code: { label: "範例程式", short: "程式", folder: "code" },
     practice: { label: "課後練習", short: "練習", folder: "practice" },
     note: { label: "我的筆記", short: "筆記", folder: "notes" },
+    homework: { label: "我的作業", short: "作業", folder: "homework" },
   };
   const ORDER = Object.keys(TYPES);
   const RES_KIND = {
@@ -80,6 +81,8 @@
       if (!items.length) {
         list.innerHTML = state.type === "note" && !q && !state.tag
           ? `<p class="empty">還沒有筆記。把上課筆記（PDF、網址或文字）交給 AI，照 CLAUDE.md 的流程新增。</p>`
+          : state.type === "homework" && !q && !state.tag
+          ? `<p class="empty">目前沒有公開的作業。</p>`
           : `<p class="empty">沒有符合的內容，換個關鍵字或清除篩選試試。</p>`;
         return;
       }
@@ -170,7 +173,8 @@
         <span class="tags">${item.tags.map((g) => `<a class="tag" href="${url("index.html")}?tag=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}</span></div>
       <p class="summary">${esc(item.summary)}</p>
       ${rel.length ? `<div class="related"><span>相關：</span>${rel.map((o) => `<a href="${url(o.path)}" data-type="${o.type}">${badge(o.type, true)}${esc(o.title)}</a>`).join("")}</div>` : ""}
-      ${item.type === "lecture" || item.type === "practice" ? `<p class="ai-note">這份${t.label}由 AI 依老師講義${item.source ? `〈${esc(item.source)}〉` : ""}整理改寫，不是老師的原文；若有出入以課堂講義為準。</p>` : ""}`;
+      ${item.type === "lecture" || item.type === "practice" ? `<p class="ai-note">這份${t.label}由 AI 依老師講義${item.source ? `〈${esc(item.source)}〉` : ""}整理改寫，不是老師的原文；若有出入以課堂講義為準。</p>` : ""}
+      ${item.type === "homework" ? `<p class="ai-note">作品檔案是我繳交的原檔${item.source ? `〈${esc(item.source)}〉` : ""}，沒有修改；頁面上的說明與檢查結果由 AI 依程式碼與實際執行整理。作業要求以 NTU COOL 為準。</p>` : ""}`;
 
     // 講義的外部資源
     const resBox = document.querySelector("#resources");
@@ -348,6 +352,8 @@
       editBtn.setAttribute("aria-pressed", String(mode === "edit"));
       if (mode === "edit") {
         await showEditor(f);
+      } else if (/\.(png|jpe?g|jfif|gif|webp|svg)$/i.test(f.file)) {
+        stage.innerHTML = `<div class="demo-image"><img src="${path}" alt="${esc(f.title)}"></div>`;
       } else if (mode === "run") {
         stage.innerHTML = `<iframe src="${path}" title="${esc(f.title)}" allow="geolocation" loading="lazy"></iframe>`;
       } else {

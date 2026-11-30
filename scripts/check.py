@@ -10,14 +10,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FOLDERS = {"lecture": "lectures", "code": "code", "practice": "practice", "note": "notes"}
+FOLDERS = {"lecture": "lectures", "code": "code", "practice": "practice", "note": "notes", "homework": "homework"}
 REQUIRED = ["id", "type", "week", "title", "date", "tags", "summary", "path"]
 # 每種類型必須有的 <h2> 段落（順序也要一致；中間可以插入其他 h2）
 SECTIONS = {
     "lecture": ["學習目標", "小結", "外部資源"],
-    "code": ["這包範例在做什麼", "範例檔案", "重點解說", "為了在網站上執行所做的修改", "動手改改看"],
+    "code": ["這包範例在做什麼", "範例檔案", "使用方式與程式邏輯", "重點解說", "為了在網站上執行所做的修改", "動手改改看"],
     "practice": ["觀念測驗", "實作題"],
     "note": ["今日重點", "課堂筆記", "疑問與解答", "待辦"],
+    "homework": ["作業內容", "作品", "使用方式與程式邏輯", "執行檢查與發現"],
 }
 RES_KINDS = {"mentioned", "practice", "reference"}
 FILE_RE = re.compile(r"^w(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$")
@@ -104,7 +105,7 @@ def main() -> int:
                     err(f"{tag}: resources 每筆需有 kind（{'/'.join(sorted(RES_KINDS))}）、title、url")
             if not any(r.get("kind") in ("practice", "reference") for r in res):
                 err(f"{tag}: lecture 至少要有一筆 AI 找的 practice 或 reference 資源")
-        if t == "code":
+        if t in ("code", "homework"):
             d = it.get("demo") or {}
             ddir = ROOT / d.get("dir", "_none_")
             if not ddir.is_dir():
@@ -120,11 +121,13 @@ def main() -> int:
                         err(f"{tag}: {d['dir']}/{rel} 沒有列在 demo.files")
                     if f.is_file() and re.search(r"[\s一-鿿]", rel):
                         err(f"{tag}: 檔名不可有空白或中文：{rel}")
-                    if f.is_file() and f.suffix in (".html", ".htm", ".js", ".php"):
+                    if t == "code" and f.is_file() and f.suffix in (".html", ".htm", ".js", ".php"):
                         if "【說明】" not in f.read_bytes().decode("utf-8", "replace"):
                             err(f"{tag}: {d['dir']}/{rel} 沒有【說明】註解（CLAUDE.md 9.2）")
             if d.get("zip") and not (ROOT / d["zip"]).exists():
                 err(f"{tag}: demo.zip 不存在")
+        if t == "homework" and not it.get("source"):
+            err(f"{tag}: homework 需要 source（繳交的壓縮檔名）")
         if t == "practice" and not it.get("related"):
             err(f"{tag}: practice 需要 related 指向對應的講義或範例")
 
@@ -157,8 +160,14 @@ def main() -> int:
             err(f"{it['path']}: 必要段落順序應為 {SECTIONS[t]}")
         if t == "lecture" and 'id="resources"' not in html:
             err(f"{it['path']}: 講義頁缺少 <div id=\"resources\">")
-        if t == "code" and 'id="demo"' not in html:
-            err(f"{it['path']}: 範例頁缺少 <div id=\"demo\">")
+        if t in ("code", "homework") and 'id="demo"' not in html:
+            err(f"{it['path']}: 範例／作業頁缺少 <div id=\"demo\">")
+        if t in ("code", "homework") and "<h2>使用方式與程式邏輯</h2>" in html:
+            sec = html.split("<h2>使用方式與程式邏輯</h2>", 1)[1].split("<h2", 1)[0]
+            shown = set(re.findall(r"<td><code>([^<]+)</code>", sec))
+            for f in (it.get("demo") or {}).get("files", []):
+                if re.search(r"\.(html?|js|php)$", f["file"]) and f["file"] not in shown:
+                    err(f"{it['path']}: 「使用方式與程式邏輯」表格缺少 {f['file']}（每個 HTML／JS／PHP 檔一列，第一欄寫 <td><code>檔名</code>）")
         if t == "practice":
             check_practice(it["path"], html)
 

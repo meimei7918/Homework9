@@ -19,6 +19,7 @@
   --practice: #c2412d;  /* 課後練習：紅 */
   --note: #5f7a32;      /* 我的筆記：苔綠 */
   --resource: #3d5a98;  /* 資源：靛藍 */
+  --homework: #7b4a8e;  /* 我的作業：紫 */
 
   /* 週次色：首頁 W01、W02… 依序循環使用 */
   --w1: #1f6f78; --w2: #b8651b; --w3: #c2412d; --w4: #5f7a32; --w5: #3d5a98; --w6: #8a4f7d;
@@ -54,6 +55,7 @@ body[data-type="code"]     { --bg: #f7f0e6; --header-bg: #f0dec6; }
 body[data-type="practice"] { --bg: #f8eeea; --header-bg: #f1d8d1; }
 body[data-type="note"]     { --bg: #f0f3e7; --header-bg: #dfe7cb; }
 body[data-type="resource"] { --bg: #eef0f6; --header-bg: #d9deef; }
+body[data-type="homework"] { --bg: #f3eef5; --header-bg: #e3d6ea; }
 
 /* 每種類型的代表色 */
 [data-type="lecture"] { --c: var(--lecture); }
@@ -61,9 +63,10 @@ body[data-type="resource"] { --bg: #eef0f6; --header-bg: #d9deef; }
 [data-type="practice"] { --c: var(--practice); }
 [data-type="note"] { --c: var(--note); }
 [data-type="resource"] { --c: var(--resource); }
+[data-type="homework"] { --c: var(--homework); }
 
 /* ---------- 頁首 ---------- */
-.site-header::after { content: ""; display: block; height: 4px; background: linear-gradient(90deg, var(--lecture) 0 20%, var(--code) 20% 40%, var(--practice) 40% 60%, var(--note) 60% 80%, var(--resource) 80% 100%); }
+.site-header::after { content: ""; display: block; height: 4px; background: linear-gradient(90deg, var(--lecture) 0 16.66%, var(--code) 16.66% 33.33%, var(--practice) 33.33% 50%, var(--note) 50% 66.66%, var(--homework) 66.66% 83.33%, var(--resource) 83.33% 100%); }
 .site-header { background: var(--header-bg, rgba(244, 241, 234, .94)); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 1000; }
 .site-header .inner { max-width: var(--max); margin: 0 auto; padding: .7rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; font-family: var(--font-serif); font-weight: 900; font-size: 1.2rem; }
@@ -192,6 +195,8 @@ ul.res .week { font-family: var(--font-serif); font-weight: 900; margin-right: .
 .demo-stage { flex: 1; min-height: 30rem; }
 .demo-stage iframe { width: 100%; height: 34rem; border: 0; display: block; background: #fff; }
 .demo-stage pre { margin: 0; border-radius: 0; max-height: 34rem; white-space: pre-wrap; word-break: break-word; }
+.demo-image { padding: 1rem; background: var(--sunken); text-align: center; }
+.demo-image img { max-width: 100%; max-height: 32rem; }
 .demo-zip { font-size: .92rem; }
 
 /* 範例程式：編輯練習（site.js 產生） */

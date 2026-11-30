@@ -34,6 +34,10 @@
     "07": {
       "date": "2026-11-19",
       "topic": "伺服器端程式：PHP"
+    },
+    "08": {
+      "date": "2026-11-26",
+      "topic": "空間資料庫：關聯式資料庫、ER 模型與 SQL"
     }
   },
   "items": [
@@ -642,7 +646,7 @@
           {
             "file": "js_ifelse.html",
             "title": "if / else if / else",
-            "desc": "依分數給等第。"
+            "desc": "age=20 時判斷能不能投票：小於 18 或大於 150（||）就不能投票。"
           },
           {
             "file": "js_for.html",
@@ -905,7 +909,7 @@
           {
             "file": "script_jq/jq_ajax1.html",
             "title": "AJAX（一）",
-            "desc": "向老師的 PHP 伺服器發 GET。結果看 Console；伺服器沒回應時會印出 ajax error。"
+            "desc": "向老師的 PHP 伺服器發 POST，結果看 Console。即使伺服器有回應也會印出 ajax error：回應標頭說是 JSON、內容卻是文字（W07 AJAX 範例頁實測）。"
           },
           {
             "file": "script_jq/jq_ajax2.html",
@@ -1729,10 +1733,11 @@
         "樣式",
         "proj4"
       ],
-      "summary": "jQuery UI Accordion、點線面的 OpenLayers 樣式寫法、用 proj4 定義與註冊座標系統。",
+      "summary": "jQuery UI Accordion、點線面的 OpenLayers 樣式寫法、用 proj4 定義與註冊座標系統、繪圖與編輯互動的步驟。",
       "path": "notes/w06-openlayers-style.html",
       "related": [
-        "w06-lecture-openlayers-framework"
+        "w06-lecture-openlayers-framework",
+        "w06-code-webgis-system"
       ],
       "origin": {
         "kind": "text",
@@ -2222,6 +2227,359 @@
         "w07-code-php-script",
         "w07-code-php-docker"
       ]
+    },
+    {
+      "id": "w07-code-ajax",
+      "type": "code",
+      "week": 7,
+      "title": "AJAX 範例：jQuery 傳資料給 PHP、PHP 回傳 JSON",
+      "date": "2026-11-19",
+      "tags": [
+        "AJAX",
+        "jQuery",
+        "PHP",
+        "JSON"
+      ],
+      "summary": "ajax1／ajax2 用 jQuery 同時送 GET 參數與 POST 資料，PHP 用 print_r 或 json_encode 回傳；實測 ajax1 會因標頭與內容不符而失敗。",
+      "path": "code/w07-ajax.html",
+      "related": [
+        "w07-lecture-php-basics",
+        "w07-code-php-script",
+        "w03-code-jquery"
+      ],
+      "demo": {
+        "dir": "code/demos/w07-ajax",
+        "zip": "code/demos/w07-ajax.zip",
+        "files": [
+          {
+            "file": "ajax1.html",
+            "title": "送出請求、回應當文字",
+            "desc": "需要 PHP 伺服器。在本網站執行只看得到 para1，Console 會印 ajax error；用 php -S 實測也一樣是 ajax error，原因見頁面說明。"
+          },
+          {
+            "file": "ajax001.php",
+            "title": "印出 $_GET 與 $_POST",
+            "desc": "標頭宣告 JSON，內容卻是 print_r 文字。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行結果。",
+            "run": false
+          },
+          {
+            "file": "ajax2.html",
+            "title": "送出請求、回應當 JSON",
+            "desc": "需要 PHP 伺服器；實測 para1 顯示 1。在本網站執行會印 ajax error（GitHub Pages 不執行 PHP）。"
+          },
+          {
+            "file": "ajax002.php",
+            "title": "用 json_encode 回傳",
+            "desc": "把 GET 與 POST 包成 JSON 回傳。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行結果。",
+            "run": false
+          }
+        ]
+      },
+      "order": 3
+    },
+    {
+      "id": "w07-code-proxy",
+      "type": "code",
+      "week": 7,
+      "title": "Proxy 範例：用 PHP 代抓別站資料解決跨來源",
+      "date": "2026-11-19",
+      "tags": [
+        "CORS",
+        "Proxy",
+        "PHP",
+        "AJAX"
+      ],
+      "summary": "前端 AJAX 呼叫自己的 php1_proxy.php，由 PHP 用 file_get_contents 讀外部 API、檢查 JSON 後轉給瀏覽器，繞過同源政策。",
+      "path": "code/w07-proxy.html",
+      "related": [
+        "w07-lecture-php-basics",
+        "w07-code-ajax"
+      ],
+      "demo": {
+        "dir": "code/demos/w07-proxy",
+        "zip": "code/demos/w07-proxy.zip",
+        "files": [
+          {
+            "file": "getdatafp.html",
+            "title": "前端：呼叫自己的 proxy",
+            "desc": "需要 PHP 伺服器，結果在 Console。在本網站執行會印 ajax error。"
+          },
+          {
+            "file": "php1_proxy.php",
+            "title": "後端：代抓外部 JSON",
+            "desc": "讀 https://mw.cbe.tw/receiver/info 後原樣輸出。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行結果。",
+            "run": false
+          }
+        ]
+      },
+      "order": 4
+    },
+    {
+      "id": "w07-note-php",
+      "type": "note",
+      "week": 7,
+      "title": "W07 筆記：PHP 語法、JSON、HTTP 與 AJAX",
+      "date": "2026-11-19",
+      "tags": [
+        "PHP",
+        "JSON",
+        "AJAX",
+        "CORS"
+      ],
+      "summary": "PHP 語法與變數範圍（含 JS 對照）、陣列與輸出函式、include／require、JSON 編解碼、Superglobals、檔案處理與上傳、GET／POST、AJAX 範例逐行註解與同源政策。",
+      "path": "notes/w07-php.html",
+      "related": [
+        "w07-lecture-php-basics",
+        "w07-code-ajax",
+        "w07-code-proxy"
+      ],
+      "origin": {
+        "kind": "text",
+        "ref": "Notion 匯出文字（PHP）"
+      }
+    },
+    {
+      "id": "w08-lecture-spatial-database",
+      "type": "lecture",
+      "week": 8,
+      "title": "資料庫入門：ER 模型、SQL 與 MariaDB",
+      "date": "2026-11-26",
+      "tags": [
+        "資料庫",
+        "SQL",
+        "MariaDB",
+        "ER 模型",
+        "PHP"
+      ],
+      "summary": "關聯式資料庫的術語、ER 模型與限制、MariaDB 與 phpMyAdmin、SQL 的建表、查詢、彙總、JOIN、更新與 View，以及用 PHP 連資料庫的步驟。",
+      "path": "lectures/w08-spatial-database.html",
+      "source": "database.pdf",
+      "related": [
+        "w08-code-php-mariadb"
+      ],
+      "resources": [
+        {
+          "kind": "mentioned",
+          "title": "TechTerms",
+          "url": "https://techterms.com/",
+          "desc": "講義中 Database、Data、RDB 定義的出處，電腦名詞的白話解釋。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Python for Everybody（py4e）",
+          "url": "https://www.py4e.com/",
+          "desc": "講義中關聯式資料庫術語的出處，課程第 15 章講資料庫與 SQL。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "MariaDB Foundation",
+          "url": "https://mariadb.org/",
+          "desc": "MariaDB 開源專案官網，下載與版本資訊。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "MariaDB plc",
+          "url": "https://mariadb.com/",
+          "desc": "MariaDB 公司網站，有官方文件與知識庫。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "phpMyAdmin",
+          "url": "https://www.phpmyadmin.net/",
+          "desc": "用網頁管理 MariaDB／MySQL 的工具官網。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "課程範例 php-mariadb-phpmyadmin（gitops.tw）",
+          "url": "https://gitops.tw/webgis-115-1/php-mariadb-phpmyadmin",
+          "desc": "老師的 Docker 練習環境原始碼，本站整理在 W08 範例程式頁。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "EpochConverter",
+          "url": "https://www.epochconverter.com/",
+          "desc": "Unix 時間戳記與日期互轉，理解 TIMESTAMP 用。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "政府資料開放平臺：桃園機場捷運車站",
+          "url": "https://data.gov.tw/dataset/8051",
+          "desc": "講義匯入練習用的 airportMetro.csv 來源。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools SQL LIKE",
+          "url": "https://www.w3schools.com/sql/sql_like.asp",
+          "desc": "LIKE 萬用字元的範例表出處。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools SQL IN",
+          "url": "https://www.w3schools.com/sql/sql_in.asp",
+          "desc": "IN 與 NOT IN、子查詢範例出處。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools MySQL EXISTS",
+          "url": "https://www.w3schools.com/mysql/mysql_exists.asp",
+          "desc": "EXISTS 的完整範例（講義列為參考）。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools SQL Joins",
+          "url": "https://www.w3schools.com/sql/sql_join.asp",
+          "desc": "四種 JOIN 的說明與文氏圖出處。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools",
+          "url": "https://www.w3schools.com/",
+          "desc": "講義參考資料之一，SQL 各指令的教學與線上試做。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "PHP：PDO 安裝說明",
+          "url": "https://www.php.net/manual/en/pdo.installation.php",
+          "desc": "講義中安裝 PDO 擴充的官方文件（講義寫 http，這裡改用 https）。"
+        },
+        {
+          "kind": "practice",
+          "title": "SQLBolt",
+          "url": "https://sqlbolt.com/",
+          "desc": "一課一個觀念的互動 SQL 練習，從 SELECT 練到 JOIN、彙總與更新。"
+        },
+        {
+          "kind": "practice",
+          "title": "W3Schools SQL Exercises",
+          "url": "https://www.w3schools.com/sql/sql_exercises.asp",
+          "desc": "每個 SQL 指令都有填空題，可以立即對答案。"
+        },
+        {
+          "kind": "reference",
+          "title": "PHP：PDO 預備敘述（Prepared statements）",
+          "url": "https://www.php.net/manual/en/pdo.prepared-statements.php",
+          "desc": "把使用者輸入放進 SQL 的安全寫法，避免 SQL injection。"
+        },
+        {
+          "kind": "reference",
+          "title": "MariaDB 官方 Docker 映像檔原始碼",
+          "url": "https://github.com/MariaDB/mariadb-docker",
+          "desc": "docker-entrypoint.sh 可以看到 MARIADB_ROOT_PASSWORD 等環境變數只在資料夾還沒有資料庫時才生效。"
+        }
+      ]
+    },
+    {
+      "id": "w08-code-php-mariadb",
+      "type": "code",
+      "week": 8,
+      "title": "PHP＋MariaDB＋phpMyAdmin 練習環境（Docker）",
+      "date": "2026-11-26",
+      "tags": [
+        "MariaDB",
+        "phpMyAdmin",
+        "Docker",
+        "PHP",
+        "資料庫"
+      ],
+      "summary": "用兩個 Docker 容器在本機架出 PHP＋phpMyAdmin 與 MariaDB，--link 讓 PHP 用 my-mariadb 找到資料庫；首頁測試連線。",
+      "path": "code/w08-php-mariadb.html",
+      "related": [
+        "w08-lecture-spatial-database"
+      ],
+      "demo": {
+        "dir": "code/demos/w08-php-mariadb",
+        "zip": "code/demos/w08-php-mariadb.zip",
+        "files": [
+          {
+            "file": "README.md",
+            "title": "老師的說明文件",
+            "desc": "架構圖、Windows／Mac 啟動步驟、--link 的作用與常見問題。",
+            "run": false
+          },
+          {
+            "file": "build.sh",
+            "title": "啟動檔（Mac／Linux）",
+            "desc": "依序 pull、build、重啟 MariaDB 容器、等 10 秒、啟動 PHP 容器。在終端機執行 bash build.sh。需要在自己電腦上用 Docker 執行，網站上無法執行。",
+            "run": false
+          },
+          {
+            "file": "build.bat",
+            "title": "啟動檔（Windows）",
+            "desc": "和 build.sh 步驟相同，雙擊或在命令提示字元執行。需要在自己電腦上用 Docker 執行，網站上無法執行。",
+            "run": false
+          },
+          {
+            "file": "images/php/Dockerfile",
+            "title": "PHP 映像檔",
+            "desc": "php:8-cli＋mysqli、pdo_mysql＋phpMyAdmin 5.2.3，用 php -S 0.0.0.0:80 啟動。需要在自己電腦上用 Docker 執行，網站上無法執行。",
+            "run": false
+          },
+          {
+            "file": "images/php/src/index.php",
+            "title": "首頁：連線測試",
+            "desc": "用 mysqli 連 my-mariadb，成功輸出 Connected successfully。需要 PHP 與 MariaDB，網站上無法執行，請看原始碼與頁面上的執行結果。",
+            "run": false
+          },
+          {
+            "file": "images/php/conf/phpmyadmin/config.inc.php",
+            "title": "phpMyAdmin 設定",
+            "desc": "連到 my-mariadb:3306、cookie 登入、允許空白密碼。需要在自己電腦上用 Docker 執行，網站上無法執行。",
+            "run": false
+          },
+          {
+            "file": "images/php/conf/php/99.php.ini",
+            "title": "PHP 設定",
+            "desc": "display_errors = Off（錯誤不顯示在網頁上）。",
+            "run": false
+          },
+          {
+            "file": ".gitignore",
+            "title": "Git 忽略清單",
+            "desc": "只有一行 data/：資料庫檔案在本機產生，不放進版本控制。",
+            "run": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "w08-practice-spatial-database",
+      "type": "practice",
+      "week": 8,
+      "title": "W08 課後練習：ER 模型、SQL 與 PHP 連資料庫",
+      "date": "2026-11-26",
+      "tags": [
+        "SQL",
+        "MariaDB",
+        "ER 模型",
+        "PHP"
+      ],
+      "summary": "8 題觀念測驗（術語、ER 符號與限制、主鍵、HAVING、LIKE、JOIN、--link）與 3 題實作：建表、機場捷運站查詢、PHP 用 PDO 輸出 GeoJSON。",
+      "path": "practice/w08-spatial-database.html",
+      "source": "database.pdf",
+      "related": [
+        "w08-lecture-spatial-database",
+        "w08-code-php-mariadb"
+      ]
+    },
+    {
+      "id": "w08-note-spatial-database",
+      "type": "note",
+      "week": 8,
+      "title": "W08 筆記：Spatial Database",
+      "date": "2026-11-26",
+      "tags": [
+        "資料庫",
+        "關聯式資料庫"
+      ],
+      "summary": "資料庫與資料的定義、關聯式資料庫與 NoSQL、關聯式資料庫的結構與術語（Database、Entity、Record、Field、Schema）。",
+      "path": "notes/w08-spatial-database.html",
+      "related": [
+        "w08-lecture-spatial-database"
+      ],
+      "origin": {
+        "kind": "text",
+        "ref": "直接貼上的文字（Spatial Database）"
+      }
     }
   ]
 }

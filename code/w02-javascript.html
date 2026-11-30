@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>JavaScript 範例：從變數到 JSON · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w02-code-javascript" data-type="code">
   <div class="page">
@@ -29,6 +29,26 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這包的程式都在<strong>頁面載入時自動執行一次</strong>，大多數沒有使用者輸入：輸入就是寫死在程式裡的變數值，輸出寫進頁面上的 div（<code>innerHTML</code>）或 Console（F12）。要看不同結果，就用「編輯練習」改變數值再執行。只有 js_event 與 js_switch_select 需要點擊或選擇。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>js_start.html</code></td><td>無；結果在 Console（F12）</td><td>&lt;head&gt; 宣告 <code>m=100</code>；body 裡 x 先在區塊內另宣告一個 x=0 並印出，再把外面的 x 改成 20，算 <code>z = x + y + m</code></td><td>頁面顯示 The value of z is: 140；Console 印出 0 和 a、b 的型別（undefined、object）</td></tr>
+          <tr><td><code>js_dataType.html</code></td><td>無</td><td>同一個變數 name 先放 5 再放 "chiao"；<code>z = 10 + 20 + m</code></td><td>The value of z is: 130, Name is: chiao</td></tr>
+          <tr><td><code>js_dataType_typeof.html</code></td><td>無</td><td>對 0、"0"、10.55、陣列、未賦值的 n、空字串 p 等逐一做 <code>typeof</code>，用 &lt;br&gt; 串成一段</td><td>一行一個型別：number、string、object（陣列）、undefined（n）、string（空字串）…</td></tr>
+          <tr><td><code>js_array.html</code></td><td>無；部分結果在 Console</td><td>建立陣列、<code>push</code>、對字串陣列 <code>sort()</code> 與 <code>reverse()</code>；數字陣列分別用預設 sort 與 <code>(a,b)=&gt;a-b</code> 排序</td><td>tArray2.length: 5；字串排序 1,11,110,12、反轉 12,110,11,1；Console 看到預設排序把數字當字串排，給比較函式後才是 1,11,12,110</td></tr>
+          <tr><td><code>js_ifelse.html</code></td><td>無（age 寫死為 20）</td><td><code>age &lt; 18 || age &gt; 150</code> 成立就不能投票，否則可以</td><td>You can vote!；把 age 改成 15 再執行會變成 You can not vote!!</td></tr>
+          <tr><td><code>js_for.html</code></td><td>無</td><td>for 迴圈 i 從 1 到 100 累加到 total，最後再接上 t2、t3 原本的文字</td><td>第一行顯示 5050bc（5050 後面接著字串 b、c）</td></tr>
+          <tr><td><code>js_while.html</code></td><td>無</td><td>while 迴圈加 0～4 得 10；接著 do…while 在 i 已經是 5 的情況下仍先執行一次，再加 5</td><td>t1 顯示 10，t2 顯示 15（do…while 至少執行一次）</td></tr>
+          <tr><td><code>js_switch.html</code></td><td>無（year 寫死）</td><td>第一段 year="a" 比對字串 case；第二段 year=1 比對數字 case；每個 case 用 break 跳出</td><td>兩行都是 freshman</td></tr>
+          <tr><td><code>js_switch_select.html</code></td><td>點選清單中的 1～4</td><td>change 事件取得 <code>event.target.value</code>（字串 "1"），switch 用嚴格比較去對 <code>case 1</code>（數字）</td><td>不論選哪個都顯示 You are a graduate student，因為字串和數字永遠不相等</td></tr>
+          <tr><td><code>js_function.html</code></td><td>無</td><td><code>sumFunction(100,200)</code> 回傳和；<code>gradeFunction(80)</code> 回傳 √80×10 四捨五入</td><td>t1 顯示 300，t2 顯示 89</td></tr>
+          <tr><td><code>js_event.html</code></td><td>點三個按鈕、滑鼠移到 t3 上</td><td>onclick 屬性直接寫程式；第三個按鈕呼叫 <code>gradeFunction(100)</code> 改寫 t2；t3 用 onmouseover／onmouseout 換背景</td><td>載入時 t2 是 89；按 total 鈕 t1 變 300；第二顆按鈕自己的字變成 89；第三顆讓 t2 變 100；t3 滑過變紅</td></tr>
+          <tr><td><code>js_json.html</code></td><td>無</td><td>兩段 JSON 字串用 <code>JSON.parse</code> 轉成物件，再用 <code>.name</code>、<code>.students[2].name</code> 取值</td><td>Amy 與 Leo</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>js_start.html：let 的區塊範圍</h3>

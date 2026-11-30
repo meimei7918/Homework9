@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>W08 課後練習：ER 模型、SQL 與 PHP 連資料庫 · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+</head>
+<body data-id="w08-practice-spatial-database" data-type="practice">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>觀念測驗</h2>
+      <div class="quiz" data-answer="2">
+        <p class="q">1. 在關聯式資料庫中，一筆「紀錄（Record）」又叫做什麼？</p>
+        <ol class="opts"><li>欄位（column）</li><li>列（row／tuple）</li><li>綱要（schema）</li><li>資料表（table）</li></ol>
+        <p class="explain">一筆紀錄是一列，代表一個對象，例如一位學生。欄位是其中一項資料；綱要描述有哪些表與欄位；資料表才是由很多列組成的整體。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">2. ER 圖中「雙圈的橢圓」代表哪一種屬性？</p>
+        <ol class="opts"><li>鍵屬性</li><li>衍生屬性</li><li>複合屬性</li><li>多值屬性</li></ol>
+        <p class="explain">雙圈是多值屬性（例如車子的 {Color}）。鍵屬性是名稱加底線，衍生屬性用虛線橢圓，複合屬性是橢圓下面再接幾個橢圓。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">3. 規定「每個部門剛好有一位主管、每位員工最多管一個部門」，在 MANAGES 中 DEPARTMENT 的 (min, max) 應該是？</p>
+        <ol class="opts"><li>(1,1)</li><li>(0,1)</li><li>(0,n)</li><li>(1,n)</li></ol>
+        <p class="explain">部門一定要有主管而且只有一位，最少 1、最多 1。(0,1) 是員工那一側：可以不當主管，最多管一個。講義第 23 頁把兩行都寫成 EMPLOYEE，是筆誤。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">4. 關於 PRIMARY KEY，哪一個敘述正確？</p>
+        <ol class="opts"><li>一張表可以有好幾個主鍵</li><li>主鍵欄位可以是 NULL</li><li>一張表只能有一個主鍵，但可以由多個欄位組成</li><li>主鍵和 INDEX 一樣允許重複值</li></ol>
+        <p class="explain">主鍵唯一且不可為 NULL，一張表只能有一個，但可以是複合主鍵，例如 PRIMARY KEY (ID, LastName)。可以有很多個的是 UNIQUE；允許重複的是一般 INDEX。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">5. 想找出「站數超過 10 站的車站類型」，下列哪一種寫法正確？</p>
+        <ol class="opts"><li>SELECT stype FROM airportMetro WHERE COUNT(*) &gt; 10</li><li>SELECT stype, COUNT(*) FROM airportMetro GROUP BY stype HAVING COUNT(*) &gt; 10</li><li>SELECT stype FROM airportMetro ORDER BY COUNT(*) &gt; 10</li><li>SELECT stype FROM airportMetro LIMIT 10</li></ol>
+        <p class="explain">WHERE 在分組前逐筆篩選，不能放 COUNT 這種彙總函式（會出錯）；要先 GROUP BY 再用 HAVING 篩分組。ORDER BY 只排序，LIMIT 只限制筆數。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">6. 在 22 站的 airportMetro 表執行 <code>WHERE `name` LIKE 'A1%'</code>，會選到哪些站？</p>
+        <ol class="opts"><li>A1、A10～A19 與 A14a，共 12 站</li><li>只有 A1(台北車站)</li><li>只有 A1 和 A10</li><li>名稱裡任何位置有 A1 的站，但不含 A14a</li></ol>
+        <p class="explain">% 代表零到多個任意字元，所以 A10、A14a 這些「A1 開頭」的也會被選到（實測 12 站）。只要台北車站要寫 <code>LIKE 'A1(%'</code>。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">7. 在 MariaDB 想要「兩張表的所有列都留下」（FULL OUTER JOIN 的效果），應該怎麼寫？</p>
+        <ol class="opts"><li>直接寫 FULL OUTER JOIN</li><li>改用 INNER JOIN</li><li>改用 CROSS JOIN</li><li>LEFT JOIN 的結果 UNION RIGHT JOIN 的結果</li></ol>
+        <p class="explain">MariaDB／MySQL 不支援 FULL OUTER JOIN（實測回報語法錯誤）。INNER JOIN 只留對得上的；CROSS JOIN 是所有組合（列數相乘）。用 LEFT JOIN UNION RIGHT JOIN 才能兩邊都保留，UNION 會順便去掉重複的列。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">8. 課程 Docker 環境的 index.php 寫 <code>new mysqli("my-mariadb", …)</code>，這個 my-mariadb 是什麼？</p>
+        <ol class="opts"><li>MariaDB 官方網站的網域</li><li>電腦 hosts 檔裡設定的主機</li><li>啟動 PHP 容器時用 --link 幫 example-mariadb 容器取的別名</li><li>資料庫的名稱</li></ol>
+        <p class="explain">build 檔裡 <code>--link example-mariadb:my-mariadb</code> 讓 PHP 容器用 my-mariadb 這個名字找到資料庫容器。資料庫名稱是第四個參數（"mysql"）；它和網域、hosts 檔都沒有關係。</p>
+      </div>
+
+      <h2>實作題</h2>
+      <p>以下 SQL 都可以在 phpMyAdmin 的「SQL」分頁執行（W08 範例程式頁有環境架設方式），解答都已在 MariaDB 10.11 實際跑過。</p>
+
+      <div class="task">
+        <h3>1. 建立學生資料表<span class="level">CREATE TABLE、主鍵、ALTER</span></h3>
+        <p>在 webgis 資料庫建立 <code>student</code> 表：學號 sid（固定 9 碼、主鍵）、姓名 name（最多 20 字、必填）、系所 dept（最多 20 字、可空白）、年齡 age（小整數、可空白）。新增兩筆資料（其中一筆不填系所），再用 ALTER TABLE 在 age 後面加一個可空白的 tel 欄位。最後試著再插入一筆學號重複的資料，看會發生什麼事。</p>
+        <details class="hint"><summary>提示</summary><p>學號長度固定用 <code>CHAR(9)</code>；不必填就寫 <code>NULL</code>；主鍵寫在最後 <code>PRIMARY KEY (`sid`)</code>。ALTER 的位置用 <code>AFTER `age`</code>。</p></details>
+        <details class="solution"><summary>參考解答</summary>
+<pre><code class="language-sql">CREATE TABLE `student` (
+  `sid`  CHAR(9)     NOT NULL,
+  `name` VARCHAR(20) NOT NULL,
+  `dept` VARCHAR(20) NULL,
+  `age`  TINYINT     NULL,
+  PRIMARY KEY (`sid`)
+) ENGINE = InnoDB;
+INSERT INTO `student` (`sid`, `name`, `dept`, `age`) VALUES
+  (&#x27;B12208001&#x27;, &#x27;王小明&#x27;, &#x27;地理環境資源學系&#x27;, 19),
+  (&#x27;B12208002&#x27;, &#x27;陳小華&#x27;, NULL, 20);
+ALTER TABLE `student` ADD `tel` VARCHAR(20) NULL AFTER `age`;
+SELECT * FROM `student`;
+</code></pre>
+          <p>查詢結果有 5 個欄位、2 筆資料，未填的 dept 與新增的 tel 都是 NULL。再插入重複學號會出現 <code>ERROR 1062: Duplicate entry 'B12208001' for key 'PRIMARY'</code>，這就是主鍵「不可重複」的效果。</p>
+        </details>
+      </div>
+
+      <div class="task">
+        <h3>2. 機場捷運站查詢<span class="level">WHERE、LIKE、GROUP BY、HAVING、ORDER BY</span></h3>
+        <p>先執行提示裡的建表腳本（22 站，座標與站別取自講義第 48 頁的 airportMetro.csv，csNum 取講義截圖中的數值；另有一張 airportMetroLike 表）。接著各寫一句 SQL 回答：</p>
+        <ol>
+          <li>地下車站有幾站？</li>
+          <li>csNum 最大的是哪一站？</li>
+          <li>列出每種車站類型的站數，數量多的排前面。</li>
+          <li>名稱以 A1 開頭的有幾站？只要台北車站一站又該怎麼寫？</li>
+          <li>各車站類型的 csNum 總和，只列出總和大於 0 的類型。</li>
+        </ol>
+        <details class="hint"><summary>提示（建表腳本）</summary>
+<pre><code class="language-sql">CREATE DATABASE webgis CHARACTER SET utf8mb4; USE webgis;
+CREATE TABLE `airportMetro` (`uid` INT NOT NULL AUTO_INCREMENT, `name` VARCHAR(20) NOT NULL, `lat` DECIMAL(8,6), `lng` DECIMAL(9,6), `stype` VARCHAR(4), `csNum` INT DEFAULT 0, PRIMARY KEY(`uid`));
+INSERT INTO `airportMetro` (`name`,`lat`,`lng`,`stype`,`csNum`) VALUES
+(&#x27;A1(台北車站)&#x27;,25.048808,121.514055,&#x27;地下車站&#x27;,7),(&#x27;A2(三重站)&#x27;,25.054662,121.482899,&#x27;高架車站&#x27;,2),
+(&#x27;A3(新北產業園區站)&#x27;,25.061712,121.458890,&#x27;高架車站&#x27;,0),(&#x27;A4(新莊副都心站)&#x27;,25.059207,121.445721,&#x27;高架車站&#x27;,6),
+(&#x27;A5(泰山站)&#x27;,25.053206,121.439470,&#x27;高架車站&#x27;,0),(&#x27;A6(泰山貴和站)&#x27;,25.033189,121.422686,&#x27;高架車站&#x27;,0),
+(&#x27;A7(體育大學站)&#x27;,25.041837,121.385466,&#x27;地下車站&#x27;,0),(&#x27;A8(長庚醫院站)&#x27;,25.060472,121.370829,&#x27;高架車站&#x27;,0),
+(&#x27;A9(林口站)&#x27;,25.065795,121.361308,&#x27;高架車站&#x27;,0),(&#x27;A10(山鼻站)&#x27;,25.080827,121.284789,&#x27;高架車站&#x27;,0),
+(&#x27;A11(坑口站)&#x27;,25.086422,121.266531,&#x27;高架車站&#x27;,0),(&#x27;A12(機場第一航廈站)&#x27;,25.081838,121.239749,&#x27;地下車站&#x27;,5),
+(&#x27;A13(機場第二航廈站)&#x27;,25.076772,121.231548,&#x27;地下車站&#x27;,0),(&#x27;A14(機場第三航廈站)&#x27;,25.072980,121.226678,&#x27;地下車站&#x27;,0),
+(&#x27;A14a(機場旅館站)&#x27;,25.069641,121.221078,&#x27;地下車站&#x27;,0),(&#x27;A15(大園站)&#x27;,25.055994,121.210512,&#x27;高架車站&#x27;,0),
+(&#x27;A16(橫山站)&#x27;,25.036667,121.215664,&#x27;高架車站&#x27;,0),(&#x27;A17(領航站)&#x27;,25.024129,121.221027,&#x27;高架車站&#x27;,0),
+(&#x27;A18(高鐵桃園站)&#x27;,25.013794,121.214223,&#x27;高架車站&#x27;,0),(&#x27;A19(桃園體育園區站)&#x27;,25.001803,121.203302,&#x27;高架車站&#x27;,0),
+(&#x27;A20(興南站)&#x27;,24.980184,121.216278,&#x27;高架車站&#x27;,0),(&#x27;A21(環北站)&#x27;,24.967479,121.220688,&#x27;地下車站&#x27;,0);
+CREATE TABLE `airportMetroLike` (`uid` INT PRIMARY KEY, `likes` INT);
+INSERT INTO `airportMetroLike` VALUES (1,350),(2,43),(3,80),(4,5),(5,10),(23,99);
+</code></pre>
+          <p>從 phpMyAdmin 執行前，確認匯入編碼是 utf-8；用命令列 mariadb 時加 <code>--default-character-set=utf8mb4</code>，否則 4 個中文字的「地下車站」會被當成太長而報錯。</p>
+        </details>
+        <details class="solution"><summary>參考解答</summary>
+<pre><code class="language-sql">SELECT COUNT(*) FROM `airportMetro` WHERE `stype` = '地下車站';              -- 7
+SELECT `name`, `csNum` FROM `airportMetro` ORDER BY `csNum` DESC LIMIT 1;    -- A1(台北車站)  7
+SELECT `stype`, COUNT(*) AS n FROM `airportMetro`
+  GROUP BY `stype` ORDER BY n DESC;                                          -- 高架車站 15、地下車站 7
+SELECT COUNT(*) FROM `airportMetro` WHERE `name` LIKE 'A1%';                 -- 12（A1、A10～A19、A14a）
+SELECT COUNT(*) FROM `airportMetro` WHERE `name` LIKE 'A1(%';                -- 1
+SELECT `stype`, SUM(`csNum`) FROM `airportMetro`
+  GROUP BY `stype` HAVING SUM(`csNum`) &gt; 0;                                  -- 地下車站 12、高架車站 8</code></pre>
+          <p>第 3 題的站數和講義第 54 頁的截圖一致（7 與 15）。第 5 題的條件是彙總後的結果，所以用 HAVING 不能用 WHERE。</p>
+        </details>
+      </div>
+
+      <div class="task">
+        <h3>3. 用 PHP 把資料表輸出成 GeoJSON<span class="level">PDO、json_encode、座標順序</span></h3>
+        <p>在課程 Docker 環境的 <code>images/php/src/</code> 新增 <code>metro.php</code>：用 PDO 連到 webgis 資料庫，查出 airportMetro 每一站，輸出成 GeoJSON FeatureCollection（Point 幾何，properties 放 name 與 stype），中文不要變成 \u 碼。連線失敗時回傳 HTTP 500 與錯誤訊息。完成後重新執行 build 檔，開 <code>http://localhost:10011/metro.php</code>；這個網址也能直接當成 OpenLayers Vector 圖層的 url。</p>
+        <details class="hint"><summary>提示</summary><p>DSN 寫法 <code>mysql:host=my-mariadb;dbname=webgis;charset=utf8mb4</code>。資料表是先 lat 後 lng，GeoJSON 的 coordinates 必須是 <code>[經度, 緯度]</code>；DECIMAL 欄位讀出來是字串，要用 <code>(float)</code> 轉成數字。</p></details>
+        <details class="solution"><summary>參考解答</summary>
+<pre><code class="language-php">&lt;?php
+header(&#x27;Content-Type: application/json; charset=utf-8&#x27;);
+try {
+    $pdo = new PDO(&#x27;mysql:host=my-mariadb;dbname=webgis;charset=utf8mb4&#x27;, &#x27;root&#x27;, &#x27;&#x27;);
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode([&#x27;error&#x27; =&gt; $e-&gt;getMessage()]);
+    exit;
+}
+$features = [];
+$stmt = $pdo-&gt;query(&#x27;SELECT `name`, `lat`, `lng`, `stype` FROM `airportMetro` ORDER BY `uid`&#x27;);
+foreach ($stmt as $row) {
+    $features[] = [
+        &#x27;type&#x27; =&gt; &#x27;Feature&#x27;,
+        &#x27;geometry&#x27; =&gt; [
+            &#x27;type&#x27; =&gt; &#x27;Point&#x27;,
+            &#x27;coordinates&#x27; =&gt; [(float)$row[&#x27;lng&#x27;], (float)$row[&#x27;lat&#x27;]],   // GeoJSON：[經度, 緯度]
+        ],
+        &#x27;properties&#x27; =&gt; [&#x27;name&#x27; =&gt; $row[&#x27;name&#x27;], &#x27;stype&#x27; =&gt; $row[&#x27;stype&#x27;]],
+    ];
+}
+echo json_encode([&#x27;type&#x27; =&gt; &#x27;FeatureCollection&#x27;, &#x27;features&#x27; =&gt; $features], JSON_UNESCAPED_UNICODE);
+</code></pre>
+          <p>實測（在本機 MariaDB 用測試帳號連線）輸出 22 個 Feature，第一個是 <code>{"type":"Feature","geometry":{"type":"Point","coordinates":[121.514055,25.048808]},"properties":{"name":"A1(台北車站)","stype":"地下車站"}}</code>。帳號錯誤時回傳 500 與 <code>{"error":"SQLSTATE[HY000] [1045] Access denied …"}</code>。用 PDO 時連線失敗一樣會丟出例外，所以用 try／catch 接住。</p>
+        </details>
+      </div>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

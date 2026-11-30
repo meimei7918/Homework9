@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>OpenLayers 範例：基本地圖、底圖、控制項、GeoJSON、Popup · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w05-code-basic-map" data-type="code">
   <div class="page">
@@ -26,6 +26,20 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這包是 OpenLayers 的基本功：每個檔都由「載入 ol.js／ol.css → &lt;div id="map"&gt; → <code>new ol.Map({target, layers, view})</code>」組成。輸入是滑鼠操作（拖曳、縮放、點擊、下拉選單）與資料檔 <code>metro.geojson</code>；輸出就是地圖畫面。座標一律寫 EPSG:4326 的 [經度, 緯度]，再轉成地圖用的 EPSG:3857。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>map.html</code></td><td>拖曳、滾輪縮放</td><td>建立 OSM 圖磚圖層；View 的中心用 <code>ol.proj.transform([121.751, 23.8], 'EPSG:4326', 'EPSG:3857')</code></td><td>以臺灣為中心的 OpenStreetMap</td></tr>
+          <tr><td><code>map2.html</code></td><td>拖曳、縮放</td><td>疊兩個 Tile 圖層：Google（XYZ）和國土測繪中心通用電子地圖（WMTS，要自己算 resolutions 與 matrixIds）</td><td>看到通用電子地圖；Google 圖層想隱藏的設定拼錯又寫錯位置，所以其實壓在底下也有載入</td></tr>
+          <tr><td><code>map_Basemap.html</code></td><td>下拉選單選底圖（預設 OpenStreetMap）</td><td>change 事件：所有底圖 <code>setVisible(false)</code>，再把選中的那個設成 true</td><td>底圖切換成 Google、OSM、通用電子地圖、正射影像或土地利用</td></tr>
+          <tr><td><code>map_control.html</code></td><td>下拉選單；可打開被註解的控制項</td><td>Map 的 controls 參數加入控制項；目前只有 Zoom 開著</td><td>左上角 +／−；打開註解後會出現比例尺、鷹眼圖、滑鼠座標等</td></tr>
+          <tr><td><code>map_geojson.html</code></td><td>讀 <code>metro.geojson</code></td><td>Vector 圖層的 source 用 <code>url</code>＋<code>new ol.format.GeoJSON()</code>，OpenLayers 自動下載並轉換座標</td><td>機場捷運站點疊在底圖上</td></tr>
+          <tr><td><code>map_popup.html</code></td><td>點地圖上的捷運站</td><td><code>map.on('singleclick')</code> → <code>forEachFeatureAtPixel</code> 找到點 → 取屬性 → Overlay <code>setPosition</code></td><td>跳出小框顯示站名、經緯度與車站類型</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>map.html：中心點要先轉座標</h3>

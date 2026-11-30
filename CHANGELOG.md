@@ -205,3 +205,24 @@
 **決定**
 - webgis1119 依你的說明歸在第六週（老師 11/19 才發，但內容延續第六週的 framework）
 - PHP 範例照原樣放上網站，只能看原始碼與下載，不另外找可以執行 PHP 的主機
+
+---
+
+## 第 13 輪　W08 資料庫、W07 補充範例、範例使用說明、「我的作業」功能（11/30）
+
+**需求**：上傳 database.pdf、ajax.zip、proxy.zip、php-mariadb-phpmyadmin.zip、三份作業（assignment2／3／5）與筆記；把每個範例程式整理出「程式邏輯與怎麼使用、輸入是什麼」；網站多一區放自己的作業。
+
+**修改**
+- **範例程式頁新增「使用方式與程式邏輯」**：W01～W08 每個 HTML／JS／PHP 檔一列，寫出輸入（要做什麼、讀哪個檔）、程式怎麼跑、實際輸出。數字都實際算過或跑過，例如 js_for 顯示 5050bc、js_switch_select 不論選什麼都是 graduate
+- **新增「我的作業」類型**（紫色）：可放作業原檔（可執行、看原始碼、下載）與使用方式、檢查結果；範例檢視器可以直接顯示圖片。整理好三份作業後決定**不公開**，網站上目前沒有作業
+- **W07 補充**：AJAX 與 Proxy 兩個範例頁、我的 PHP 筆記
+  - 實測發現 ajax1.html 一定會印 ajax error：ajax001.php 標頭說是 JSON、內容卻是文字；W03 的 jq_ajax1 是同一個原因，已更正說明
+- **W08 空間資料庫**：講義筆記（18 筆資源）、Docker 練習環境範例頁、課後練習（8 題選擇＋3 題實作，SQL 與 PHP 解答都在 MariaDB 跑過）、我的筆記
+  - 講義筆誤補充：部分參與是單線、MANAGES 例子第一行應為 DEPARTMENT、TIMESTAMP 上限是 01-19、MariaDB 不支援 FULL OUTER JOIN
+  - 範例的 index.php 在 PHP 8 連線失敗不會顯示「Connection failed」，而是例外加空白頁
+- W06 筆記補上 Draw and Edit 段落
+- `CLAUDE.md`、`check.py`、`new.py`、模板同步更新：作業類型與流程、範例頁第 3 段、金鑰密碼不可進 repo
+
+**決定**
+- 作業不放上網站（網站與 repo 都是公開的）；保留「我的作業」功能，之後要放再說
+- php-mariadb-phpmyadmin 收錄老師的原始版本，不放我本機改過（含密碼）的版本、.git 與資料庫檔

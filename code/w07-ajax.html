@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>AJAX 範例：jQuery 傳資料給 PHP、PHP 回傳 JSON · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+</head>
+<body data-id="w07-code-ajax" data-type="code">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>這包範例在做什麼</h2>
+      <p>講義 PHP 篇最後的 AJAX 範例（上一包 script 裡沒有附）。前端用 jQuery 的 <code>$.ajax()</code> 在背景送出請求，<strong>同一個請求</strong>同時帶網址上的 GET 參數（<code>demo=1&amp;b=2</code>）和本文裡的 POST 資料（<code>id=123</code>），後端 PHP 用 <code>$_GET</code>、<code>$_POST</code> 收下再回傳。建議閱讀順序：ajax1.html → ajax001.php → ajax2.html → ajax002.php，比較「回傳文字」和「回傳 JSON」的差別。</p>
+      <div class="callout warn"><p>GitHub Pages 不會執行 PHP，所以在這個網站按「執行」，兩個 HTML 都只會在 Console 印出 ajax error。下面的結果是用 <code>php -S</code> 在本機實際跑出來的。</p></div>
+
+      <h2>範例檔案</h2>
+      <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>在自己電腦上：進資料夾執行 <code>php -S localhost:8000</code>，瀏覽器開 <code>http://localhost:8000/ajax1.html</code>，按 F12 看 Console。HTML 不需要任何操作，一打開就送出請求；PHP 檔不要直接開，它們是被 HTML 呼叫的（想單獨測可以用 curl）。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>ajax1.html</code></td><td>打開頁面即可</td><td>document ready 後 <code>$.ajax</code> 以 POST 呼叫 <code>./ajax001.php?demo=1&amp;b=2</code>，data 為 <code>{id:123}</code>，沒有指定 dataType；送出後立刻 <code>console.log("Hello!!")</code></td><td>Console 先印 Hello!!，再印 ajax error；para1 維持原樣</td></tr>
+          <tr><td><code>ajax001.php</code></td><td>網址的 GET 參數與 POST 本文</td><td>送出 CORS 與 JSON 標頭，再 <code>echo "GET:".print_r($_GET,1)</code> 與 POST</td><td>純文字：<code>GET:Array ( [demo] =&gt; 1 [b] =&gt; 2 ) POST:Array ( [id] =&gt; 123 )</code></td></tr>
+          <tr><td><code>ajax2.html</code></td><td>打開頁面即可</td><td>同上但呼叫 ajax002.php，並指定 <code>dataType:'json'</code>；success 時取 <code>result.GET.demo</code></td><td>Console 印出物件，para1 顯示 1</td></tr>
+          <tr><td><code>ajax002.php</code></td><td>同上</td><td><code>json_encode(["GET"=&gt;$_GET, "POST"=&gt;$_POST], JSON_PRETTY_PRINT)</code></td><td>排版過的 JSON；所有值都是字串（"1"、"123"）</td></tr>
+        </tbody>
+      </table>
+
+      <h2>重點解說</h2>
+      <h3>ajax1.html：為什麼一定是 ajax error</h3>
+      <p>沒有寫 dataType 時，jQuery 會看回應的 <code>Content-Type</code> 決定怎麼解析。ajax001.php 宣告自己是 <code>application/json</code>，實際內容卻是 print_r 的文字，jQuery 用 JSON 解析失敗就走 error。這不是跨網域的問題，同一台伺服器上也會發生。修法二選一：</p>
+<pre><code class="language-javascript">dataType: 'text',   // 前端：照文字收下，para1 就會顯示 PHP 的輸出</code></pre>
+<pre><code class="language-php">header('Content-Type: text/plain; charset=utf-8');   // 後端：照實宣告是文字</code></pre>
+      <p>W03 的 jq_ajax1.html 呼叫的是老師伺服器上同一支 ajax001.php，所以那邊的 ajax error 也是這個原因。</p>
+      <h3>非同步：Hello!! 為什麼先印</h3>
+      <p><code>$.ajax()</code> 送出請求後不等回應就繼續往下執行，回應回來時才呼叫 success 或 error。所以寫在 $.ajax 後面的 <code>console.log("Hello!!")</code> 一定先出現。</p>
+      <h3>GET 和 POST 可以同時用</h3>
+<pre><code class="language-javascript">url: './ajax002.php?demo=1&amp;b=2',   // ? 後面 → $_GET
+type: 'POST',
+data: {id: 123},                      // 請求本文 → $_POST</code></pre>
+      <p>伺服器收到的值一律是字串，ajax002.php 回傳的 JSON 裡 <code>"demo": "1"</code> 有引號就是這個原因；要當數字用得自己轉（PHP 用 <code>(int)</code>，JS 用 <code>Number()</code>）。</p>
+      <h3>Access-Control-Allow-Origin 什麼時候需要</h3>
+      <p>這行讓「其他網站的網頁」也能讀這個回應。本範例的 HTML 和 PHP 在同一台伺服器（同源），其實用不到；老師把 PHP 放在 demo.chiaoling.com、讓同學從自己電腦呼叫時才需要。</p>
+
+      <h2>為了在網站上執行所做的修改</h2>
+      <p>無，這包範例沒有修改任何檔案，只加上【說明】註解。</p>
+
+      <h2>動手改改看</h2>
+      <ul class="todo">
+        <li>在 ajax1.html 加上 <code>dataType:'text'</code>，確認 para1 會顯示 ajax001.php 的文字輸出</li>
+        <li>把 ajax2.html 的 data 改成 <code>{id:123, name:'Amy'}</code>，讓 para1 顯示 <code>result.POST.name</code></li>
+        <li>把 type 改成 'GET'，觀察 data 會被加到網址後面，<code>$_POST</code> 變成空陣列</li>
+      </ul>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

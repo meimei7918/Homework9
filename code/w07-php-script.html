@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>PHP 語法範例集（script） · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w07-code-php-script" data-type="code">
   <div class="page">
@@ -24,11 +24,41 @@
         <p>GitHub Pages 無法執行 PHP，所以 <code>.php</code> 檔只能看原始碼。下面的「重點解說」附了我們用 PHP 8.3 實際執行的輸出（課程用 8.5，這些範例的結果相同）。想自己跑，可以用 <a href="w07-php-docker.html">phptest 的 Docker 環境</a>，或把程式貼到資源列表裡的線上 PHP 執行網站。</p>
       </div>
       <div class="callout tip">
-        <p>講義中還提到 function.php、php1_include.php、ajax1.html、ajax2.html、ajax001.php、ajax002.php、php1_proxy.php、getdatafp.html，這幾個檔案<strong>不在這次的壓縮檔裡</strong>，內容請看講義筆記。</p>
+        <p>講義中還提到 function.php、php1_include.php，這兩個檔案<strong>不在壓縮檔裡</strong>，內容請看講義筆記。ajax1.html、ajax2.html、ajax001.php、ajax002.php 與 php1_proxy.php、getdatafp.html 老師之後另外提供了，分別整理在 <a href="w07-ajax.html">AJAX 範例</a> 與 <a href="w07-proxy.html">Proxy 範例</a>。</p>
       </div>
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這包是 PHP 語法逐項示範，網站上只能看原始碼，結果請看「重點解說」與每個檔案的【說明】註解（都實際跑過）。在自己電腦上：進資料夾執行 <code>php -S localhost:8000 -d short_open_tag=On</code>，瀏覽器開 <code>http://localhost:8000/檔名.php</code>；或直接 <code>php 檔名.php</code> 在終端機看輸出。大多數檔案沒有使用者輸入，資料寫死在程式裡；有讀外部輸入的是 php1_json（讀 shelter.json）、php1_file（讀 WaterQ.csv）、php1_fileupload（使用者上傳的檔案）。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>first.php</code></td><td>瀏覽器開啟</td><td>HTML 中間夾一段 <code>echo</code></td><td>頁面上出現 PHP 印出的字</td></tr>
+          <tr><td><code>index.php</code></td><td>瀏覽器開啟</td><td>同一個檔案混 HTML、JavaScript、PHP；PHP 寫在 &lt;/html&gt; 之後</td><td>PHP 的輸出跑到 body 外面，瀏覽器仍會顯示</td></tr>
+          <tr><td><code>test.php</code></td><td>瀏覽器開啟（每次重新整理結果不同）</td><td><code>rand()</code> 產生亂數；示範兩種註解；<code>exit</code> 之後的程式不執行</td><td>一個隨機數字，exit 後面的字不會出現</td></tr>
+          <tr><td><code>info.php</code></td><td>瀏覽器開啟</td><td>只有 <code>phpinfo()</code></td><td>伺服器的 PHP 版本與所有設定</td></tr>
+          <tr><td><code>showtime.php</code></td><td>終端機 <code>php showtime.php</code></td><td>無窮迴圈每秒印時間</td><td>持續報時，Ctrl＋C 停止</td></tr>
+          <tr><td><code>php1_v.php</code></td><td>瀏覽器開啟</td><td>函式裡外讀取 local、global、<code>$GLOBALS</code>、static 變數，函式呼叫兩次</td><td>函式內讀不到全域變數出現 Warning；static 變數第二次呼叫時保留上次的值</td></tr>
+          <tr><td><code>php1_jsvScope.html</code></td><td>可以直接按「執行」，看 Console</td><td>JavaScript 版的變數範圍；未宣告直接賦值的 m 變成全域</td><td>Console 印出函式內外的值，讀到函式外的 z 時出錯中斷</td></tr>
+          <tr><td><code>php1_vdump.php</code></td><td>瀏覽器開啟</td><td><code>var_dump</code> 印型別與值，和 echo 混用</td><td>int(100)、float(200)、string(0) ""、bool(true)、陣列與物件的完整結構；夾在中間的 echo 讓順序看起來顛倒</td></tr>
+          <tr><td><code>php1_operators.php</code></td><td>瀏覽器開啟</td><td><code>++$i</code> 先加再用、<code>$i++</code> 先用再加</td><td>125 和 22 沒有分隔，黏成 12522</td></tr>
+          <tr><td><code>php1_operators2.php</code></td><td>瀏覽器開啟</td><td><code>==</code> 只比值、<code>===</code> 連型別一起比</td><td>值相同就印 same，連型別也相同才印 identically/exactly same</td></tr>
+          <tr><td><code>php1_array.php</code></td><td>瀏覽器開啟</td><td>建立索引、關聯、多維陣列並 <code>count</code></td><td>陣列內容與數量；最後兩行讀未定義變數，PHP 8 會停止並顯示錯誤</td></tr>
+          <tr><td><code>php1_array2.php</code></td><td>瀏覽器開啟</td><td><code>is_array</code>、<code>in_array</code>、<code>sort</code>、<code>count($a, 1)</code> 遞迴計數</td><td>Is an array、Not in an array，以及 <code>count(…, 1)</code> 遞迴計數的結果 16</td></tr>
+          <tr><td><code>php1_print.php</code></td><td>瀏覽器開啟</td><td>比較 echo、print、print_r 對陣列的處理與回傳值</td><td>echo 陣列只印 Array 並出現 Warning；print_r 印出完整結構；print 回傳 1</td></tr>
+          <tr><td><code>php1_printf.php</code></td><td>瀏覽器開啟</td><td><code>printf</code> 格式碼 %d、%s、%X、%.2f、補零、補 #</td><td>依格式排好的數字與字串</td></tr>
+          <tr><td><code>php1_foreach.php</code></td><td>瀏覽器開啟</td><td><code>foreach ($arr as $key =&gt; $value)</code> 走訪三種陣列</td><td>一行一個 key 與 value</td></tr>
+          <tr><td><code>php1_explode.php</code></td><td>瀏覽器開啟</td><td><code>explode</code> 切字串、<code>implode</code> 接字串、<code>compact</code>／<code>extract</code> 變數與陣列互轉</td><td>切開的陣列、接起來的字串、轉換後的變數值</td></tr>
+          <tr><td><code>php1_time.php</code></td><td>瀏覽器開啟</td><td><code>time()</code> 取得秒數，<code>date()</code> 依格式輸出；設定時區；判斷閏年</td><td>目前時間的各種格式與是否為閏年</td></tr>
+          <tr><td><code>php1_json.php</code></td><td>讀 <code>shelter.json</code></td><td><code>file_get_contents</code> 讀檔 → <code>json_decode($s, 1)</code> 轉關聯陣列 → foreach 收集不重複的聯絡人</td><td>36 個聯絡人姓名</td></tr>
+          <tr><td><code>php1_jsonCh.php</code></td><td>瀏覽器開啟</td><td><code>json_encode</code> 搭配 <code>JSON_UNESCAPED_UNICODE</code>、<code>JSON_PRETTY_PRINT</code></td><td>同一份資料：中文變 \u 跳脫碼 vs. 直接顯示中文、單行 vs. 排版</td></tr>
+          <tr><td><code>php1_header.php</code></td><td>瀏覽器開啟</td><td>目前只啟用設定 UTF-8 編碼的 <code>header()</code>；轉址與強制下載兩行被註解</td><td>正常顯示中文；打開註解後會跳到地理系網站，或下載一個隨機檔名的 txt</td></tr>
+          <tr><td><code>php1_file.php</code></td><td>讀 <code>WaterQ.csv</code>（Big5）</td><td><code>fopen</code> → 迴圈 <code>fgets</code> 一行一行讀 → <code>mb_convert_encoding</code> 轉 UTF-8；寫檔 chiao.csv 的部分預設關閉</td><td>17 行水質資料；用 BIG5 轉碼時少數字（例如「／」）會錯，改用 CP950 才正確</td></tr>
+          <tr><td><code>php1_fileupload.php</code></td><td>在表單選一個檔案按上傳（欄位名 <code>fileX</code>）</td><td>表單 POST 送出（<code>enctype="multipart/form-data"</code>）→ <code>$_FILES['fileX']</code> → <code>move_uploaded_file</code> 搬到 files/ → <code>scandir</code> 列出資料夾</td><td>印出 $_FILES 陣列內容，以及 files/ 裡所有檔名</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>php1_v.php 與 php1_jsvScope.html：兩種語言的變數範圍</h3>

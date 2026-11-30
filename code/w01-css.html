@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>CSS 範例：inline / 外部樣式、盒模型、定位、RWD · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w01-code-css" data-type="code">
   <div class="page">
@@ -26,6 +26,20 @@
 
       <h2>範例檔案</h2>
       <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>這包全是 HTML＋CSS，沒有 JavaScript，也就沒有「輸入資料」：打開檔案、改變視窗大小或捲動，就是全部的操作。重點是看 CSS 寫在哪裡（style 屬性、&lt;style&gt;、外部 .css）以及瀏覽器怎麼依規則排版。<code>style.css</code> 與 <code>ol.css</code> 是樣式檔，不會單獨執行。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>style.html</code></td><td>直接開啟，不用操作</td><td>瀏覽器讀到每個元素的 <code>style="屬性:值;"</code> 就直接套用；沒有選擇器、也沒有程式</td><td>紅色的 1、放大並加刪除線的 2，以及 del、b、em、mark、sup、ins、sub 各種文字效果</td></tr>
+          <tr><td><code>idclassStyle.html</code></td><td>直接開啟</td><td>&lt;head&gt; 的 &lt;style&gt; 先定義 <code>#deptHeader</code>（id）和 <code>.className</code>（class）規則，瀏覽器再把規則比對到元素上</td><td>半透明紅底的標題；套用同一個 class 的元素外觀相同</td></tr>
+          <tr><td><code>mp.html</code></td><td>開啟後按 F12，在 Elements 點選 h1</td><td>h1 設了粉紅邊框與 <code>margin-top: 200px</code>；DevTools 依盒模型畫出 margin、border、padding</td><td>標題上方一大片空白；DevTools 右下的方框圖顯示每一層的數值</td></tr>
+          <tr><td><code>position.html</code></td><td>縮小視窗、上下捲動頁面</td><td>五個方塊各自設定 <code>position</code>，瀏覽器依規則計算位置</td><td>static 照順序排；relative 從原位偏移；fixed 固定在視窗；absolute 對齊最近的定位祖先；sticky 捲到門檻後黏住</td></tr>
+          <tr><td><code>rwd.html</code></td><td>拖拉瀏覽器寬度</td><td>載入 Bootstrap 5 的 CSS，<code>col-*</code> 類別依螢幕寬度的斷點決定每欄佔幾格</td><td>寬螢幕三個方塊並排，變窄後依序換行成上下排列</td></tr>
+          <tr><td><code>practice.html</code></td><td>練習用：自己新增一個 .css 檔，把 style 屬性搬過去</td><td>目前所有樣式都寫在 style 屬性裡</td><td>改完前後外觀應該一樣，差別是 HTML 裡不再有 style 屬性</td></tr>
+        </tbody>
+      </table>
 
       <h2>重點解說</h2>
       <h3>mp.html：看盒模型最快的方法</h3>

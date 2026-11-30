@@ -1,0 +1,37 @@
+<!-- 【說明】這個範例示範 jQuery 的 $.ajax()：不重新整理頁面，在背景把資料送給 ajax001.php，再把回應放進 para1。
+     需要 PHP 伺服器：在資料夾執行 php -S localhost:8000，再開 http://localhost:8000/ajax1.html，結果看 Console（F12）。
+     實際執行結果：Console 先印 Hello!!，接著印 ajax error，para1 不會變。原因寫在下面 url 那段。 -->
+<!DOCTYPE html>
+<html>
+  <head>  
+    <title>jQuery Example</title>
+    <!--jQuery-->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <script>        
+      $(function(){                          //$(document).ready(function(){ });
+        // 【說明】url 帶 Query String（demo=1&b=2），PHP 用 $_GET 收；data 的 id=123 放在請求本文，PHP 用 $_POST 收。
+        //   同一個請求可以同時有 GET 參數與 POST 資料。
+        //   這裡沒有寫 dataType，jQuery 會依回應標頭決定怎麼解析。ajax001.php 的標頭宣告 application/json，
+        //   內容卻是 print_r 的純文字，jQuery 解析 JSON 失敗就進 error，所以一定印 ajax error。
+        //   改法：加上 dataType:'text'，或把 PHP 的 Content-Type 改成 text/plain，para1 就會顯示 PHP 的輸出。
+        $.ajax({                //https://demo.chiaoling.com/ajax001.php?demo=1&b=2
+          url: './ajax001.php?demo=1&b=2',    //relative or absolute paths based on http
+          type: 'POST',                              //method
+          data:{id:123},                             //send 
+          success: function(result) {
+              $('#para1').text(result);
+          },
+          error: function(){
+             console.log('ajax error');
+          }
+        });
+        // 【說明】AJAX 是非同步的：送出請求後不等回應就往下執行，所以 Hello!! 一定比 success 或 error 先印。
+        console.log("Hello!!");  
+      });
+    </script>
+    <pre id="para1">para1</pre> <br/>    
+  </body>
+</html>
+

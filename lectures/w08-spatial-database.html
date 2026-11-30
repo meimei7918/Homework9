@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>資料庫入門：ER 模型、SQL 與 MariaDB · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+</head>
+<body data-id="w08-lecture-spatial-database" data-type="lecture">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>學習目標</h2>
+      <ul class="goals">
+        <li>能說明資料庫、資料表、紀錄、欄位、綱要之間的關係</li>
+        <li>能讀懂 ER 圖：實體、屬性種類、鍵、關係的度數、基數比與參與限制</li>
+        <li>能用 SQL 建立資料表，並寫出篩選、排序、分組、彙總與 JOIN 查詢</li>
+        <li>能說出 PHP 連到 MariaDB 取資料的步驟，以及 phpMyAdmin 匯入匯出的設定</li>
+      </ul>
+
+      <h2>資料庫的基本概念</h2>
+      <p><dfn class="term">資料庫<span>Database</span></dfn>是一群彼此相關、經過組織的資料；資料則是「可以記錄、而且有意義的事實」。現在大部分應用程式用的是<dfn class="term">關聯式資料庫<span>Relational Database, RDB</span></dfn>：資料放在一張張由列與欄組成的表裡，所以平常說「資料庫」多半就是指它。用鍵值（例如 JSON）存資料的屬於 <dfn class="term">NoSQL<span>non-relational database</span></dfn>；平面檔、階層式資料庫現在很少用。</p>
+      <table>
+        <thead><tr><th>名詞</th><th>別稱</th><th>意思</th></tr></thead>
+        <tbody>
+          <tr><td>Database</td><td>資料庫</td><td>裝很多張資料表</td></tr>
+          <tr><td>Entity</td><td>table、資料表</td><td>由紀錄和欄位組成</td></tr>
+          <tr><td>Record</td><td>row、tuple、列</td><td>一筆資料，代表一個對象（一位學生、一個車站）</td></tr>
+          <tr><td>Field</td><td>attribute、column、欄</td><td>這個對象的其中一項資料</td></tr>
+          <tr><td>Schema</td><td>綱要</td><td>描述有哪些表、每張表有哪些欄位</td></tr>
+        </tbody>
+      </table>
+      <p>講義用大學為例：STUDENT、COURSE、SECTION、GRADE_REPORT、PREREQUISITE 五張表，彼此靠共同欄位（Course_number、Section_identifier、Student_number）串起來，例如「學生修某個開課班級、班級屬於某門課、某門課有先修課」。</p>
+
+      <h2>ER 模型：建資料庫前的設計圖</h2>
+      <p><dfn class="term">實體關係模型<span>Entity-Relationship Model, ER model</span></dfn>在建資料庫之前先畫出「有哪些實體、它們之間是什麼關係」。好處是看得到整體結構、減少重複資料、提高資料一致性，也逼開發者先把需求想清楚。</p>
+      <table>
+        <thead><tr><th>ER 圖符號</th><th>代表</th></tr></thead>
+        <tbody>
+          <tr><td>長方形</td><td>實體（雙框＝弱實體）</td></tr>
+          <tr><td>菱形</td><td>關係（雙框＝識別關係）</td></tr>
+          <tr><td>橢圓</td><td>屬性；底線＝鍵屬性、雙圈＝多值屬性、虛線＝衍生屬性；橢圓再接橢圓＝複合屬性</td></tr>
+          <tr><td>連線上的 1、N</td><td>基數比</td></tr>
+          <tr><td>雙線</td><td>完全參與</td></tr>
+          <tr><td>(min, max)</td><td>結構限制</td></tr>
+        </tbody>
+      </table>
+      <p>屬性有四種：<strong>簡單</strong>（一個不可再分的值，如性別）、<strong>複合</strong>（可再拆，如地址＝門牌＋街＋城市…）、<strong>多值</strong>（一個實體可以有好幾個值，記成 {Color}）、<strong>儲存與衍生</strong>（有生日就能算出年齡，年齡是衍生屬性）。複合與多值可以互相巢狀，例如 {PreviousDegrees(College, Year, Degree, Field)}，但很少見。</p>
+
+      <h2>實體型態、鍵與值域</h2>
+      <p>屬性相同的實體歸為同一個<dfn class="term">實體型態<span>entity type</span></dfn>（例如 EMPLOYEE），它描述的是結構（schema）；實際的那些員工則是<dfn class="term">實體集合<span>entity set</span></dfn>。</p>
+      <ul>
+        <li><dfn class="term">鍵屬性<span>key attribute</span></dfn>：每個實體的值都不能重複，例如員工的身分證號。</li>
+        <li>鍵可以是複合的：車牌號碼＋州別合起來才唯一（Registration）。複合鍵要<strong>最小</strong>，多餘的欄位不要放進去。</li>
+        <li>一個實體型態可以有不只一個鍵：CAR 有 Registration 和 Vehicle_id 兩個。</li>
+        <li>每個簡單屬性都有<dfn class="term">值域<span>value set / domain</span></dfn>，例如年齡限定 16～70 的整數；實際上用整數、字串、布林、浮點、日期時間等資料型態來表示。</li>
+      </ul>
+
+      <h2>關係：度數、遞迴、基數比與參與限制</h2>
+      <p>當一個實體的屬性指向另一個實體，就存在<dfn class="term">關係<span>relationship</span></dfn>，例如「員工 John 參與專案 X」。同類的關係歸成關係型態（WORKS_ON、MANAGES）。</p>
+      <ul>
+        <li><strong>度數</strong>：參與的實體型態數量。兩個叫 binary，三個叫 ternary（例如 SUPPLIER、PART、PROJECT 三者的 SUPPLY）。同樣兩個實體之間可以有好幾種關係，EMPLOYEE 與 DEPARTMENT 就有 WORKS_FOR 和 MANAGES。</li>
+        <li><strong>遞迴關係</strong>：同一個實體型態自己跟自己關聯，用角色區分，例如 SUPERVISION 中一位員工當主管、另一位當部屬。</li>
+        <li><strong>基數比</strong>：1:1（MANAGES，一個部門一位主管）、1:N、N:1、M:N（WORKS_ON，一人多個專案、一案多人）。</li>
+        <li><strong>參與限制</strong>：完全參與（每個員工都必須屬於某部門，也叫存在相依）或部分參與（只有部分員工當主管）。</li>
+        <li><strong>(min, max) 表示法</strong>：每個實體至少參與 min 次、至多 max 次。預設 (0, n)；必須 min ≤ max、min ≥ 0、max ≥ 1。</li>
+      </ul>
+      <div class="callout warn">
+        <p>講義第 21 頁寫部分參與「也用雙線表示」，應為<strong>單線</strong>：雙線是完全參與，單線是部分參與（第 8 頁的符號表也是這樣畫）。</p>
+        <p>講義第 23 頁例 1 的兩行都寫成 EMPLOYEE in MANAGES，第一行應是 <strong>DEPARTMENT</strong>：部門在 MANAGES 中是 (1,1)（剛好一位主管），員工是 (0,1)（最多管一個部門），和第 27 頁的圖一致。</p>
+      </div>
+      <p>關係本身也可以有屬性，例如 WORKS_ON 的每週工時（Hours），它描述的是「某人在某專案」，不屬於員工或專案任何一方。</p>
+      <p>沒有自己鍵屬性的是<dfn class="term">弱實體<span>weak entity type</span></dfn>，必須透過<strong>識別關係</strong>依附於擁有者實體，靠「部分鍵＋擁有者」來辨識。例如 DEPENDENT（眷屬）用名字＋生日，再加上是哪位員工的眷屬（DEPENDENTS_OF）才能確定是誰。</p>
+
+      <h2>MariaDB 與 phpMyAdmin</h2>
+      <p>MariaDB 是由 MySQL 原班人馬開發、保證開源的<dfn class="term">資料庫管理系統<span>DBMS</span></dfn>，維基百科、WordPress.com 都在用。phpMyAdmin 是用網頁操作 MariaDB 的管理介面，課程環境開在 <code>http://localhost:10011/phpmyadmin/</code>（結尾的 / 不能少）。</p>
+      <p>root 預設沒有密碼，講義提醒要做兩件事：在 <code>config.inc.php</code> 設 <code>auth_type = 'cookie'</code> 讓 phpMyAdmin 出現登入頁，再到「使用者帳號」幫 root 設密碼。phpMyAdmin 介面分三塊：左邊資料庫清單、上方功能列、中間設定與資訊。</p>
+      <p>MariaDB 能做的事：建立／刪除／改名資料庫與資料表、新增修改刪除紀錄、從 CSV 或 SQL 匯入、匯出成 SQL、CSV、JSON 等。</p>
+      <ul>
+        <li><strong>匯出</strong>：選資料表 → 匯出 → 方式選「自訂」、格式 SQL、勾選「加入 DROP TABLE」，得到一個 .sql 檔。</li>
+        <li><strong>匯入 SQL</strong>：要先點選目標資料庫，編碼依檔案設定（例如 utf-8）。</li>
+        <li><strong>匯入 CSV</strong>（例如政府開放資料的 airportMetro.csv）：注意勾選「第一列是欄位名稱」。匯入後表名會被自動取成 TABLE 3 之類，而且<strong>沒有任何唯一欄位</strong>，必須加上索引（例如把 name 設成主鍵）才能在 phpMyAdmin 裡編輯。</li>
+      </ul>
+      <div class="callout tip"><p>airportMetro 的 lat、lng 是 WGS84（EPSG:4326）經緯度，存成兩個 DECIMAL 欄位：lat 是緯度、lng 是經度。之後輸出成 GeoJSON 時座標要排成 <code>[lng, lat]</code>，順序和資料表相反。</p></div>
+
+      <h2>SQL：建立資料庫與資料表</h2>
+      <p><dfn class="term">SQL<span>Structured Query Language</span></dfn>是存取關聯式資料庫的標準語言，MariaDB、MySQL、SQL Server、PostgreSQL 等都能用；SQL 裡把關係、紀錄、屬性分別叫 table、row、column。名稱可以用反引號 <code>`</code> 包起來。</p>
+<pre><code class="language-sql">CREATE DATABASE `webgis`;
+DROP DATABASE `webgis`;
+
+CREATE TABLE `webgis`.`student` (
+  `sid`    CHAR(9)     NOT NULL,
+  `name`   VARCHAR(60) NOT NULL,
+  `dept`   VARCHAR(80) NULL,
+  `gender` BOOLEAN     NOT NULL,
+  PRIMARY KEY (`sid`)
+) ENGINE = InnoDB;
+
+ALTER TABLE `student` ADD `tel` TEXT NOT NULL AFTER `gender`;
+INSERT INTO `student` (`sid`, `name`, `dept`, `rent`, `age`)
+VALUES ('B01234567', 'test1', 'Geography', NULL, '19');</code></pre>
+      <p>建表時要決定：表名、欄名、型態、索引、能不能是 NULL。常用型態：</p>
+      <table>
+        <thead><tr><th>類別</th><th>常用型態</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>文字</td><td>CHAR(n)、VARCHAR(n)、TINYTEXT、TEXT</td><td>CHAR 固定長度（學號）、VARCHAR 可變長度；TEXT 最多 65,535 字元</td></tr>
+          <tr><td>數字</td><td>INT、FLOAT、DOUBLE、DECIMAL(size,d)</td><td>INT 約 ±21 億；DECIMAL 存成精確的十進位，適合座標與金額</td></tr>
+          <tr><td>日期</td><td>DATETIME、TIMESTAMP</td><td>格式 YYYY-MM-DD HH:MI:SS；TIMESTAMP 實際存的是 1970-01-01 起算的秒數</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn">
+        <p>講義的型態表取自 W3Schools 的通用說明。實測 MariaDB：<code>VARCHAR(300)</code> 照樣是 VARCHAR，不會變成 TEXT（上限約 65,535 bytes）；TIMESTAMP 的上限是 2038-01-<strong>19</strong> 03:14:07 UTC，講義寫成 01-09。</p>
+      </div>
+      <p>索引的種類：</p>
+      <ul>
+        <li><strong>INDEX</strong>：加快查詢，使用者看不到，<strong>允許重複值</strong>。</li>
+        <li><strong>UNIQUE</strong>：值不能重複，一張表可以有很多個。</li>
+        <li><strong>PRIMARY KEY</strong>：唯一識別每一筆，不能重複也不能 NULL，一張表只能有一個，但可以由多個欄位組成（例如 <code>PRIMARY KEY (ID, LastName)</code>，於是 ID 都是 1 但姓不同的兩筆可以共存）。</li>
+        <li><strong>AUTO_INCREMENT</strong>：新增時自動編號，通常搭配主鍵；INSERT 時給 NULL 就會自動產生。</li>
+      </ul>
+      <p>ER 模型的複合屬性可以用<strong>產生欄位</strong>實作：<code>full_name varchar(200) AS (concat_ws(' ', first_name, last_name))</code>，只要存姓和名，全名自動算出（VIRTUAL GENERATED）。</p>
+
+      <h2>SQL：查詢資料</h2>
+      <p>查詢只有一個指令 SELECT，基本型是 select-from-where：要哪些欄位、從哪些表、符合什麼條件。</p>
+<pre><code class="language-sql">SELECT * FROM `airportMetro`;                              -- 全部欄位
+SELECT `name`, `stype` FROM `airportMetro`;                -- 指定欄位
+SELECT `csNum`*5 FROM `airportMetro`;                      -- 可以做四則運算
+SELECT COUNT(*) FROM `airportMetro`;                       -- 筆數
+SELECT DISTINCT `stype` FROM `airportMetro`;               -- 不重複的值
+SELECT COUNT(DISTINCT `stype`) FROM `airportMetro`;        -- 有幾種
+SELECT * FROM `airportMetro` LIMIT 5 OFFSET 10;            -- 跳過 10 筆後取 5 筆（= LIMIT 10,5）
+SELECT COUNT(*), `stype` FROM `airportMetro`
+  GROUP BY `stype` HAVING COUNT(*) &gt; 10
+  ORDER BY COUNT(*) DESC;                                  -- 分組、篩選分組、排序
+SELECT AVG(`lat`), SUM(`csNum`), MIN(`csNum`), MAX(`csNum`) FROM `airportMetro`;</code></pre>
+      <ul>
+        <li><strong>ORDER BY</strong> 預設 ASC（小到大），可以多個欄位：<code>ORDER BY `stype` ASC, `csNum` DESC</code>。</li>
+        <li><strong>HAVING</strong> 存在的理由：WHERE 在分組前逐筆篩選，不能用 COUNT 這類彙總函式；要篩「分組後的結果」就用 HAVING。</li>
+        <li><strong>AS 別名</strong>只在這次查詢有效，可以替欄位（<code>CONCAT(`lat`,',',`lng`) AS location</code>）或資料表（<code>FROM `airportMetro` AS `ap`</code>）取短名。</li>
+      </ul>
+      <div class="callout warn"><p>講義第 52 頁 COUNT(*) 旁的註解「return distinct values」是複製貼上的筆誤，COUNT(*) 回傳的是筆數。</p></div>
+      <p>WHERE 可用的運算子：<code>= &lt;&gt; &gt; &lt; &gt;= &lt;=</code>、<code>BETWEEN a AND b</code>（含頭尾）、<code>LIKE</code>、<code>IN</code>，並可用 AND、OR、NOT 組合。</p>
+      <ul>
+        <li><strong>LIKE</strong> 的萬用字元：<code>%</code> 代表零到多個字元、<code>_</code> 代表剛好一個字元。<code>'a%'</code> 開頭是 a、<code>'%or%'</code> 任何位置有 or、<code>'_r%'</code> 第二個字是 r。注意 <code>'A1%'</code> 也會選到 A10～A19。</li>
+        <li><strong>IN</strong> 是多個 OR 的簡寫，括號裡也可以放子查詢：<code>WHERE Country IN (SELECT Country FROM Suppliers)</code>。</li>
+        <li><strong>EXISTS</strong>（參考）：子查詢有任何結果就為真。</li>
+      </ul>
+
+      <h2>SQL：JOIN、更新與 View</h2>
+      <p><dfn class="term">JOIN<span>join</span></dfn>依兩張表的相關欄位把列合在一起：</p>
+      <table>
+        <thead><tr><th>種類</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td>INNER JOIN</td><td>兩邊都對得上的才留下</td></tr>
+          <tr><td>LEFT JOIN</td><td>左表全部留下，右表對不上的欄位是 NULL</td></tr>
+          <tr><td>RIGHT JOIN</td><td>右表全部留下</td></tr>
+          <tr><td>FULL OUTER JOIN</td><td>兩邊全部留下</td></tr>
+          <tr><td>Self JOIN</td><td>同一張表取兩個別名自己連自己</td></tr>
+        </tbody>
+      </table>
+<pre><code class="language-sql">SELECT ap.uid, ap.name, apk.likes
+FROM `airportMetro` AS ap
+INNER JOIN `airportMetroLike` AS apk ON ap.uid = apk.uid;
+
+-- 舊式寫法：FROM 兩張表，用 WHERE 連起來，效果等同 INNER JOIN
+SELECT ap.uid, ap.name, apk.likes
+FROM `airportMetro` AS ap, `airportMetroLike` AS apk
+WHERE ap.uid = apk.uid;</code></pre>
+      <div class="callout warn"><p>MariaDB／MySQL <strong>不支援 FULL OUTER JOIN</strong>（實測 MariaDB 10.11 直接回報語法錯誤）。要得到同樣結果，用 <code>LEFT JOIN … UNION … RIGHT JOIN …</code>。另外講義第 69 頁的反引號裡多了空白（<code>` Community `</code>），照抄會變成找一張名字前後有空白的表。</p></div>
+      <p>更新資料的四個指令：</p>
+<pre><code class="language-sql">INSERT INTO `airportMetro` (`name`, `lat`, `lng`, `stype`)
+VALUES ('test2', '25.068808', '121.324065', '地下車站');     -- 沒給的欄位用預設值，uid 自動編號
+INSERT INTO `airportMetro2` SELECT * FROM `airportMetro`;  -- 從另一張表複製，型態要對得上
+UPDATE `airportMetro` SET `csNum` = 5 WHERE `uid` = 24;
+DELETE FROM `airportMetro` WHERE `uid` = 25;</code></pre>
+      <div class="callout warn"><p>UPDATE 和 DELETE 忘了寫 WHERE，會改到或刪掉<strong>整張表</strong>的每一筆。</p></div>
+      <p><dfn class="term">檢視表<span>View</span></dfn>是存起來的查詢，看起來像一張表但資料不實際儲存，每次讀取時才從原表查出來。常用的複雜查詢（例如上面的 JOIN）存成 View 後，就能像表一樣直接 SELECT：</p>
+<pre><code class="language-sql">CREATE VIEW jointable AS
+  SELECT ap.uid, ap.name, apk.likes, CONCAT(ap.lat, ',', ap.lng) AS location
+  FROM `airportMetro` AS ap, `airportMetroLike` AS apk
+  WHERE ap.uid = apk.uid;
+DROP VIEW jointable;</code></pre>
+      <p>另外也可以單獨建索引：<code>CREATE INDEX 名稱 ON 表 (欄位)</code>（可重複）、<code>CREATE UNIQUE INDEX</code>（不可重複），刪除用 <code>ALTER TABLE 表 DROP INDEX 名稱</code>。</p>
+
+      <h2>用 PHP 連 MariaDB</h2>
+      <p>流程固定七步：連線 → 選資料庫 → 組查詢字串 → 執行 → 取結果輸出到網頁 → 視需要重複 3～5 → 斷線。PHP 有兩套方法：<strong>MySQLi</strong>（只能連 MySQL／MariaDB）與 <strong>PDO</strong>（同一套寫法可連 12 種資料庫）。要先確認 PHP 裝了對應的擴充，<code>phpinfo()</code> 裡看得到；講義寫的 <code>extension=php_pdo_mysql.dll</code> 是 Windows 版 PHP 的設定方式，課程的 Docker 環境則是在 Dockerfile 用 <code>docker-php-ext-install mysqli pdo_mysql</code> 安裝。</p>
+<pre><code class="language-php">$pdo = new PDO('mysql:host=my-mariadb;dbname=webgis;charset=utf8mb4', 'root', '');
+$stmt = $pdo-&gt;query('SELECT `name`, `lat`, `lng` FROM `airportMetro`');
+foreach ($stmt as $row) {
+    echo $row['name'], ' ', $row['lat'], ',', $row['lng'], '&lt;br&gt;';
+}
+$pdo = null;   // 斷線</code></pre>
+      <p>這段是依講義的七個步驟寫的示意，課程範例 php-mariadb-phpmyadmin 的 index.php 用的是 MySQLi，只做到「連線成功」這一步。</p>
+
+      <h2>小結</h2>
+      <div class="callout key">
+        <p>先用 ER 模型想清楚實體、屬性、鍵與關係，再落實成有主鍵的資料表。SQL 的 SELECT 依序是：FROM 哪些表（JOIN）→ WHERE 篩列 → GROUP BY 分組 → HAVING 篩組 → ORDER BY 排序 → LIMIT 取幾筆。WebGIS 後端就是 PHP 連 MariaDB 查詢，再把結果輸出給前端地圖。</p>
+      </div>
+
+      <h2>外部資源</h2>
+      <div id="resources"></div>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

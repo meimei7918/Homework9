@@ -1,0 +1,33 @@
+<!-- 【說明】和 ajax1.html 一樣送出請求，差別是 ajax002.php 用 json_encode 回傳真正的 JSON，這裡也指定 dataType:'json'。
+     需要 PHP 伺服器，開 http://localhost:8000/ajax2.html。
+     實際執行結果：Console 印出 {GET: {...}, POST: {...}} 物件，para1 顯示 1。 -->
+<!DOCTYPE html>
+<html>
+  <head>  
+    <title>jQuery Example</title>
+    <!--jQuery-->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <script> <!--put your JavaScript here-->       
+      $(function(){                          //$(document).ready(function(){ });
+        $.ajax({
+          url: './ajax002.php?demo=1&b=2',    //relative or absolute paths based on http
+          type: 'POST',                              //method
+          data:{id:123},                             //send 
+          // 【說明】指定回應是 JSON：jQuery 先用 JSON.parse 轉成物件，success 拿到的 result 就能直接用 result.GET.demo 取值。
+          dataType:'json',                           // receive json
+          success: function(result) {
+              console.log(result);  
+              $('#para1').text(result.GET.demo);    //result['GET']['demo']
+          },
+          error: function(){
+             console.log('ajax error');
+          }
+        });
+      });
+    </script>
+    <pre id="para1">para1</pre> <br/>    
+  </body>
+</html>
+

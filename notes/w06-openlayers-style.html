@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W06 筆記：Accordion、圖徵樣式與座標 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261119a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261119a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
 </head>
 <body data-id="w06-note-openlayers-style" data-type="note">
   <div class="page">
@@ -70,6 +70,23 @@ image: new ol.style.Icon({
       <p><code>urn:ogc:def:crs:OGC:1.3:CRS:84</code> 是 OGC 使用的座標系統識別名稱</p>
       <p>座標軸順序定義可能有所不同。這裡直接重用 EPSG:4326 的 Proj4 定義</p>
       <p>ol.proj.proj4.register(proj4) → 註冊</p>
+
+      <h3>Draw and Edit</h3>
+      <p><strong>for drawing features</strong></p>
+      <ol>
+        <li>Create a <strong>temp layer</strong> (with <code>layer type (Vector)</code> and <code>empty source (Vector))</code> for holding drawn features ( it is optional to set styles for the drawn features).</li>
+        <li>Add the temp layer to map by <code>map.addLayer</code> function.</li>
+        <li>Create a draw interaction by <code>ol.interaction.Draw</code> object.</li>
+        <li>Add the draw interaction by <code>map.addInteraction</code> function.</li>
+      </ol>
+      <p><strong>for features editing</strong></p>
+      <ol>
+        <li>Create a selection interaction by <code>ol.interaction.Select</code> object.</li>
+        <li>Create a modify interaction by <code>ol.interaction.Modify</code> object.</li>
+        <li>Add the selection interaction by <code>map.addInteraction</code> function.</li>
+        <li>Add the modify interaction by <code>map.addInteraction</code> function</li>
+      </ol>
+      <p>KeyboardEvent Value (keyCodes, metaKey, etc) | CSS-Tricks</p>
 
       <h2>疑問與解答</h2>
       <p>這份筆記沒有記下疑問。</p>
