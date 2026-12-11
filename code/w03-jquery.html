@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>jQuery 範例：選擇器、事件、特效、走訪、圖表、小專案 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w03-code-jquery" data-type="code">
   <div class="page">
@@ -72,6 +72,35 @@
           <tr><td><code>example/version-004.html</code></td><td>同上</td><td>依時間插入到正確位置（新的在上面），並重新加總金額</td><td>表格依時間排序，底下顯示合計</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>jQuery 範例幾乎都是同一個節奏：<strong>載入 jQuery → 解析頁面 → DOM 準備好後執行 $(function(){…}) 綁定事件 → 等使用者操作 → 事件處理函式改變畫面</strong>。AJAX 與計時器則多了一個「之後才回來」的步驟。</p>
+      <h3>一般範例（以 jq_effect.html 為例）</h3>
+      <ol class="flow">
+        <li><span class="where client">head</span>從 CDN 下載 jQuery 3.6.0；瀏覽器比對 integrity 雜湊值，符合才執行，之後才有 $ 可以用。</li>
+        <li><span class="where client">$(function(){…})</span>這一行只是把函式交給 jQuery 登記，並不會馬上執行。</li>
+        <li><span class="where client">body</span>解析段落與 Hide、Show、toggle 按鈕。</li>
+        <li><span class="where client">DOM 準備好</span>jQuery 執行登記的函式：用 <code>$("#…").click(…)</code> 幫每個按鈕綁定事件。</li>
+        <li><span class="where client">使用者按下 Hide</span>瀏覽器呼叫處理函式 → <code>hide()</code> 改變元素的樣式 → 畫面更新。</li>
+      </ol>
+      <h3>jq_ajax1.html／jq_ajax2.html：送出請求後不等待</h3>
+      <ol class="flow">
+        <li><span class="where client">DOM 準備好</span>執行 <code>$.ajax({…})</code>，在背景送出請求，<strong>不等回應</strong>就執行下一行。</li>
+        <li><span class="where server">老師的伺服器</span>ajax001.php／ajax002.php 讀取參數、產生回應。</li>
+        <li><span class="where client">回應回來</span>jQuery 依 dataType（或回應標頭）解析：成功呼叫 success、更新 para1；解析失敗或連不上就呼叫 error，印出 ajax error。jq_ajax1 一定走 error，原因見 W07 的 AJAX 範例頁。</li>
+      </ol>
+      <h3>part2/ass3_settimeout.html：動畫與計時器</h3>
+      <ol class="flow">
+        <li><span class="where client">按 press me</span><code>animate()</code> 開始 10 秒的動畫，程式立刻往下執行，不會停在這裡等。</li>
+        <li><span class="where client">動畫結束</span>jQuery 呼叫 animate 的 callback，callback 裡用 <code>setTimeout</code> 排定 2 秒後再執行下一段動畫。</li>
+        <li><span class="where client">setInterval</span>另一顆按鈕開始每隔一段時間執行一次；按停止時用 clearInterval 停掉。若連按兩次開始，第一個計時器的編號會被覆蓋而停不掉（ass3_settimeout2.html 的問題）。</li>
+      </ol>
+      <h3>example/version-004.html：記帳小專案的一次新增</h3>
+      <ol class="flow">
+        <li><span class="where client">按「新增」</span>Bootstrap 的 data-toggle 打開對話框，程式自動填入目前時間。</li>
+        <li><span class="where client">填完按 Save</span>讀取輸入框的值，組成一列 &lt;tr&gt;，依時間找到正確位置插入（新的在上面）。</li>
+        <li><span class="where client">更新合計</span>重新加總每一列的金額，顯示在表格下方，再清空輸入框、關閉對話框。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>jq_jquery.html 與 jq_jquery2.html：對照組</h3>

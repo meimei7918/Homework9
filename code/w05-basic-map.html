@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>OpenLayers 範例：基本地圖、底圖、控制項、GeoJSON、Popup · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w05-code-basic-map" data-type="code">
   <div class="page">
@@ -40,6 +40,29 @@
           <tr><td><code>map_popup.html</code></td><td>點地圖上的捷運站</td><td><code>map.on('singleclick')</code> → <code>forEachFeatureAtPixel</code> 找到點 → 取屬性 → Overlay <code>setPosition</code></td><td>跳出小框顯示站名、經緯度與車站類型</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>OpenLayers 的地圖不是一次畫好的：建立 Map 之後，它會依 View 算出需要哪些圖磚、向伺服器要回來再畫；GeoJSON 也是非同步下載。所以「地圖先出現、點稍後才出現」是正常的。</p>
+      <h3>map.html：最小地圖</h3>
+      <ol class="flow">
+        <li><span class="where client">head</span>載入 ol.css 與 ol.js，之後就有全域的 <code>ol</code> 物件；CSS 讓 html、body、#map 的高度都是 100%。</li>
+        <li><span class="where client">body</span>解析 <code>&lt;div id="map"&gt;</code>。</li>
+        <li><span class="where client">script</span><code>new ol.Map</code>：找到 target 'map' 這個 div → 建立 OSM 圖磚圖層 → View 的中心用 <code>ol.proj.transform</code> 把 [121.751, 23.8] 從 EPSG:4326 轉成 3857。</li>
+        <li><span class="where client">OpenLayers</span>依 View 的範圍與 zoom 算出需要的 z/x/y，向 OSM 的圖磚伺服器要圖片。</li>
+        <li><span class="where server">圖磚伺服器</span>回傳 256×256 的 PNG；OpenLayers 拼好畫出來。之後拖曳、縮放只補要新的圖磚。</li>
+      </ol>
+      <h3>map_geojson.html → map_popup.html：資料與互動</h3>
+      <ol class="flow">
+        <li><span class="where client">建立 Vector 圖層</span>Source 只記下 url 與 format，還沒下載。</li>
+        <li><span class="where client">圖層需要畫出時</span>OpenLayers 依 url 下載 metro.geojson → GeoJSON 格式把 EPSG:4326 轉成 3857 → 圖徵加進 Source → 畫出捷運站點。</li>
+        <li><span class="where client">map_popup：使用者點地圖</span>singleclick 事件 → <code>forEachFeatureAtPixel</code> 找出點到的站 → 取出站名、經緯度、類型填進 Popup 元素 → <code>overlay.setPosition</code> 釘在點擊位置。</li>
+      </ol>
+      <h3>map_Basemap.html：切換底圖</h3>
+      <ol class="flow">
+        <li><span class="where client">載入時</span>五個底圖都寫成 visible:false，一起放進 baseLayers 陣列交給 Map。</li>
+        <li><span class="where client">DOM ready</span><code>setLayer(1)</code>：迴圈把每個底圖設成 <code>setVisible(idx==i)</code>，只有第 2 個（OpenStreetMap，和選單預設選項一致）顯示，開始下載圖磚。</li>
+        <li><span class="where client">選單 change</span>再呼叫 <code>setLayer($(this).val())</code>；選項的 value 是 0～4，對應陣列的位置。第一次顯示的底圖這時才開始下載圖磚。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>map.html：中心點要先轉座標</h3>

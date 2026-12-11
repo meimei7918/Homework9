@@ -38,6 +38,10 @@
     "08": {
       "date": "2026-11-26",
       "topic": "空間資料庫：關聯式資料庫、ER 模型與 SQL"
+    },
+    "09": {
+      "date": "2026-12-10",
+      "topic": "WebGIS 後端：登入登出（PHP Session）"
     }
   },
   "items": [
@@ -2481,7 +2485,7 @@
         "PHP",
         "資料庫"
       ],
-      "summary": "用兩個 Docker 容器在本機架出 PHP＋phpMyAdmin 與 MariaDB，--link 讓 PHP 用 my-mariadb 找到資料庫；首頁測試連線。",
+      "summary": "用 Docker 架出 PHP＋phpMyAdmin 與 MariaDB；index.php 測試連線，getdata.php 用老師的 mysql 類別查詢、建表並匯入 CSV。",
       "path": "code/w08-php-mariadb.html",
       "related": [
         "w08-lecture-spatial-database"
@@ -2518,6 +2522,30 @@
             "file": "images/php/src/index.php",
             "title": "首頁：連線測試",
             "desc": "用 mysqli 連 my-mariadb，成功輸出 Connected successfully。需要 PHP 與 MariaDB，網站上無法執行，請看原始碼與頁面上的執行結果。",
+            "run": false
+          },
+          {
+            "file": "images/php/src/getdata.php",
+            "title": "用 mysql 類別查詢、建表、匯入 CSV",
+            "desc": "查詢地下車站；建立 aMetro 並匯入 aMwithN.csv。實測會出現 HY093 錯誤一次、資料表名稱大小寫要一致。密碼已移除。需要 PHP 與 MariaDB，網站上無法執行。",
+            "run": false
+          },
+          {
+            "file": "images/php/src/mysql.php",
+            "title": "老師的資料庫工具類別",
+            "desc": "把 PDO 連線、prepare、bindValue、execute、fetchAll 包成 query()。出錯時會把連線資訊（含密碼）印在網頁上。需要 PHP，網站上無法執行。",
+            "run": false
+          },
+          {
+            "file": "images/php/src/aMwithN.csv",
+            "title": "資料：機場捷運站（含 uid、csNum）",
+            "desc": "getdata.php 匯入用，24 筆（含 1 筆 test），UTF-8。",
+            "run": false
+          },
+          {
+            "file": "images/php/src/airportMetro.csv",
+            "title": "資料：機場捷運站（講義匯入練習）",
+            "desc": "name、lat、lng、stype 四欄。注意：標題列結尾只有 CR，用一般方式讀取時標題會和第一筆黏在同一行。",
             "run": false
           },
           {
@@ -2565,21 +2593,258 @@
       "id": "w08-note-spatial-database",
       "type": "note",
       "week": 8,
-      "title": "W08 筆記：Spatial Database",
+      "title": "W08 筆記：Spatial Database、SQL 與 SQL Injection",
       "date": "2026-11-26",
       "tags": [
         "資料庫",
-        "關聯式資料庫"
+        "SQL",
+        "MariaDB",
+        "SQL Injection",
+        "PDO"
       ],
-      "summary": "資料庫與資料的定義、關聯式資料庫與 NoSQL、關聯式資料庫的結構與術語（Database、Entity、Record、Field、Schema）。",
+      "summary": "資料庫與 RDB 術語、ER 模型與屬性種類、鍵與關係限制、MariaDB 與 SQL（建表、索引、SELECT 各子句、JOIN、View、UPDATE）、PHP 連資料庫，以及 SQL Injection 與參數綁定。",
       "path": "notes/w08-spatial-database.html",
       "related": [
         "w08-lecture-spatial-database"
       ],
       "origin": {
-        "kind": "text",
-        "ref": "直接貼上的文字（Spatial Database）"
+        "kind": "pdf",
+        "ref": "Week8.pdf（Notion 匯出，39 頁）"
       }
+    },
+    {
+      "id": "w09-code-login-session",
+      "type": "code",
+      "week": 9,
+      "title": "登入登出範例：PHP Session＋OpenLayers 展示系統",
+      "date": "2026-12-10",
+      "tags": [
+        "PHP",
+        "Session",
+        "登入",
+        "OpenLayers"
+      ],
+      "summary": "帳密送到 index.php，funs.php 的 isAuthenticated() 用 $_SESSION 記住登入狀態，決定 include 登入表單或地圖系統；?signout 清除狀態。",
+      "path": "code/w09-login-session.html",
+      "demo": {
+        "dir": "code/demos/w09-login-session",
+        "zip": "code/demos/w09-login-session.zip",
+        "files": [
+          {
+            "file": "index.php",
+            "title": "入口：每次請求從這裡開始",
+            "desc": "require funs.php → 輸出 head → isAuthenticated() 決定 include main.php 或 authenticate.php。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行流程。",
+            "run": false
+          },
+          {
+            "file": "funs.php",
+            "title": "session 與登入判斷",
+            "desc": "session_start()、isAuthenticated()（登出→登入→回傳狀態）、isIndex()、stop()。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行流程。",
+            "run": false
+          },
+          {
+            "file": "authenticate.php",
+            "title": "登入表單",
+            "desc": "POST user、pswd 到 index.php；帳密錯誤時顯示紅字。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行流程。",
+            "run": false
+          },
+          {
+            "file": "main.php",
+            "title": "登入後的地圖系統",
+            "desc": "導覽列、側邊欄、地圖 div，依序載入 map.js、main.js、draw.js。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行流程。",
+            "run": false
+          },
+          {
+            "file": "signout.php",
+            "title": "登出訊息",
+            "desc": "成功登出，3 秒後用 meta refresh 回到 index.php。需要 PHP 伺服器，網站上無法執行，請看原始碼與頁面上的執行流程。",
+            "run": false
+          },
+          {
+            "file": "js/map.js",
+            "title": "地圖、圖層與刪除功能",
+            "desc": "TWD97 註冊、View 範圍限制、Alt＋點選後 Delete／Backspace 刪除、圖層選單。"
+          },
+          {
+            "file": "js/main.js",
+            "title": "側邊欄與地圖大小",
+            "desc": "Accordion、圖層列表開關、視窗縮放時重算。"
+          },
+          {
+            "file": "js/draw.js",
+            "title": "繪圖、編輯、下載",
+            "desc": "Draw、Select＋Modify、匯出 draw.geojson。"
+          },
+          {
+            "file": "css/style.css",
+            "title": "版面樣式",
+            "desc": "側邊欄與地圖的配置。"
+          },
+          {
+            "file": "css/bar_style.css",
+            "title": "導覽列樣式",
+            "desc": "導覽列與側邊欄配色。"
+          },
+          {
+            "file": "data/metro.geojson",
+            "title": "機場捷運站",
+            "desc": "EPSG:4326 點資料。"
+          },
+          {
+            "file": "data/taipei-metro.geojson",
+            "title": "台北捷運站",
+            "desc": "EPSG:4326 點資料，中文欄位。"
+          },
+          {
+            "file": "data/bike.geojson",
+            "title": "自行車租借站",
+            "desc": "TWD97（EPSG:3826）座標，靠 proj4 轉換。"
+          },
+          {
+            "file": "data/metroline.geojson",
+            "title": "捷運路線",
+            "desc": "線資料。"
+          },
+          {
+            "file": "data/county.geojson",
+            "title": "縣市界",
+            "desc": "約 14 MB，原始碼只顯示前段。"
+          }
+        ]
+      },
+      "related": [
+        "w06-code-webgis-system",
+        "w07-code-php-script"
+      ]
+    },
+    {
+      "id": "w09-lecture-webgis-backend",
+      "type": "lecture",
+      "week": 9,
+      "title": "WebGIS 後端：登入登出與 PHP Session",
+      "date": "2026-12-10",
+      "tags": [
+        "PHP",
+        "Session",
+        "登入",
+        "OpenLayers"
+      ],
+      "summary": "用 PHP Session 幫 OpenLayers 展示系統加上登入登出：整體流程、index.php 如何分流、funs.php 的 isAuthenticated() 三段判斷、各檔案在什麼時候被執行。",
+      "path": "lectures/w09-webgis-backend.html",
+      "source": "WebGISbackend.pdf",
+      "related": [
+        "w09-code-login-session"
+      ],
+      "resources": [
+        {
+          "kind": "mentioned",
+          "title": "ArcGIS Enterprise：About Web GIS",
+          "url": "http://enterprise.arcgis.com/en/server/latest/create-web-apps/windows/about-web-gis.htm",
+          "desc": "講義參考資料：Esri 對 Web GIS 架構的說明。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers",
+          "url": "https://openlayers.org/",
+          "desc": "OpenLayers 官網，API 文件與範例。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers GitHub",
+          "url": "https://github.com/openlayers/openlayers/",
+          "desc": "OpenLayers 原始碼與各版本發布。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Wikipedia：Well-known text",
+          "url": "https://en.wikipedia.org/wiki/Well-known_text",
+          "desc": "WKT 幾何文字格式的說明。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "水利署 WRA：開放資料格式說明",
+          "url": "http://gic.wra.gov.tw/gic/dataformat/space/Open.pdf",
+          "desc": "講義參考資料：水利署空間資料格式文件。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OGC（WMS、WFS、WMTS）",
+          "url": "http://www.opengeospatial.org/",
+          "desc": "開放地理空間協會，各種地圖服務標準。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "國土測繪中心 NLSC WMTS",
+          "url": "http://maps.nlsc.gov.tw/S_Maps/wmts",
+          "desc": "通用電子地圖等圖磚服務的 WMTS 位址。"
+        },
+        {
+          "kind": "reference",
+          "title": "PHP 手冊：Sessions",
+          "url": "https://www.php.net/manual/en/book.session.php",
+          "desc": "session_start、$_SESSION、session_destroy、session_regenerate_id 等函式的官方說明。"
+        },
+        {
+          "kind": "reference",
+          "title": "MDN：使用 HTTP Cookie",
+          "url": "https://developer.mozilla.org/zh-TW/docs/Web/HTTP/Cookies",
+          "desc": "Cookie 怎麼由 Set-Cookie 建立、瀏覽器怎麼帶回伺服器。"
+        },
+        {
+          "kind": "reference",
+          "title": "OWASP Session Management Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+          "desc": "正式系統的 session 安全做法：換 ID、逾時、登出清除。"
+        },
+        {
+          "kind": "practice",
+          "title": "PHP 手冊：password_hash",
+          "url": "https://www.php.net/manual/en/function.password-hash.php",
+          "desc": "練習把帳密改存雜湊值時用：password_hash 與 password_verify 的範例。"
+        }
+      ]
+    },
+    {
+      "id": "w09-note-webgis-backend",
+      "type": "note",
+      "week": 9,
+      "title": "W09 筆記：登入登出（PHP Session）、Crawler、API",
+      "date": "2026-12-10",
+      "tags": [
+        "PHP",
+        "Session",
+        "Crawler",
+        "API"
+      ],
+      "summary": "登入登出的整體流程（index.php、main.php、登出）、$_SESSION 與 session_start()，以及 Crawler、file_get_html、API 的名詞。",
+      "path": "notes/w09-webgis-backend.html",
+      "related": [
+        "w09-lecture-webgis-backend"
+      ],
+      "origin": {
+        "kind": "text",
+        "ref": "直接貼上的文字（Week9）"
+      }
+    },
+    {
+      "id": "w09-practice-webgis-backend",
+      "type": "practice",
+      "week": 9,
+      "title": "W09 課後練習：登入登出與 PHP Session",
+      "date": "2026-12-10",
+      "tags": [
+        "PHP",
+        "Session",
+        "登入",
+        "執行流程"
+      ],
+      "summary": "18 題選擇題（執行流程、前後端架構、概念比較、程式除錯）與 2 題實作：登出清除 session、在 session 記錄帳號與瀏覽次數。",
+      "path": "practice/w09-webgis-backend.html",
+      "source": "WebGISbackend.pdf",
+      "related": [
+        "w09-lecture-webgis-backend",
+        "w09-code-login-session"
+      ]
     }
   ]
 }

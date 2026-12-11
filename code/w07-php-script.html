@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>PHP 語法範例集（script） · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w07-code-php-script" data-type="code">
   <div class="page">
@@ -59,6 +59,27 @@
           <tr><td><code>php1_fileupload.php</code></td><td>在表單選一個檔案按上傳（欄位名 <code>fileX</code>）</td><td>表單 POST 送出（<code>enctype="multipart/form-data"</code>）→ <code>$_FILES['fileX']</code> → <code>move_uploaded_file</code> 搬到 files/ → <code>scandir</code> 列出資料夾</td><td>印出 $_FILES 陣列內容，以及 files/ 裡所有檔名</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>PHP 的規則很單純：<strong>每次請求都從檔案第一行跑到最後一行（或遇到 exit），把所有輸出累積起來，最後一次回傳給瀏覽器</strong>。下一次請求再從頭開始，上一次的變數都不見了。</p>
+      <h3>一般範例（以 php1_json.php 為例）</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span><code>GET /php1_json.php</code>。</li>
+        <li><span class="where server">讀檔</span><code>file_get_contents('shelter.json')</code> 把整個檔案讀成一個字串。</li>
+        <li><span class="where server">轉換</span><code>json_decode($s, 1)</code> 變成關聯陣列（194 筆收容所）。</li>
+        <li><span class="where server">走訪</span><code>foreach</code> 逐筆讀聯絡人，沒出現過的才加進結果陣列。</li>
+        <li><span class="where server">輸出</span>echo 出 36 個姓名；程式結束，整份輸出送回瀏覽器。</li>
+      </ol>
+      <h3>php1_fileupload.php：同一支檔案被請求兩次</h3>
+      <ol class="flow">
+        <li><span class="where client">第一次 GET</span>沒有上傳的檔案，<code>count($_FILES)</code> 是 0 → 只輸出表單與 files/ 裡現有的檔名。</li>
+        <li><span class="where client">選檔按上傳</span>表單用 POST、<code>enctype="multipart/form-data"</code> 把檔案送回同一支 PHP。</li>
+        <li><span class="where server">第二次執行</span>伺服器先把檔案存成暫存檔 → <code>$_FILES['fileX']</code> 有資料 → 印出內容 → <code>move_uploaded_file</code> 搬到 files/ → <code>scandir</code> 列出資料夾，這時就看得到剛上傳的檔案。</li>
+      </ol>
+      <h3>php1_jsvScope.html：對照組，在瀏覽器執行</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>這支是 HTML＋JavaScript，可以直接按「執行」。程式由上往下跑，函式被呼叫時才執行函式內容；讀到函式外沒有宣告的 z 時拋出錯誤，之後的程式就不再執行。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>php1_v.php 與 php1_jsvScope.html：兩種語言的變數範圍</h3>

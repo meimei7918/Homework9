@@ -245,6 +245,16 @@ ul.todo { list-style: none; padding: 0; }
 ul.todo li { padding-left: 1.8rem; position: relative; }
 ul.todo li::before { content: "☐"; position: absolute; left: .2rem; color: var(--muted); }
 ul.todo li.done { color: var(--muted); text-decoration: line-through; }
+/* 執行流程：依序編號的步驟，.where 標示這一步是哪裡、哪個檔案在執行 */
+ol.flow { list-style: none; counter-reset: step; padding-left: 0; margin: 1rem 0 1.5rem; }
+ol.flow > li { counter-increment: step; position: relative; padding: .6rem .9rem .6rem 3rem; margin: 0 0 .45rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+ol.flow > li::before { content: counter(step); position: absolute; left: .75rem; top: .6rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c, var(--code)); color: #fff; font: 600 .82rem/1.6rem var(--font-code); text-align: center; }
+ol.flow > li > :last-child { margin-bottom: 0; }
+.where { display: inline-block; font: 600 .74rem/1.5 var(--font-code); padding: 0 .5rem; margin-right: .45rem; border: 1px solid currentColor; border-radius: 999px; vertical-align: .08em; white-space: nowrap; }
+.where.server { color: var(--practice); }
+.where.client { color: var(--lecture); }
+.where.db { color: var(--resource); }
+h3 + ol.flow { margin-top: .5rem; }
 ul.todo li.done::before { content: "☑"; color: var(--ok); }
 
 .catalog-warning { background: var(--practice); color: #fff; padding: .5rem 1.5rem; text-align: center; font-size: .9rem; }

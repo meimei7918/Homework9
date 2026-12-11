@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W08 課後練習：ER 模型、SQL 與 PHP 連資料庫 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w08-practice-spatial-database" data-type="practice">
   <div class="page">
@@ -18,74 +18,113 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <div class="quiz" data-answer="2">
-        <p class="q">1. 在關聯式資料庫中，一筆「紀錄（Record）」又叫做什麼？</p>
-        <ol class="opts"><li>欄位（column）</li><li>列（row／tuple）</li><li>綱要（schema）</li><li>資料表（table）</li></ol>
-        <p class="explain">一筆紀錄是一列，代表一個對象，例如一位學生。欄位是其中一項資料；綱要描述有哪些表與欄位；資料表才是由很多列組成的整體。</p>
-      </div>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
+
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="4">
-        <p class="q">2. ER 圖中「雙圈的橢圓」代表哪一種屬性？</p>
-        <ol class="opts"><li>鍵屬性</li><li>衍生屬性</li><li>複合屬性</li><li>多值屬性</li></ol>
-        <p class="explain">雙圈是多值屬性（例如車子的 {Color}）。鍵屬性是名稱加底線，衍生屬性用虛線橢圓，複合屬性是橢圓下面再接幾個橢圓。</p>
-      </div>
-      <div class="quiz" data-answer="1">
-        <p class="q">3. 規定「每個部門剛好有一位主管、每位員工最多管一個部門」，在 MANAGES 中 DEPARTMENT 的 (min, max) 應該是？</p>
-        <ol class="opts"><li>(1,1)</li><li>(0,1)</li><li>(0,n)</li><li>(1,n)</li></ol>
-        <p class="explain">部門一定要有主管而且只有一位，最少 1、最多 1。(0,1) 是員工那一側：可以不當主管，最多管一個。講義第 23 頁把兩行都寫成 EMPLOYEE，是筆誤。</p>
+        <p class="q">1. 一句 <code>SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …</code>，資料庫處理的邏輯順序是？</p>
+        <ol class="opts"><li>GROUP BY → FROM → WHERE → HAVING → ORDER BY → LIMIT</li><li>SELECT 選欄位 → FROM → WHERE → GROUP BY → HAVING → LIMIT → ORDER BY</li><li>ORDER BY → WHERE → FROM → GROUP BY → HAVING → LIMIT</li><li>FROM 取資料表 → WHERE 篩選每一列 → GROUP BY 分組 → HAVING 篩選分組 → 選出欄位並 ORDER BY 排序 → LIMIT 取幾筆</li></ol>
+        <p class="explain">這就是 WHERE 不能用 COUNT 的原因：WHERE 執行時還沒分組。要篩分組後的結果用 HAVING。</p>
       </div>
       <div class="quiz" data-answer="3">
-        <p class="q">4. 關於 PRIMARY KEY，哪一個敘述正確？</p>
-        <ol class="opts"><li>一張表可以有好幾個主鍵</li><li>主鍵欄位可以是 NULL</li><li>一張表只能有一個主鍵，但可以由多個欄位組成</li><li>主鍵和 INDEX 一樣允許重複值</li></ol>
-        <p class="explain">主鍵唯一且不可為 NULL，一張表只能有一個，但可以是複合主鍵，例如 PRIMARY KEY (ID, LastName)。可以有很多個的是 UNIQUE；允許重複的是一般 INDEX。</p>
-      </div>
-      <div class="quiz" data-answer="2">
-        <p class="q">5. 想找出「站數超過 10 站的車站類型」，下列哪一種寫法正確？</p>
-        <ol class="opts"><li>SELECT stype FROM airportMetro WHERE COUNT(*) &gt; 10</li><li>SELECT stype, COUNT(*) FROM airportMetro GROUP BY stype HAVING COUNT(*) &gt; 10</li><li>SELECT stype FROM airportMetro ORDER BY COUNT(*) &gt; 10</li><li>SELECT stype FROM airportMetro LIMIT 10</li></ol>
-        <p class="explain">WHERE 在分組前逐筆篩選，不能放 COUNT 這種彙總函式（會出錯）；要先 GROUP BY 再用 HAVING 篩分組。ORDER BY 只排序，LIMIT 只限制筆數。</p>
+        <p class="q">2. 講義列出 PHP 操作 MariaDB 的步驟，正確順序是？</p>
+        <ol class="opts"><li>選擇資料庫 → 斷線 → 連線 → 執行查詢</li><li>組出 SQL 字串 → 執行查詢 → 連線 → 選擇資料庫 → 斷線</li><li>連線 → 選擇資料庫 → 組出 SQL 字串 → 執行查詢 → 取回結果輸出到網頁 → （需要時重複 3～5）→ 斷線</li><li>執行查詢 → 連線 → 取回結果 → 選擇資料庫 → 斷線</li></ol>
+        <p class="explain">老師的 mysql 類別把這些步驟包起來：new mysql(...) 完成連線與選資料庫，query() 負責執行與取回結果。</p>
       </div>
       <div class="quiz" data-answer="1">
-        <p class="q">6. 在 22 站的 airportMetro 表執行 <code>WHERE `name` LIKE 'A1%'</code>，會選到哪些站？</p>
-        <ol class="opts"><li>A1、A10～A19 與 A14a，共 12 站</li><li>只有 A1(台北車站)</li><li>只有 A1 和 A10</li><li>名稱裡任何位置有 A1 的站，但不含 A14a</li></ol>
-        <p class="explain">% 代表零到多個任意字元，所以 A10、A14a 這些「A1 開頭」的也會被選到（實測 12 站）。只要台北車站要寫 <code>LIKE 'A1(%'</code>。</p>
+        <p class="q">3. 用 PDO 的預備陳述式查詢，正確的呼叫順序是？</p>
+        <ol class="opts"><li>prepare(SQL) → 綁定或傳入參數 → execute() → fetchAll()</li><li>fetchAll() → prepare(SQL) → execute()</li><li>prepare(SQL) → fetchAll() → execute()</li><li>execute() → prepare(SQL) → fetchAll()</li></ol>
+        <p class="explain">prepare 先送出 SQL 的結構（含占位符），execute 才把資料值帶進去執行，fetchAll 取回結果。資料和指令分開，就不會被當成 SQL 執行。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">4. build.sh 為什麼一定要「先啟動 MariaDB 容器、再啟動 PHP 容器」？</p>
+        <ol class="opts"><li>順序沒有影響，只是習慣</li><li>PHP 容器用 --link example-mariadb:my-mariadb 連到資料庫容器，被連的容器必須已經存在</li><li>PHP 容器啟動時會自動安裝 MariaDB</li><li>MariaDB 要用 PHP 才能啟動</li></ol>
+        <p class="explain">build 檔還在中間等了 10 秒，讓 MariaDB 完成初始化；太早連線可能失敗。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">5. 老師的 getdata.php 匯入 CSV 時，<code>$db-&gt;query($sql, […])</code> 寫在 <code>if($lineNum&gt;0){…}</code> 的外面。第一次執行時發生什麼事？</p>
+        <ol class="opts"><li>第 0 行（標題列）時 $sql 還是 CREATE TABLE，卻綁了 5 個參數，出現 HY093 錯誤；之後的資料列仍正常寫入</li><li>程式在第 0 行就停止，資料表也不會建立</li><li>標題列也被當成一筆資料寫進資料表</li><li>所有資料列都寫不進去</li></ol>
+        <p class="explain">實測：出現 SQLSTATE[HY093]: Invalid parameter number 一次，資料表最後有 24 筆。筆記的「常見錯誤 HY093」第三種情況就是這個。</p>
+      </div>
+
+      <h3>前後端架構與系統設計（5 題）</h3>
+      <div class="quiz" data-answer="4">
+        <p class="q">6. PHP 程式裡把資料庫主機寫成 my-mariadb，這個名字是怎麼來的？</p>
+        <ol class="opts"><li>資料庫的名稱</li><li>MariaDB 官方網站的網域</li><li>電腦 hosts 檔裡的設定</li><li>啟動 PHP 容器時用 --link example-mariadb:my-mariadb 取的別名</li></ol>
+        <p class="explain">--link 的格式是 &lt;容器名稱&gt;:&lt;別名&gt;。改了別名，PHP 與 config.inc.php 裡的主機名稱也要一起改。</p>
       </div>
       <div class="quiz" data-answer="4">
-        <p class="q">7. 在 MariaDB 想要「兩張表的所有列都留下」（FULL OUTER JOIN 的效果），應該怎麼寫？</p>
-        <ol class="opts"><li>直接寫 FULL OUTER JOIN</li><li>改用 INNER JOIN</li><li>改用 CROSS JOIN</li><li>LEFT JOIN 的結果 UNION RIGHT JOIN 的結果</li></ol>
-        <p class="explain">MariaDB／MySQL 不支援 FULL OUTER JOIN（實測回報語法錯誤）。INNER JOIN 只留對得上的；CROSS JOIN 是所有組合（列數相乘）。用 LEFT JOIN UNION RIGHT JOIN 才能兩邊都保留，UNION 會順便去掉重複的列。</p>
+        <p class="q">7. build 檔啟動 MariaDB 容器時沒有加 -p 開放連接埠，這樣設計的效果是？</p>
+        <ol class="opts"><li>所有人都可以從網路連到資料庫</li><li>phpMyAdmin 會打不開</li><li>資料庫無法運作</li><li>電腦本機與外部連不到資料庫，只有被 link 的 PHP 容器能連，比較安全</li></ol>
+        <p class="explain">使用者只碰得到 PHP 容器的 10011 port；資料庫藏在後面，由 PHP 代為存取。phpMyAdmin 也在 PHP 容器裡，所以照樣能用。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">8. MariaDB 容器加上 <code>-v $PWD/data/mariadb:/var/lib/mysql</code> 的目的是？</p>
+        <ol class="opts"><li>讓瀏覽器可以直接讀資料庫檔案</li><li>把資料庫檔案存在本機的 data/mariadb，容器刪掉重建後資料仍然還在</li><li>把資料庫的密碼存在本機</li><li>讓資料庫跑得比較快</li></ol>
+        <p class="explain">build 檔每次都會刪掉舊容器再重建，沒有掛載的話，建好的資料表就會跟著消失。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">9. phpMyAdmin 在這套環境中的角色是？</p>
+        <ol class="opts"><li>瀏覽器的外掛</li><li>一個用網頁管理 MariaDB 的 PHP 程式，跑在 PHP 容器裡，透過 my-mariadb 連到資料庫</li><li>專門存放資料的第二個資料庫</li><li>MariaDB 的另一個名稱</li></ol>
+        <p class="explain">Dockerfile 下載 phpMyAdmin 放到 /app/phpmyadmin，所以網址是 localhost:10011/phpmyadmin/（結尾的 / 不能少）。</p>
       </div>
       <div class="quiz" data-answer="3">
-        <p class="q">8. 課程 Docker 環境的 index.php 寫 <code>new mysqli("my-mariadb", …)</code>，這個 my-mariadb 是什麼？</p>
-        <ol class="opts"><li>MariaDB 官方網站的網域</li><li>電腦 hosts 檔裡設定的主機</li><li>啟動 PHP 容器時用 --link 幫 example-mariadb 容器取的別名</li><li>資料庫的名稱</li></ol>
-        <p class="explain">build 檔裡 <code>--link example-mariadb:my-mariadb</code> 讓 PHP 容器用 my-mariadb 這個名字找到資料庫容器。資料庫名稱是第四個參數（"mysql"）；它和網域、hosts 檔都沒有關係。</p>
+        <p class="q">10. 老師的 mysql.php 出錯時會 print_r(debug_backtrace())。從系統安全的角度，這有什麼問題？</p>
+        <ol class="opts"><li>會把資料表刪掉</li><li>會讓資料庫變慢</li><li>會把連線物件印在網頁上，實測包含資料庫帳號與密碼；正式網站應只記錄在伺服器、不要輸出給使用者</li><li>沒有問題，錯誤訊息越詳細越好</li></ol>
+        <p class="explain">筆記的 Additional Security 也寫了：Error Handling 避免把完整錯誤、帳號及密碼輸出至前端；Credential Management 避免把密碼放進公開的程式碼。</p>
+      </div>
+
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">11. PRIMARY KEY、UNIQUE、INDEX 的比較，何者正確？</p>
+        <ol class="opts"><li>PRIMARY KEY 一張表只能一個、不能重複也不能 NULL；UNIQUE 不能重複、一張表可以有很多個；INDEX 只為加快查詢，允許重複</li><li>三者都不允許重複值</li><li>一張表可以有很多個 PRIMARY KEY</li><li>INDEX 不能重複，UNIQUE 可以重複</li></ol>
+        <p class="explain">PRIMARY KEY 可以由多個欄位組成（複合主鍵）。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">12. WHERE 與 HAVING 的差別是？</p>
+        <ol class="opts"><li>兩者完全一樣</li><li>WHERE 在分組前逐列篩選，不能用彙總函式；HAVING 篩選分組後的結果，可以用 COUNT 等函式</li><li>WHERE 只能用在 UPDATE</li><li>HAVING 在分組前篩選，WHERE 在分組後</li></ol>
+        <p class="explain">例：SELECT COUNT(*), stype FROM airportMetro GROUP BY stype HAVING COUNT(*) &gt; 10。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">13. INNER JOIN 與 LEFT JOIN 的差別是？</p>
+        <ol class="opts"><li>INNER JOIN 只留下兩邊都對得上的列；LEFT JOIN 左表全部留下，右表對不上的欄位是 NULL</li><li>INNER JOIN 會留下兩邊所有的列</li><li>兩者結果一定相同</li><li>LEFT JOIN 只留下右表的列</li></ol>
+        <p class="explain">兩邊全部留下是 FULL OUTER JOIN，但 MariaDB 不支援，要用 LEFT JOIN UNION RIGHT JOIN。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">14. 具名占位符 <code>:stype</code> 與位置占位符 <code>?</code> 的比較，何者正確？</p>
+        <ol class="opts"><li>只有 :stype 能防 SQL injection</li><li>:stype 一定要照出現順序傳值</li><li>? 可以用來代表資料表名稱</li><li>:stype 依名稱對應，傳關聯陣列；? 依出現順序對應，傳索引陣列；兩者都能防 SQL injection</li></ol>
+        <p class="explain">占位符只能代表資料值，不能代表資料庫、資料表、欄位名稱或 SQL 關鍵字。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">15. 不安全的寫法 <code>"SELECT * FROM airportmetro WHERE stype = '{$stype}'"</code>，使用者輸入 <code>地下車站' OR '1'='1</code>，結果是？</p>
+        <ol class="opts"><li>只回傳地下車站</li><li>回傳所有車站：'1'='1' 永遠成立，輸入改變了 SQL 的邏輯</li><li>回傳 0 筆</li><li>資料庫拒絕執行並報錯</li></ol>
+        <p class="explain">這就是 SQL Injection：資料被當成程式碼。改用 WHERE stype = :stype 並綁定參數，整段輸入會被當成一個值，結果是 0 筆。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">16. 下面的寫法有什麼問題？</p>
+        <pre><code class="language-php">$sql = "SELECT * FROM :tableName";
+$db-&gt;query($sql, ["tableName" =&gt; "airportmetro"]);</code></pre>
+        <ol class="opts"><li>占位符前面要加 $ 而不是 :</li><li>資料表名稱要用雙引號</li><li>占位符只能代表資料值，不能代表資料表名稱；表名要用字串組進去，若來自使用者輸入就用白名單檢查</li><li>query 只能傳一個參數</li></ol>
+        <p class="explain">筆記第 6 點：Database、Table、Column 名稱與 SQL 關鍵字都不能用 Placeholder。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">17. 在 phpMyAdmin 建立的資料表叫 airportMetro，getdata.php 查的是 <code>`airportmetro`</code>，在 Docker（Linux）的 MariaDB 上會怎樣？</p>
+        <ol class="opts"><li>自動找到 airportMetro，結果正常</li><li>自動建立一個空的 airportmetro</li><li>出現 Table 'webgis.airportmetro' doesn't exist：Linux 上資料表名稱區分大小寫</li><li>PHP 出現語法錯誤</li></ol>
+        <p class="explain">實測就是這個錯誤。兩邊的大小寫要一致，或統一用小寫命名。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">18. 執行 <code>UPDATE airportMetro SET csNum = 5;</code>（忘了寫 WHERE）會怎樣？</p>
+        <ol class="opts"><li>每一筆的 csNum 都被改成 5</li><li>只改第一筆</li><li>什麼都不改</li><li>資料庫拒絕執行</li></ol>
+        <p class="explain">UPDATE 和 DELETE 沒有 WHERE 時會作用在整張表。要改單一筆就加上 WHERE uid = 24 這類條件。</p>
       </div>
 
       <h2>實作題</h2>
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <p>以下 SQL 都可以在 phpMyAdmin 的「SQL」分頁執行（W08 範例程式頁有環境架設方式），解答都已在 MariaDB 10.11 實際跑過。</p>
-
       <div class="task">
-        <h3>1. 建立學生資料表<span class="level">CREATE TABLE、主鍵、ALTER</span></h3>
-        <p>在 webgis 資料庫建立 <code>student</code> 表：學號 sid（固定 9 碼、主鍵）、姓名 name（最多 20 字、必填）、系所 dept（最多 20 字、可空白）、年齡 age（小整數、可空白）。新增兩筆資料（其中一筆不填系所），再用 ALTER TABLE 在 age 後面加一個可空白的 tel 欄位。最後試著再插入一筆學號重複的資料，看會發生什麼事。</p>
-        <details class="hint"><summary>提示</summary><p>學號長度固定用 <code>CHAR(9)</code>；不必填就寫 <code>NULL</code>；主鍵寫在最後 <code>PRIMARY KEY (`sid`)</code>。ALTER 的位置用 <code>AFTER `age`</code>。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-sql">CREATE TABLE `student` (
-  `sid`  CHAR(9)     NOT NULL,
-  `name` VARCHAR(20) NOT NULL,
-  `dept` VARCHAR(20) NULL,
-  `age`  TINYINT     NULL,
-  PRIMARY KEY (`sid`)
-) ENGINE = InnoDB;
-INSERT INTO `student` (`sid`, `name`, `dept`, `age`) VALUES
-  (&#x27;B12208001&#x27;, &#x27;王小明&#x27;, &#x27;地理環境資源學系&#x27;, 19),
-  (&#x27;B12208002&#x27;, &#x27;陳小華&#x27;, NULL, 20);
-ALTER TABLE `student` ADD `tel` VARCHAR(20) NULL AFTER `age`;
-SELECT * FROM `student`;
-</code></pre>
-          <p>查詢結果有 5 個欄位、2 筆資料，未填的 dept 與新增的 tel 都是 NULL。再插入重複學號會出現 <code>ERROR 1062: Duplicate entry 'B12208001' for key 'PRIMARY'</code>，這就是主鍵「不可重複」的效果。</p>
-        </details>
-      </div>
-
-      <div class="task">
-        <h3>2. 機場捷運站查詢<span class="level">WHERE、LIKE、GROUP BY、HAVING、ORDER BY</span></h3>
+        <h3>1. 機場捷運站查詢<span class="level">WHERE、LIKE、GROUP BY、HAVING、ORDER BY</span></h3>
         <p>先執行提示裡的建表腳本（22 站，座標與站別取自講義第 48 頁的 airportMetro.csv，csNum 取講義截圖中的數值；另有一張 airportMetroLike 表）。接著各寫一句 SQL 回答：</p>
         <ol>
           <li>地下車站有幾站？</li>
@@ -126,9 +165,8 @@ SELECT `stype`, SUM(`csNum`) FROM `airportMetro`
           <p>第 3 題的站數和講義第 54 頁的截圖一致（7 與 15）。第 5 題的條件是彙總後的結果，所以用 HAVING 不能用 WHERE。</p>
         </details>
       </div>
-
       <div class="task">
-        <h3>3. 用 PHP 把資料表輸出成 GeoJSON<span class="level">PDO、json_encode、座標順序</span></h3>
+        <h3>2. 用 PHP 把資料表輸出成 GeoJSON<span class="level">PDO、json_encode、座標順序</span></h3>
         <p>在課程 Docker 環境的 <code>images/php/src/</code> 新增 <code>metro.php</code>：用 PDO 連到 webgis 資料庫，查出 airportMetro 每一站，輸出成 GeoJSON FeatureCollection（Point 幾何，properties 放 name 與 stype），中文不要變成 \u 碼。連線失敗時回傳 HTTP 500 與錯誤訊息。完成後重新執行 build 檔，開 <code>http://localhost:10011/metro.php</code>；這個網址也能直接當成 OpenLayers Vector 圖層的 url。</p>
         <details class="hint"><summary>提示</summary><p>DSN 寫法 <code>mysql:host=my-mariadb;dbname=webgis;charset=utf8mb4</code>。資料表是先 lat 後 lng，GeoJSON 的 coordinates 必須是 <code>[經度, 緯度]</code>；DECIMAL 欄位讀出來是字串，要用 <code>(float)</code> 轉成數字。</p></details>
         <details class="solution"><summary>參考解答</summary>

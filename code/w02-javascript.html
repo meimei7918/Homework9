@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>JavaScript 範例：從變數到 JSON · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w02-code-javascript" data-type="code">
   <div class="page">
@@ -49,6 +49,23 @@
           <tr><td><code>js_json.html</code></td><td>無</td><td>兩段 JSON 字串用 <code>JSON.parse</code> 轉成物件，再用 <code>.name</code>、<code>.students[2].name</code> 取值</td><td>Amy 與 Leo</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>瀏覽器由上往下解析 HTML，<strong>遇到 &lt;script&gt; 就停下來立刻執行</strong>，執行完才繼續往下。所以 script 只看得到「寫在它前面」的元素；寫在 head 的變數，body 裡的 script 也用得到。有事件的範例則分成「載入時登記」與「使用者操作時執行」兩個階段。</p>
+      <h3>js_start.html：一般範例的執行順序</h3>
+      <ol class="flow">
+        <li><span class="where client">head 的 script</span>執行 <code>let m=100;</code>。這個 m 之後所有 script 都讀得到。</li>
+        <li><span class="where client">外部 script</span>原本要載入 /script/demo.js；檔案不在範例包裡，網站版已停用這一行。</li>
+        <li><span class="where client">body</span>解析 <code>&lt;p id="para1"&gt;</code>，這時它已經在 DOM 裡。</li>
+        <li><span class="where client">body 的 script</span>依序執行：區塊內 <code>let x=0</code> 印出 0（Console）→ 外面的 x 改成 20 → <code>z = x + y + m</code> = 140 → 寫進 para1 → 印出 a、b 的型別。</li>
+        <li><span class="where client">結束</span>script 跑完，瀏覽器繼續解析剩下的 HTML；畫面顯示 The value of z is: 140。</li>
+      </ol>
+      <h3>js_event.html／js_switch_select.html：先登記、後執行</h3>
+      <ol class="flow">
+        <li><span class="where client">載入時</span>js_event 的 script 立刻算好 total（300）與 gradeFinal（89），並把 89 寫進 t2；按鈕的 onclick 只是寫在屬性裡，還沒執行。js_switch_select 的 script 只做一件事：<code>addEventListener("change", …)</code> 登記處理函式。</li>
+        <li><span class="where client">使用者操作</span>按下按鈕或在清單選一個選項，瀏覽器才呼叫對應的程式。</li>
+        <li><span class="where client">處理函式</span>js_switch_select 取得 <code>event.target.value</code>（字串 "1"），switch 用嚴格比較去對 case 1（數字），全部對不上，落到 default，所以永遠顯示 graduate。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>js_start.html：let 的區塊範圍</h3>

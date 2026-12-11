@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W03 課後練習：jQuery · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w03-practice-jquery" data-type="practice">
   <div class="page">
@@ -18,58 +18,131 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <p>點選項作答，作答後會顯示解析。</p>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
 
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="2">
-        <p class="q">1. <code>$(function () { ... });</code> 的作用是？</p>
-        <ol class="opts"><li>宣告一個叫 $ 的函式</li><li>等文件載入完成後才執行裡面的程式</li><li>立刻執行，不管元素是否存在</li><li>等所有圖片下載完才執行</li></ol>
-        <p class="explain">它是 <code>$(document).ready(...)</code> 的簡寫，DOM 建好就執行，避免選不到元素。等圖片全部載入的是 window 的 load 事件。</p>
+        <p class="q">1. 下面的程式寫在 &lt;head&gt; 裡（jQuery 已先載入），Console 印出的順序是？</p>
+        <pre><code class="language-javascript">console.log("1");
+$(function () { console.log("2"); });
+console.log("3");</code></pre>
+        <ol class="opts"><li>1、2、3</li><li>1、3、2</li><li>3、1、2</li><li>2、1、3</li></ol>
+        <p class="explain">$(function(){…}) 只是先登記，等 DOM 準備好才執行；寫在它外面的程式照順序立刻執行。所以 1、3 先印，2 最後。</p>
       </div>
-
-      <div class="quiz" data-answer="3">
-        <p class="q">2. <code>$(".layer")</code> 選到的是？</p>
-        <ol class="opts"><li>id 為 layer 的元素</li><li>所有 &lt;layer&gt; 標籤</li><li>所有 class 含 layer 的元素</li><li>name 為 layer 的表單欄位</li></ol>
-        <p class="explain">jQuery 選擇器沿用 CSS：點是 class、井號是 id、沒有符號是標籤名。</p>
-      </div>
-
-      <div class="quiz" data-answer="1">
-        <p class="q">3. <code>$("#box").append("&lt;p&gt;新&lt;/p&gt;")</code> 和 <code>$("#box").after("&lt;p&gt;新&lt;/p&gt;")</code> 的差別？</p>
-        <ol class="opts"><li>append 加在 #box 裡面的最後；after 加在 #box 外面、緊接在它之後</li><li>兩者相同</li><li>append 加在外面；after 加在裡面</li><li>after 會取代 #box</li></ol>
-        <p class="explain">append / prepend 作用在元素「裡面」，after / before 作用在元素「外面」。</p>
-      </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">4. 想清空清單 <code>&lt;ul id="todo"&gt;</code> 裡所有項目，但保留 ul 本身，該用？</p>
-        <ol class="opts"><li><code>$("#todo").remove()</code></li><li><code>$("#todo").hide()</code></li><li><code>$("#todo").text()</code></li><li><code>$("#todo").empty()</code></li></ol>
-        <p class="explain">empty() 只刪除子元素；remove() 連 ul 本身一起刪掉；hide() 只是看不見，項目還在。</p>
-      </div>
-
-      <div class="quiz" data-answer="3">
-        <p class="q">5. 要讀取 <code>&lt;input id="city"&gt;</code> 使用者輸入的文字，用哪個方法？</p>
-        <ol class="opts"><li><code>$("#city").text()</code></li><li><code>$("#city").html()</code></li><li><code>$("#city").val()</code></li><li><code>$("#city").attr("text")</code></li></ol>
-        <p class="explain">表單欄位的值用 val()。text() 和 html() 讀的是元素「之間」的內容，input 沒有內容。</p>
-      </div>
-
       <div class="quiz" data-answer="2">
-        <p class="q">6. <code>children()</code> 和 <code>find()</code> 的差別？</p>
-        <ol class="opts"><li>沒有差別</li><li>children 只找下一層；find 會找所有層的子孫</li><li>children 找所有子孫；find 只找下一層</li><li>find 往上找祖先</li></ol>
-        <p class="explain">children() 只看直接的子元素；find() 往下搜尋所有層級，通常要給選擇器，例如 find("li")。</p>
+        <p class="q">2. 下面的程式印出的順序是？</p>
+        <pre><code class="language-javascript">console.log("A");
+setTimeout(function () { console.log("B"); }, 0);
+console.log("C");</code></pre>
+        <ol class="opts"><li>B、A、C</li><li>A、C、B</li><li>A、B、C</li><li>只印 A、C，B 不會執行</li></ol>
+        <p class="explain">setTimeout 就算是 0 毫秒，也是把函式排到目前的程式跑完之後才執行。</p>
       </div>
-
+      <div class="quiz" data-answer="3">
+        <p class="q">3. 下面的程式執行後，Console 依序出現什麼？</p>
+        <pre><code class="language-javascript">$("#box").hide(1000, function () {
+  console.log("done");
+});
+console.log("next");</code></pre>
+        <ol class="opts"><li>只出現 done</li><li>先 done，再 next</li><li>先 next，大約 1 秒後動畫結束才出現 done</li><li>先 next，done 永遠不會出現</li></ol>
+        <p class="explain">特效的第二個參數是 callback，動畫跑完才呼叫；hide 本身不會等動畫結束，所以下一行立刻執行。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">4. 下面的程式送出 AJAX 後，Hello 與伺服器的回應誰先處理？</p>
+        <pre><code class="language-javascript">$.ajax({
+  url: "data.json",
+  success: function (d) { console.log("got data"); }
+});
+console.log("Hello");</code></pre>
+        <ol class="opts"><li>兩行同時印出</li><li>先印 got data，再印 Hello</li><li>先印 Hello，回應回來後才印 got data</li><li>要等 got data 印完，Hello 才會執行</li></ol>
+        <p class="explain">AJAX 的 A 是 Asynchronous（非同步）：送出請求後不等回應，直接執行下一行；回應到了才呼叫 success。</p>
+      </div>
       <div class="quiz" data-answer="1">
-        <p class="q">7. 每 1 秒更新一次時鐘，並在按下按鈕時停止，應該用？</p>
-        <ol class="opts"><li>setInterval 搭配 clearInterval</li><li>setTimeout 搭配 clearInterval</li><li>setInterval 搭配 stop()</li><li>for 迴圈跑 1000 次</li></ol>
-        <p class="explain">setInterval 會重複執行，回傳的編號交給 clearInterval 停止。setTimeout 只執行一次；stop() 是停止 jQuery 動畫。</p>
+        <p class="q">5. 下面的 HTML 打開後，p2 會被隱藏嗎？</p>
+        <pre><code class="language-html">&lt;script&gt;
+  $("#p2").hide();
+&lt;/script&gt;
+&lt;p id="p2"&gt;Hello&lt;/p&gt;</code></pre>
+        <ol class="opts"><li>不會：script 執行時 &lt;p id="p2"&gt; 還沒被解析，選不到任何元素</li><li>不會，因為 hide() 要寫成 hide(0)</li><li>會，jQuery 會自動等元素出現</li><li>會，但要等 1 秒</li></ol>
+        <p class="explain">這就是範例 jq_jquery2.html 的反例。jQuery 選不到元素時不會報錯，只是什麼都不做。把程式包進 $(function(){…}) 就會等 DOM 準備好再執行。</p>
       </div>
 
+      <h3>前後端架構與系統設計（5 題）</h3>
       <div class="quiz" data-answer="4">
-        <p class="q">8. 關於 HTTP 的 GET，下列何者正確？</p>
-        <ol class="opts"><li>資料放在請求的 body 裡</li><li>適合傳送密碼</li><li>只能由表單發出</li><li>資料以查詢字串附在網址後面，例如 <code>?id=3</code></li></ol>
-        <p class="explain">GET 把參數放在網址上，看得到也會被記錄，不適合傳密碼；POST 才把資料放在 body。AJAX 也能發 GET。</p>
+        <p class="q">6. 用 CDN 引入 jQuery，從系統架構來看是什麼意思？</p>
+        <ol class="opts"><li>jQuery 在 CDN 的伺服器上執行，再把結果傳給瀏覽器</li><li>jQuery 會被安裝到你的網站伺服器上</li><li>使用者必須先在電腦上安裝 jQuery</li><li>jQuery 檔放在分散各地的伺服器上，使用者的瀏覽器直接向較近的節點下載，不經過你的網站</li></ol>
+        <p class="explain">CDN 只負責「提供檔案」，下載後仍是在使用者的瀏覽器裡執行。也可以下載到專案裡當本機檔引入。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">7. AJAX 在網頁架構中扮演什麼角色？</p>
+        <ol class="opts"><li>把網頁轉成可以離線使用的 App</li><li>在瀏覽器裡執行 PHP 程式</li><li>在背景向伺服器要資料，拿到後只更新頁面的一部分，不用整頁重新載入</li><li>讓伺服器主動把整個新網頁推送給瀏覽器</li></ol>
+        <p class="explain">傳統做法是送出表單後整頁重新載入；AJAX 由 JavaScript 自己發請求、自己處理回應。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">8. 使用 jQuery UI 的 Datepicker，三個檔案的載入順序應該是？</p>
+        <ol class="opts"><li>jQuery 與 jQuery UI 的順序沒有影響</li><li>jQuery UI 的 CSS 主題、jQuery、jQuery UI 的 JS，而且 jQuery 必須在 jQuery UI 之前</li><li>先載入 jQuery UI 的 JS，再載入 jQuery</li><li>只要載入 jQuery UI，不需要 jQuery</li></ol>
+        <p class="explain">jQuery UI 是建立在 jQuery 上的元件集，它的程式一執行就要用到 $；jQuery 還沒載入就會出現 $ is not defined。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">9. 範例 jq_ajax1.html 向 https://demo.chiaoling.com/ajax001.php 送出請求，前端與後端各在哪裡？</p>
+        <ol class="opts"><li>前端程式在你的瀏覽器執行；ajax001.php 在老師的伺服器上執行。兩者不同網域，伺服器要允許跨來源讀取</li><li>兩者都在老師的伺服器上執行</li><li>兩者都在你的瀏覽器裡執行</li><li>前端在老師的伺服器，PHP 在你的瀏覽器</li></ol>
+        <p class="explain">這是典型的前後端分離：瀏覽器負責介面與發請求，PHP 在伺服器產生資料。跨網域讀取要靠對方送出 Access-Control-Allow-Origin 標頭（第七週會細談）。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">10. 想讓網頁上的站點表格每 30 秒自動更新、而且不要整頁閃一下，比較好的設計是？</p>
+        <ol class="opts"><li>用 setInterval 每 30 秒重新整理整個網頁</li><li>把所有資料一次寫死在 HTML 裡</li><li>用 setInterval 每 30 秒用 AJAX 向伺服器要最新資料，再用 jQuery 更新表格內容</li><li>用 CSS 動畫每 30 秒換一次顏色</li></ol>
+        <p class="explain">AJAX＋DOM 操作只換掉需要更新的部分；整頁重新整理會重新下載所有檔案、畫面也會閃。寫死在 HTML 根本不會更新。</p>
+      </div>
+
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">11. <code>text()</code> 與 <code>html()</code> 的差別是？</p>
+        <ol class="opts"><li>text() 只處理純文字；html() 會包含 HTML 標籤（取值時保留標籤、設值時會被當成標籤解析）</li><li>html() 只能用在 &lt;input&gt;</li><li>text() 會解析標籤，html() 只處理純文字</li><li>兩者完全一樣</li></ol>
+        <p class="explain">表單欄位的值要用 val()，屬性值用 attr()。不帶參數是取值，帶參數是設值。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">12. <code>append()</code> 與 <code>after()</code> 的差別是？</p>
+        <ol class="opts"><li>append 把內容加在選取元素「裡面的最後」；after 加在選取元素「外面的後面」</li><li>after 會取代原本的元素</li><li>append 加在外面，after 加在裡面</li><li>兩者都加在裡面，只是一前一後</li></ol>
+        <p class="explain">prepend／append 是裡面的最前／最後，before／after 是外面的前／後。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">13. <code>remove()</code> 與 <code>empty()</code> 的差別是？</p>
+        <ol class="opts"><li>remove 只清空子元素；empty 連元素一起刪掉</li><li>remove 連同元素自己和子元素一起刪掉；empty 只清空子元素，元素本身留著</li><li>empty 會刪掉整個頁面</li><li>兩者都只是把元素隱藏</li></ol>
+        <p class="explain">範例 jq_remove.html：empty 後框框還在、內容沒了；remove 後整個框消失。要暫時看不見用 hide()。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">14. HTTP 的 GET 與 POST 比較，何者正確？</p>
+        <ol class="opts"><li>兩者只是名稱不同，資料放的位置一樣</li><li>GET 的資料放在網址後面的查詢字串；POST 的資料放在請求的 body，常用來送出表單</li><li>GET 的資料放在 body；POST 的資料放在網址</li><li>GET 只能用在 AJAX，POST 只能用在表單</li></ol>
+        <p class="explain">GET 適合「要資料」，參數看得到也能加入書籤；POST 適合「送資料」。兩者都能用在表單與 AJAX。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">15. 下面的程式按下按鈕卻沒有任何反應（Console 也沒有錯誤），原因是？</p>
+        <pre><code class="language-javascript">$(function () {
+  $("btn").click(function () { alert("hi"); });
+});
+// HTML：&lt;button id="btn"&gt;按我&lt;/button&gt;</code></pre>
+        <ol class="opts"><li>選擇器少了 #，$("btn") 找的是 &lt;btn&gt; 標籤，選不到任何元素</li><li>$(function(){…}) 會讓按鈕失效</li><li>alert 不能放在 jQuery 裡</li><li>click 要寫成 onclick</li></ol>
+        <p class="explain">選 id 要寫 $("#btn")。jQuery 選不到元素時不會報錯，只是什麼都不做，這種錯最難發現。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">16. 頁面上有三個 class="item" 的元素，<code>$(".item").eq(1)</code> 選到的是哪一個？</p>
+        <ol class="opts"><li>三個全部</li><li>第一個</li><li>第三個</li><li>第二個</li></ol>
+        <p class="explain">eq() 的索引從 0 開始，eq(1) 是第二個。第一個是 eq(0) 或 first()，最後一個是 last()。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">17. 執行 <code>$("p").text("&lt;b&gt;Hi&lt;/b&gt;")</code> 後，畫面上看到什麼？</p>
+        <ol class="opts"><li>什麼都沒有</li><li>粗體的 Hi</li><li>出現錯誤訊息</li><li>原樣顯示 &lt;b&gt;Hi&lt;/b&gt; 這串文字，不會變粗體</li></ol>
+        <p class="explain">text() 設值時把內容當純文字放進去，標籤不會被解析；要變粗體請用 html()。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">18. 「開始」按鈕每按一次就執行 <code>timer = setInterval(tick, 1000);</code>，「停止」按鈕執行 <code>clearInterval(timer);</code>。連按兩次開始、再按停止，會發生什麼？</p>
+        <ol class="opts"><li>第二次按開始沒有作用，只有一個計時器</li><li>第二次按開始會出現錯誤</li><li>兩個計時器都會停止</li><li>還有一個計時器繼續跑：第一個計時器的編號被第二次覆蓋，clearInterval 只停掉第二個</li></ol>
+        <p class="explain">這就是範例 ass3_settimeout2.html 停不掉的原因。修正版在開始前先檢查計時器是否已在執行。</p>
       </div>
 
       <h2>實作題</h2>
-
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <div class="task">
         <h3>1. 待辦清單<span class="level">事件、append、toggleClass</span></h3>
         <p>一個輸入框、一個「新增」按鈕、一個「全部清除」按鈕和一個清單。按新增時把輸入的文字加成新的項目並清空輸入框（空白不加）；點某個項目時切換刪除線；按全部清除時清空清單。</p>
@@ -97,38 +170,8 @@
   });
 &lt;/script&gt;</code></pre></details>
       </div>
-
       <div class="task">
-        <h3>2. 十秒倒數<span class="level">setInterval</span></h3>
-        <p>按「開始」後畫面從 10 倒數到 0，每秒減 1；到 0 時顯示「時間到」並停止。倒數中再按開始不應該出現兩個計時器同時跑。</p>
-        <details class="hint"><summary>提示</summary><p>把 setInterval 回傳的編號存在外層變數；開始前先 clearInterval 一次。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-html">&lt;button id="start"&gt;開始&lt;/button&gt; &lt;span id="count"&gt;10&lt;/span&gt;
-
-&lt;script src="https://code.jquery.com/jquery-3.7.1.min.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  $(function () {
-    let timer = null;
-    $("#start").click(function () {
-      clearInterval(timer);              // 避免重複的計時器
-      let n = 10;
-      $("#count").text(n);
-      timer = setInterval(function () {
-        n--;
-        if (n &lt;= 0) {
-          clearInterval(timer);
-          $("#count").text("時間到");
-        } else {
-          $("#count").text(n);
-        }
-      }, 1000);
-    });
-  });
-&lt;/script&gt;</code></pre></details>
-      </div>
-
-      <div class="task">
-        <h3>3. 用 AJAX 讀捷運站資料做成表格<span class="level">$.getJSON</span></h3>
+        <h3>2. 用 AJAX 讀捷運站資料做成表格<span class="level">$.getJSON</span></h3>
         <p>從 W05 範例包下載 <code>metro.geojson</code> 放在練習檔旁邊，用 <code>$.getJSON</code> 讀進來，把每一站的 name、stype、lat、lng 做成表格，表格上方顯示「共 N 站」。</p>
         <details class="hint"><summary>提示</summary><p><code>$.getJSON(網址, function (data) { ... })</code> 是 <code>$.ajax</code> 的簡寫。直接雙擊 HTML 打開時讀檔會被瀏覽器擋，要在資料夾執行 <code>python3 -m http.server</code> 或用 VS Code 的 Live Server。</p></details>
         <details class="solution"><summary>參考解答</summary>

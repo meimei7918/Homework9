@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W01 課後練習：WebGIS 概念、HTML 與 CSS · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w01-practice-web-basics" data-type="practice">
   <div class="page">
@@ -18,97 +18,123 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <p>點選項作答，作答後會顯示解析。題目依本週四份講義整理。</p>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
 
-      <div class="quiz" data-answer="4">
-        <p class="q">1. 下列哪一個「不是」講義所說的 GIS 五個組成之一？</p>
-        <ol class="opts"><li>資料</li><li>方法</li><li>人</li><li>網路</li></ol>
-        <p class="explain">五個組成是硬體、軟體、資料、方法、人。網路是 WebGIS 用來溝通的技術，不在 GIS 的基本組成裡。</p>
-      </div>
-
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="2">
-        <p class="q">2. 在講義的 WebGIS 架構中，PHP 程式在哪裡執行？</p>
-        <ol class="opts"><li>使用者的瀏覽器</li><li>伺服器</li><li>資料庫裡</li><li>圖磚服務裡</li></ol>
-        <p class="explain">PHP 是伺服器端語言，在伺服器上執行後把結果傳給瀏覽器。瀏覽器裡跑的是 HTML / CSS / JavaScript。</p>
+        <p class="q">1. 在瀏覽器網址列輸入網址並按 Enter，到看見畫面為止，下列順序何者正確？</p>
+        <ol class="opts"><li>瀏覽器先下載所有 CSS → 再向伺服器要 HTML → 把兩者合併成 DOM 樹</li><li>瀏覽器送出 HTTP 請求 → 伺服器回傳 HTML → 瀏覽器把 HTML 解析成 DOM 樹 → 套用 CSS 畫出畫面</li><li>伺服器先把 HTML 轉成 DOM 樹 → 把 DOM 樹傳給瀏覽器 → 瀏覽器套用 CSS</li><li>伺服器在自己那端把網頁畫成圖片 → 瀏覽器只負責顯示這張圖片</li></ol>
+        <p class="explain">HTML 是伺服器回傳的文字；解析成 DOM 樹、套用 CSS、畫出畫面都是瀏覽器在做。CSS 是瀏覽器讀 HTML 時看到 &lt;link&gt; 才去下載的，所以一定在拿到 HTML 之後。</p>
       </div>
-
       <div class="quiz" data-answer="3">
-        <p class="q">3. 執行 <code>docker run -i --rm --name example -p 21822:80 example</code> 後，要用哪個網址看網站？</p>
-        <ol class="opts"><li>http://localhost:80</li><li>http://example:21822</li><li>http://localhost:21822</li><li>http://localhost/example</li></ol>
-        <p class="explain"><code>-p 21822:80</code> 是「電腦的 21822 對應到容器的 80」，所以在自己的電腦上連 localhost 的 21822 port。</p>
+        <p class="q">2. 第一次在自己電腦上跑老師的範例專案，正確的步驟順序是？</p>
+        <ol class="opts"><li>git clone → docker run → docker build → 用瀏覽器開 localhost</li><li>docker build → git clone → docker run → 用瀏覽器開 localhost</li><li>git clone → docker build → docker run → 用瀏覽器開 localhost</li><li>docker run → docker build → git clone → 用瀏覽器開 localhost</li></ol>
+        <p class="explain">先有程式碼（clone），才能依 Dockerfile 建出映像檔（build），有了映像檔才能跑成容器（run）。run 一個還沒 build 的映像檔會找不到。</p>
       </div>
-
-      <div class="quiz" data-answer="1">
-        <p class="q">4. Docker 的映像檔（image）和容器（container）的關係，下列何者正確？</p>
-        <ol class="opts"><li>映像檔是範本，容器是用映像檔跑起來的執行個體</li><li>容器是範本，映像檔是執行中的程式</li><li>兩者是同一個東西的不同名稱</li><li>映像檔只能有一個容器</li></ol>
-        <p class="explain">映像檔像食譜（docker build 產生），容器是照食譜做出來、正在執行的那一份（docker run 產生）。同一個映像檔可以跑出很多個容器。</p>
-      </div>
-
-      <div class="quiz" data-answer="2">
-        <p class="q">5. 網頁在 <code>https://example.com/course/week1/index.html</code>，裡面寫 <code>&lt;img src="/images/a.jpg"&gt;</code>，瀏覽器會去哪裡找圖？</p>
-        <ol class="opts"><li>https://example.com/course/week1/images/a.jpg</li><li>https://example.com/images/a.jpg</li><li>https://example.com/course/images/a.jpg</li><li>電腦的 C:/images/a.jpg</li></ol>
-        <p class="explain">開頭是 <code>/</code> 的路徑從網站根目錄算起。如果要找 week1 底下的 images，應寫 <code>images/a.jpg</code> 或 <code>./images/a.jpg</code>。</p>
-      </div>
-
-      <div class="quiz" data-answer="3">
-        <p class="q">6. 要讓使用者輸入「多行」的意見，最適合用哪個元素？</p>
-        <ol class="opts"><li><code>&lt;input type="text"&gt;</code></li><li><code>&lt;pre&gt;</code></li><li><code>&lt;textarea&gt;</code></li><li><code>&lt;select&gt;</code></li></ol>
-        <p class="explain">textarea 是多行文字輸入框。input type="text" 只有一行；pre 是顯示預先格式化的文字，不能輸入；select 是下拉選單。</p>
-      </div>
-
-      <div class="quiz" data-answer="1">
-        <p class="q">7. CSS 選擇器 <code>a#btn1</code> 和 <code>a #btn1</code> 的差別是？</p>
-        <ol class="opts"><li>前者選 id 為 btn1 的 a 元素；後者選 a 裡面 id 為 btn1 的元素</li><li>兩者完全相同</li><li>前者選 a 裡面的元素；後者選 a 本身</li><li>後者是錯誤語法</li></ol>
-        <p class="explain">中間的空格代表「子孫」。沒有空格表示條件寫在同一個元素上。</p>
-      </div>
-
       <div class="quiz" data-answer="4">
-        <p class="q">8. <code>margin: 10px 20px 30px 40px;</code> 的左邊外距是多少？</p>
-        <ol class="opts"><li>10px</li><li>20px</li><li>30px</li><li>40px</li></ol>
-        <p class="explain">四個值的順序是上、右、下、左（順時針），所以左邊是第四個值 40px。</p>
+        <p class="q">3. 容器正在執行，你修改了 image/src/ 裡的 HTML 並存檔。要在 http://localhost:21822 看到新內容，該怎麼做？</p>
+        <ol class="opts"><li>直接重新整理瀏覽器，容器會自動讀到新檔案</li><li>只要 git commit，容器就會更新</li><li>只要執行 docker restart 重新啟動容器</li><li>停掉舊容器，重新 docker build，再 docker run</li></ol>
+        <p class="explain">老師的 Dockerfile 是在 build 時用 COPY 把 src/ 複製進映像檔，容器裡跑的是當時那一份。改了程式就要重做 build、run（講義第一個專案的第 4 步）。restart 只是重開同一個容器，內容不會變。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">4. 下面這份 HTML，&lt;p&gt; 最後是什麼顏色？</p>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;link rel="stylesheet" href="a.css"&gt;  &lt;!-- a.css 內容：p { color: red; } --&gt;
+  &lt;style&gt; p { color: blue; } &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;&lt;p&gt;Hello&lt;/p&gt;&lt;/body&gt;</code></pre>
+        <ol class="opts"><li>紫色：兩個顏色會混合</li><li>紅色：外部樣式表永遠最後套用</li><li>紅色：瀏覽器採用最先讀到的規則</li><li>藍色：兩條規則的選擇器權重相同，寫在後面的 &lt;style&gt; 蓋掉前面的</li></ol>
+        <p class="explain">瀏覽器依 HTML 由上而下讀樣式。選擇器都是 p，權重一樣時，後出現的規則勝出。就算照講義的優先順序（內部 &gt; 外部）答案也一樣是藍色。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">5. 執行 <code>docker run -p 21822:80 example</code> 後，在瀏覽器開 http://localhost:21822，這個請求怎麼走？</p>
+        <ol class="opts"><li>送到 GitHub 上的範例專案，由 GitHub 回應網頁</li><li>送到你電腦的 21822 port → Docker 轉給容器的 80 port → 容器裡的 PHP 內建伺服器回應</li><li>直接送到 Docker Hub 的伺服器，由它回應網頁</li><li>送到容器的 21822 port → 再轉給你電腦的 80 port</li></ol>
+        <p class="explain">-p 的格式是「電腦的 port:容器的 port」。瀏覽器只認得你的電腦（localhost），Docker 負責把 21822 轉進容器的 80，容器裡 php -S 在 80 等待請求。</p>
+      </div>
+
+      <h3>前後端架構與系統設計（5 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">6. 在 WebGIS 的三段架構中，OpenLayers 的程式在哪裡執行？</p>
+        <ol class="opts"><li>用戶端：使用者的瀏覽器</li><li>WMTS 圖磚服務的主機上</li><li>伺服器：和 PHP 一起執行</li><li>資料與服務：在資料庫裡執行</li></ol>
+        <p class="explain">OpenLayers、Leaflet 這些地圖 API 是 JavaScript 函式庫，下載到瀏覽器後在瀏覽器裡畫地圖、處理使用者操作；伺服器負責回應請求，資料庫與圖磚服務提供資料。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">7. 「接收瀏覽器的請求、執行 PHP 程式、把結果回傳」是 WebGIS 架構的哪一段負責？</p>
+        <ol class="opts"><li>伺服器</li><li>用戶端（瀏覽器）</li><li>資料與服務（資料庫、WMS）</li><li>地圖 API</li></ol>
+        <p class="explain">伺服器段放 Apache 等網頁伺服器與 PHP 等伺服器端語言。用戶端送出請求，資料段（MySQL、PostgreSQL、WMS、WFS）存資料、提供服務。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">8. 三個開發工具中，讓你「不用在電腦上安裝 PHP，也能跑起有 PHP 的網站」的是哪一個？</p>
+        <ol class="opts"><li>Bootstrap</li><li>VS Code</li><li>Git</li><li>Docker</li></ol>
+        <p class="explain">Docker 用容器提供一致的執行環境，PHP 裝在映像檔裡。Git 管版本、VS Code 寫程式，Bootstrap 是 CSS 框架。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">9. 映像檔（image）和容器（container）的關係，下列何者正確？</p>
+        <ol class="opts"><li>映像檔存在 GitHub 上，容器存在自己的電腦上</li><li>容器是食譜，映像檔是照容器做出來的成品</li><li>映像檔像食譜，記錄環境與程式；容器是照它跑起來的執行個體，一個映像檔可以跑出多個容器</li><li>兩者是同一個東西的不同名稱</li></ol>
+        <p class="explain">docker build 產生映像檔、docker run 把映像檔跑成容器；用不同名稱、不同 port 可以從同一個映像檔跑出好幾個容器。映像檔可以 push 到 Docker Hub，和 GitHub 無關。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">10. 範例專案的 image/ 資料夾裡放的是什麼？</p>
+        <ol class="opts"><li>Git 的版本紀錄</li><li>Dockerfile（環境需求）與 src/（網站程式碼）</li><li>只放網站用到的圖片檔</li><li>容器執行時產生的紀錄檔</li></ol>
+        <p class="explain">docker build -t example image/ 的 image/ 就是 Dockerfile 所在的資料夾；程式碼在 image/src/，樣式在 src/css/。Git 的紀錄在專案根目錄的 .git/。</p>
+      </div>
+
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">11. CSS 的 id 與 class，下列敘述何者正確？</p>
+        <ol class="opts"><li>id 與 class 都只能用一次，差別只在符號</li><li>id 在整頁唯一、選擇器用 #；class 可重複使用，一個元素也可以有多個 class，選擇器用 .</li><li>一個元素可以有多個 id，但只能有一個 class</li><li>class 在整頁唯一、選擇器用 #；id 可以重複使用，選擇器用 .</li></ol>
+        <p class="explain">#header 選 id，.note 選 class。像導覽列這種整頁只有一個的用 id，多個元素共用的樣式用 class。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">12. CSS 選擇器 <code>a#btn1</code> 與 <code>a #btn1</code>（中間多一個空格）的差別是？</p>
+        <ol class="opts"><li>前者是 &lt;a&gt; 裡面的子孫；後者是 &lt;a&gt; 本身</li><li>兩者完全一樣，空格會被瀏覽器忽略</li><li>前者選所有 &lt;a&gt;，後者只選 id 為 btn1 的元素</li><li>前者是 id 為 btn1 的那個 &lt;a&gt; 本身；後者是在 &lt;a&gt; 裡面、id 為 btn1 的子孫元素</li></ol>
+        <p class="explain">選擇器裡的空格代表「後代」。沒有空格代表條件寫在同一個元素上。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">13. 盒模型中 margin 與 padding 的差別是？</p>
+        <ol class="opts"><li>padding 是內容與邊框之間的空間；margin 是邊框外、和其他元素之間的空間</li><li>padding 只能設上下，margin 只能設左右</li><li>兩者都在邊框外，只是方向不同</li><li>margin 是內容與邊框之間的空間；padding 是邊框外的空間</li></ol>
+        <p class="explain">由內到外是內容 → padding → 邊框 → margin。背景色會延伸到 padding，不會延伸到 margin。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">14. position: relative 與 position: absolute 的差別是？</p>
+        <ol class="opts"><li>relative 相對於自己原本的位置偏移，原位置仍保留；absolute 相對於最近一個非 static 的祖先，原位置不保留</li><li>relative 相對於視窗固定；absolute 相對於自己原本的位置</li><li>兩者都相對於 body，差別只在能不能設 z-index</li><li>absolute 會保留原位置，relative 不會</li></ol>
+        <p class="explain">最常見的組合是父元素 relative、子元素 absolute，讓子元素以父元素為基準。相對於視窗固定的是 fixed。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">15. 網站放在 GitHub Pages 的 https://帳號.github.io/Homework9/，頁面裡寫 <code>&lt;img src="/images/pic.jpg"&gt;</code>，圖片卻是破圖（images 資料夾確實在 Homework9 裡）。原因是？</p>
+        <ol class="opts"><li>以 / 開頭的路徑從網域根目錄算起，瀏覽器去找 /images/pic.jpg，而不是 /Homework9/images/pic.jpg</li><li>GitHub Pages 不支援 jpg 格式</li><li>圖片要用 style 設定寬高才會出現</li><li>沒有寫 alt 屬性，所以圖片不會顯示</li></ol>
+        <p class="explain">改成相對路徑 images/pic.jpg 或 ./images/pic.jpg 就好。alt 只是圖片載不出來時的替代文字，不影響載入。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">16. 下面這行 CSS，元素的左外距是多少？</p>
+        <pre><code class="language-css">div { margin: 10px 20px 30px 40px; }</code></pre>
+        <ol class="opts"><li>10px</li><li>20px</li><li>40px</li><li>30px</li></ol>
+        <p class="explain">四個值的順序是上、右、下、左（順時針），所以左邊是最後一個 40px。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">17. 使用 Bootstrap 5.3，下面三欄在寬度 700px 的視窗中會怎麼排？</p>
+        <pre><code class="language-html">&lt;div class="container"&gt;
+  &lt;div class="row"&gt;
+    &lt;div class="col-md-4"&gt;A&lt;/div&gt;
+    &lt;div class="col-md-4"&gt;B&lt;/div&gt;
+    &lt;div class="col-md-4"&gt;C&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        <ol class="opts"><li>只顯示 A，B 和 C 被隱藏</li><li>三欄重疊在同一個位置</li><li>上下排列，每欄佔滿一整列：寬度還沒達到 md 的斷點 768px</li><li>三欄並排，各佔三分之一</li></ol>
+        <p class="explain">col-md-4 的意思是「md 以上佔 4/12」；比 md 窄時，欄位預設佔滿 12 格，所以會換行成上下排列。講義依 W3Schools 寫的 992px 是 Bootstrap 3 的數字，700px 時兩種版本結果都一樣。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">18. CSS 寫了 <code>.note { color: red; }</code>，HTML 是 <code>&lt;p id="note"&gt;注意&lt;/p&gt;</code>，文字卻沒有變紅。怎麼修？</p>
+        <ol class="opts"><li>把 red 改成 #ff0000</li><li>把 CSS 改成 #note，或把 HTML 改成 class="note"</li><li>在 &lt;p&gt; 外面再包一層 &lt;div&gt;</li><li>把 color 改成 background-color</li></ol>
+        <p class="explain">. 選的是 class，# 選的是 id。選擇器和屬性對不上，規則就不會套用；顏色寫法換成 HEX 不會改變這件事。</p>
       </div>
 
       <h2>實作題</h2>
-
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <div class="task">
-        <h3>1. 期末專題分組調查表<span class="level">HTML</span></h3>
-        <p>寫一個 HTML 頁面，包含一張表單：姓名（文字）、email、組別（下拉選單：第 1–4 組）、通勤方式（單選：步行、腳踏車、公車、捷運）、有興趣的主題（複選：交通、環境、觀光）、想法（多行文字），最後一個送出按鈕。頁面標題要用 <code>&lt;h1&gt;</code>。</p>
-        <details class="hint"><summary>提示</summary><p>單選的 radio 要用同一個 <code>name</code> 才會互斥；用 <code>&lt;label for="..."&gt;</code> 對應 input 的 id，點文字也能勾選。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-html">&lt;!DOCTYPE html&gt;
-&lt;html&gt;
-  &lt;head&gt;
-    &lt;meta charset="utf-8"&gt;
-    &lt;title&gt;期末專題分組調查&lt;/title&gt;
-  &lt;/head&gt;
-  &lt;body&gt;
-    &lt;h1&gt;期末專題分組調查&lt;/h1&gt;
-    &lt;form&gt;
-      &lt;p&gt;&lt;label for="name"&gt;姓名&lt;/label&gt; &lt;input type="text" id="name" name="name"&gt;&lt;/p&gt;
-      &lt;p&gt;&lt;label for="email"&gt;Email&lt;/label&gt; &lt;input type="email" id="email" name="email"&gt;&lt;/p&gt;
-      &lt;p&gt;&lt;label for="group"&gt;組別&lt;/label&gt;
-        &lt;select id="group" name="group"&gt;
-          &lt;option&gt;第 1 組&lt;/option&gt;&lt;option&gt;第 2 組&lt;/option&gt;
-          &lt;option&gt;第 3 組&lt;/option&gt;&lt;option&gt;第 4 組&lt;/option&gt;
-        &lt;/select&gt;&lt;/p&gt;
-      &lt;p&gt;通勤方式：
-        &lt;input type="radio" id="walk" name="commute" value="walk"&gt;&lt;label for="walk"&gt;步行&lt;/label&gt;
-        &lt;input type="radio" id="bike" name="commute" value="bike"&gt;&lt;label for="bike"&gt;腳踏車&lt;/label&gt;
-        &lt;input type="radio" id="bus" name="commute" value="bus"&gt;&lt;label for="bus"&gt;公車&lt;/label&gt;
-        &lt;input type="radio" id="mrt" name="commute" value="mrt"&gt;&lt;label for="mrt"&gt;捷運&lt;/label&gt;&lt;/p&gt;
-      &lt;p&gt;有興趣的主題：
-        &lt;input type="checkbox" id="t1" name="topic" value="traffic"&gt;&lt;label for="t1"&gt;交通&lt;/label&gt;
-        &lt;input type="checkbox" id="t2" name="topic" value="env"&gt;&lt;label for="t2"&gt;環境&lt;/label&gt;
-        &lt;input type="checkbox" id="t3" name="topic" value="tour"&gt;&lt;label for="t3"&gt;觀光&lt;/label&gt;&lt;/p&gt;
-      &lt;p&gt;&lt;label for="idea"&gt;想法&lt;/label&gt;&lt;br&gt;&lt;textarea id="idea" name="idea" rows="4" cols="40"&gt;&lt;/textarea&gt;&lt;/p&gt;
-      &lt;input type="submit" value="送出"&gt;
-    &lt;/form&gt;
-  &lt;/body&gt;
-&lt;/html&gt;</code></pre></details>
-      </div>
-
-      <div class="task">
-        <h3>2. 把 inline style 搬到外部 CSS<span class="level">CSS</span></h3>
+        <h3>1. 把 inline style 搬到外部 CSS<span class="level">CSS</span></h3>
         <p>下面的頁面把樣式寫在每個元素上。請改成：HTML 裡完全沒有 <code>style</code> 屬性，樣式全部放在 <code>style.css</code>，並用 <code>&lt;link&gt;</code> 引入。兩段說明文字樣式一樣，請用 class 共用。</p>
 <pre><code class="language-html">&lt;h1 style="color:navy;text-align:center;"&gt;WebGIS&lt;/h1&gt;
 &lt;p style="color:gray;font-size:14px;"&gt;第一段說明&lt;/p&gt;
@@ -131,9 +157,8 @@ h1 { color: navy; text-align: center; }
 .desc { color: gray; font-size: 14px; }
 #highlight { background-color: powderblue; padding: 20px; }</code></pre></details>
       </div>
-
       <div class="task">
-        <h3>3. 響應式三欄<span class="level">Bootstrap</span></h3>
+        <h3>2. 響應式三欄<span class="level">Bootstrap</span></h3>
         <p>用 Bootstrap 5.3 做一列三個區塊（介紹、地圖、圖表）：手機上每個佔滿一整列，平板（md）兩個一列，電腦（lg）三個並排。</p>
         <details class="hint"><summary>提示</summary><p>一個元素可以同時有多個 col 類別，例如 <code>col-12 col-md-6</code>。一列總共 12 等分。</p></details>
         <details class="solution"><summary>參考解答</summary>

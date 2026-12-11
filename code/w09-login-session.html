@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>登入登出範例：PHP Session＋OpenLayers 展示系統 · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
+</head>
+<body data-id="w09-code-login-session" data-type="code">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>這包範例在做什麼</h2>
+      <p>講義第 64～74 頁的完整程式（老師的 framework_all）：把 W06 的 OpenLayers 展示系統加上<strong>登入與登出</strong>。使用者先在 index.php 輸入帳密，通過後看到地圖系統（main.php），按「登出」回到登入畫面。「有沒有登入」這件事記在伺服器的 <dfn class="term">Session<span>session</span></dfn> 裡：<code>session_start()</code> 開啟、<code>$_SESSION['authenticated']</code> 記錄、<code>unset()</code> 清除。</p>
+      <p>用到的東西：PHP Session（伺服器端）、Bootstrap 3 與 jQuery UI（版面）、OpenLayers 5.3.0＋proj4（地圖）。建議閱讀順序：<strong>index.php → funs.php → authenticate.php → main.php → signout.php</strong>，再看 js/map.js、js/main.js、js/draw.js。</p>
+      <div class="callout warn"><p>這包需要 PHP 伺服器，GitHub Pages 不會執行 PHP，所以這裡只能看原始碼與下載。下面的結果都是用 <code>php -S</code> 在本機實際跑出來的（用 curl 帶 cookie 模擬瀏覽器的每一次請求）。</p></div>
+
+      <h2>範例檔案</h2>
+      <div id="demo"></div>
+
+      <h2>使用方式與程式邏輯</h2>
+      <p>在自己電腦上：進資料夾執行 <code>php -S localhost:8000</code>（課程的 Docker 環境把檔案放進 src/ 也可以），瀏覽器開 <code>http://localhost:8000/</code>。帳號 <code>test</code>、密碼 <code>abc@123456</code>。<strong>永遠從 index.php 進入</strong>；直接開其他 PHP 檔都會得到 404。</p>
+      <table>
+        <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.php</code></td><td>每一次請求都從這裡開始；可能帶 POST 的 user、pswd，或網址的 <code>?signout</code></td><td>require_once funs.php → 輸出 head → <code>isAuthenticated()</code> 為 true 就 include main.php，否則 include authenticate.php</td><td>一份完整 HTML：登入表單或地圖系統</td></tr>
+          <tr><td><code>funs.php</code></td><td>瀏覽器的 PHPSESSID cookie、<code>$_GET['signout']</code>、<code>$_POST['user']</code>／<code>['pswd']</code>、<code>$_SERVER['SCRIPT_NAME']</code></td><td>載入時：<code>session_start()</code> → 定義三個函式 → <code>if(!isIndex()) stop();</code>。呼叫 <code>isAuthenticated()</code> 時：先處理登出，再處理登入，最後看 <code>$_SESSION['authenticated']</code></td><td>Set-Cookie: PHPSESSID；不是從 index.php 進來時回 404 並結束</td></tr>
+          <tr><td><code>authenticate.php</code></td><td>使用者填 Account ID、Password，按 Sign in</td><td>表單 <code>method='post' action='index.php'</code>；如果這次請求已經有 POST user（代表剛剛帳密錯了）就印錯誤訊息</td><td>Sign in 表單；帳密錯誤時多一行紅字「帳號或密碼錯誤」</td></tr>
+          <tr><td><code>main.php</code></td><td>無（登入後由 index.php 帶進來）</td><td>輸出導覽列、側邊欄（圖層列表、資料查詢、繪圖）、地圖 div，最後依序載入 map.js、main.js、draw.js</td><td>WebGIS 展示系統畫面；右上角「登出」連到 <code>?signout</code></td></tr>
+          <tr><td><code>signout.php</code></td><td>無（按登出後由 funs.php 帶進來）</td><td>輸出訊息與 <code>&lt;meta http-equiv="refresh" content="3;url=index.php"&gt;</code></td><td>「成功登出,3秒後返回首頁」，下方同時出現登入表單；3 秒後自動回到 index.php</td></tr>
+          <tr><td><code>js/map.js</code></td><td>點單選鈕換底圖、勾選套疊圖層；Alt＋點選圖徵後按 Delete／Backspace；讀 data/ 的 GeoJSON</td><td>載入時：註冊 TWD97 → 建 View、Map → 加 Alt＋點選與鍵盤刪除 → 定義 layers、styles → <code>initLayers()</code> 產生選單。DOM ready 後：<code>setLayer('Google Maps')</code>、綁定 change 事件</td><td>地圖、側邊欄的圖層選項；勾選後出現捷運站、路線、縣市界等</td></tr>
+          <tr><td><code>js/main.js</code></td><td>按「圖層列表」、側邊欄的收合鈕、縮放視窗</td><td>載入時先呼叫 <code>updateSize()</code>（建立 Accordion、算高度）；DOM ready 後綁定按鈕與 resize 事件</td><td>側邊欄開關，地圖跟著重算大小</td></tr>
+          <tr><td><code>js/draw.js</code></td><td>按 Point／LineString／Polygon、Edit、Download GeoJSON</td><td>DOM ready 後才建立繪圖圖層；按鈕建立 Draw、Select＋Modify 互動；下載時把圖徵轉成 GeoJSON 字串</td><td>在地圖上畫出紅色圖徵、可拖曳節點、下載 draw.geojson</td></tr>
+        </tbody>
+      </table>
+
+      <h2>程式執行流程</h2>
+      <p>老師這次強調兩件事：<strong>整個網頁從哪裡開始跑</strong>，以及<strong>登入、登出時各是哪一段程式在執行</strong>。重點是：瀏覽器每送出一次請求（打開網址、按 Sign in、按登出、3 秒後自動跳轉），伺服器都會<strong>從 index.php 第 1 行重新執行一次</strong>；兩次請求之間唯一記得的東西，是伺服器上的 session 檔，靠瀏覽器每次帶回來的 PHPSESSID cookie 找到它。</p>
+      <p>標籤說明：<span class="where server">伺服器</span>PHP 在伺服器上執行；<span class="where client">瀏覽器</span>HTML 與 JavaScript 在使用者的瀏覽器裡執行。</p>
+
+      <h3>情境 1：第一次打開 http://localhost:8000/</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>送出 <code>GET /</code>，這時還沒有任何 cookie。內建伺服器把 / 對應到 index.php。</li>
+        <li><span class="where server">index.php 第 2 行</span><code>require_once(__DIR__."/funs.php")</code>，暫停 index.php，先把 funs.php 從頭執行完。</li>
+        <li><span class="where server">funs.php</span>不是命令列、也還沒開過 session，所以執行 <code>session_start()</code>：沒有收到 cookie，就建立一個新的 session，回應標頭加上 <code>Set-Cookie: PHPSESSID=…</code>（實測確實收到）。這時 <code>$_SESSION</code> 是空的。</li>
+        <li><span class="where server">funs.php</span>定義 <code>isAuthenticated()</code>、<code>isIndex()</code>、<code>stop()</code>（只是定義，還沒執行）。接著執行檔案最後的 <code>if(!isIndex())</code>：SCRIPT_NAME 是 /index.php，通過檢查。funs.php 結束，回到 index.php。</li>
+        <li><span class="where server">index.php</span>輸出 <code>&lt;head&gt;</code>（CSS、OpenLayers、jQuery、Bootstrap、proj4 的引用），然後進入 body 呼叫 <code>isAuthenticated()</code>。</li>
+        <li><span class="where server">isAuthenticated()</span>網址沒有 signout → 跳過；<code>$_SESSION['authenticated']</code> 沒設定 → 進入登入判斷，但沒有 <code>$_POST['user']</code> → 什麼都不做；最後 authenticated 還是沒設定 → <strong>回傳 false</strong>。</li>
+        <li><span class="where server">index.php</span>因為 false，<code>include authenticate.php</code>。authenticate.php 的 <code>require_once funs.php</code> 因為已經載入過而略過；表單輸出；<code>isset($_POST['user'])</code> 為 false，不顯示錯誤訊息。</li>
+        <li><span class="where client">瀏覽器</span>收到一份完整 HTML：只有 Sign in 表單。head 裡的 OpenLayers 等函式庫也會下載，但登入頁用不到。</li>
+      </ol>
+
+      <h3>情境 2：按 Sign in，帳號或密碼錯誤</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>表單 <code>method='post' action='index.php'</code>：送出 <code>POST /index.php</code>，本文是 <code>user=test&amp;pswd=…</code>，同時帶著 PHPSESSID cookie。</li>
+        <li><span class="where server">funs.php</span><code>session_start()</code> 用 cookie 找回同一個 session（內容還是空的）。檢查入口通過。</li>
+        <li><span class="where server">isAuthenticated()</span>沒有 signout；authenticated 沒設定；<strong>有</strong> <code>$_POST['user']</code> → 比對 <code>user=='test' &amp;&amp; pswd=='abc@123456'</code> 不成立 → 不寫入 session → 回傳 false。</li>
+        <li><span class="where server">authenticate.php</span>再次輸出表單；這次 <code>isset($_POST['user'])</code> 為 true，表示「有送帳密、卻沒登入成功」，印出紅字「帳號或密碼錯誤」（實測）。</li>
+      </ol>
+
+      <h3>情境 3：按 Sign in，帳密正確（sign in）</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>送出 <code>POST /index.php</code>，user=test、pswd=abc@123456，帶 cookie。</li>
+        <li><span class="where server">funs.php</span><code>session_start()</code> 找回 session，檢查入口通過。</li>
+        <li><span class="where server">isAuthenticated()</span>帳密比對成立 → <code>$_SESSION['authenticated']=true</code> → 最後的 isset 成立 → <strong>回傳 true</strong>。</li>
+        <li><span class="where server">index.php</span>因為 true，<code>include main.php</code>：輸出導覽列、側邊欄、<code>&lt;div id="map"&gt;</code>，以及三個 <code>&lt;script src&gt;</code>。</li>
+        <li><span class="where server">請求結束</span>PHP 把 <code>$_SESSION</code> 存回伺服器上的 session 檔，實測內容變成 <code>authenticated|b:1;</code>（b:1 就是布林 true）。PHPSESSID 沒有改變。</li>
+        <li><span class="where client">瀏覽器</span>收到地圖系統的 HTML，開始執行 JavaScript（見下面「情境 6」）。</li>
+      </ol>
+
+      <h3>情境 4：已登入後重新整理或再次打開</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span><code>GET /index.php</code>，帶著同一個 PHPSESSID。</li>
+        <li><span class="where server">funs.php</span><code>session_start()</code> 讀到 session 檔，<code>$_SESSION['authenticated']</code> 是 true。</li>
+        <li><span class="where server">isAuthenticated()</span>沒有 signout；authenticated 已設定，所以<strong>直接跳過帳密判斷</strong>（不用再送帳密）→ 回傳 true → include main.php。這就是 session「跨頁面記住登入狀態」的效果。</li>
+      </ol>
+
+      <h3>情境 5：按「登出」（sign out）</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>登出按鈕是 <code>&lt;a href="?signout"&gt;</code>，送出 <code>GET /index.php?signout</code>（網址參數沒有值也算存在）。</li>
+        <li><span class="where server">funs.php</span><code>session_start()</code> 找回 session，此時 authenticated 還是 true。</li>
+        <li><span class="where server">isAuthenticated()</span><code>isset($_GET['signout'])</code> 成立 → <code>unset($_SESSION['authenticated'])</code> → <code>include signout.php</code>（輸出「成功登出,3秒後返回首頁」與 meta refresh）→ <strong>回傳 false</strong>。注意 signout.php 的內容是在 isAuthenticated() 裡面輸出的，位置就在 index.php 的 <code>&lt;div id="container"&gt;</code> 裡。</li>
+        <li><span class="where server">index.php</span>拿到 false，接著 <code>include authenticate.php</code>。所以實測這一頁<strong>同時有「成功登出」和登入表單</strong>，不是只有登出訊息。</li>
+        <li><span class="where server">請求結束</span>session 檔被存回，內容變成空的；PHPSESSID cookie 和 session 本身都還在（沒有呼叫 <code>session_destroy()</code>）。</li>
+        <li><span class="where client">瀏覽器</span>3 秒後依 meta refresh 送出 <code>GET /index.php</code>（不帶 signout）→ 回到情境 1 的第 2 步之後，只顯示登入表單。</li>
+      </ol>
+
+      <h3>情境 6：登入成功後，瀏覽器端 JavaScript 的執行順序</h3>
+      <ol class="flow">
+        <li><span class="where client">head</span>依序同步下載並執行 ol.js（OpenLayers 5.3.0）、jQuery 1.10.2、jQuery UI、Bootstrap、proj4。這些都在 body 之前，所以後面的程式可以直接用 <code>ol</code>、<code>$</code>、<code>proj4</code>。</li>
+        <li><span class="where client">body</span>解析 main.php 輸出的導覽列、側邊欄、<code>&lt;div id="map"&gt;</code>。</li>
+        <li><span class="where client">map.js（立刻執行）</span>註冊 EPSG:3826 → 建立 View 與 Map（target 'map'，這個 div 已經存在）→ 加上 Alt＋點選、keydown 刪除 → 定義 layers 與 styles → <code>initLayers()</code> 把單選鈕／勾選框插進側邊欄、把圖層加進地圖（全部 visible:false）。最後的 <code>$(function(){…})</code> 只是先登記，還不執行。</li>
+        <li><span class="where client">main.js（立刻執行）</span>登記自己的 <code>$(function(){…})</code>，然後執行檔案最下面的 <code>updateSize()</code>：算容器高度、第一次把 #accordion 變成 Accordion、<code>map.updateSize()</code>。</li>
+        <li><span class="where client">draw.js（立刻執行）</span>整個檔案包在 <code>$(function(){…})</code> 裡，所以只是登記。</li>
+        <li><span class="where client">DOM 載入完成</span>jQuery 依登記順序執行三個 ready 函式：① map.js：<code>setLayer('Google Maps')</code> 顯示 Google 底圖、綁定圖層選項的 change；② main.js：綁定「圖層列表」、收合鈕、視窗縮放；③ draw.js：建立繪圖圖層、綁定繪圖按鈕。</li>
+        <li><span class="where client">使用者操作</span>按「圖層列表」才看得到側邊欄（main.php 裡是 <code>display:none</code>）；勾選圖層時 <code>setVisible(true)</code>，OpenLayers 這時才去下載那個 GeoJSON。</li>
+      </ol>
+      <div class="callout key"><p>登入（sign in）的判斷在 funs.php 的 <code>isAuthenticated()</code> 第二段，登出（sign out）在第一段；決定顯示哪個畫面的是 index.php 的 if／else；authenticate.php、main.php、signout.php 都只是「被 include 進來的畫面」。地圖的 JavaScript 只有在 main.php 被輸出時才會送到瀏覽器。</p></div>
+
+      <h2>重點解說</h2>
+      <h3>funs.php：為什麼每個檔案開頭都 require_once 它</h3>
+<pre><code class="language-php">if(php_sapi_name()!= "cli" &amp;&amp; session_status() == PHP_SESSION_NONE)
+  session_start();
+...
+if(!isIndex()){
+  stop();   // header("HTTP/1.0 404 Not Found"); exit;
+}</code></pre>
+      <p>這是一道「門」：任何 PHP 檔只要載入 funs.php，就一定會先開 session、再檢查是不是從 index.php 進來。<code>_once</code> 讓同一次請求裡重複載入時直接略過，不會重複定義函式而出錯。實測直接開 main.php、funs.php、authenticate.php、signout.php 都是 404 空白頁，所以沒登入的人沒辦法繞過 index.php 拿到地圖頁。</p>
+      <h3>isAuthenticated()：三段判斷的順序很重要</h3>
+<pre><code class="language-php">if(isset($_GET['signout'])){          // ① 登出優先
+  unset($_SESSION['authenticated']);
+  include(__DIR__."/signout.php");
+  return false;
+}else if(!isset($_SESSION['authenticated'])){
+  if(isset($_POST['user'])){          // ② 還沒登入、又有送帳密 → 比對
+    if($_POST['user']=='test' &amp;&amp; $_POST['pswd']=='abc@123456')
+      $_SESSION['authenticated']=true;
+  }
+}
+return isset($_SESSION['authenticated']);   // ③ 最後只看 session（原檔用 if／else 寫）</code></pre>
+      <p>① 放在最前面，所以就算已經登入，只要網址有 ?signout 就會登出。② 只有「還沒登入」才比對帳密，已登入時就算再送 POST 也不會被檢查。③ 這個函式的回傳值完全取決於 session，所以 session 才是「登入狀態」本身。</p>
+      <h3>Session 與 Cookie 的分工</h3>
+      <table>
+        <thead><tr><th></th><th>存在哪裡</th><th>存什麼</th><th>本範例實測</th></tr></thead>
+        <tbody>
+          <tr><td>Cookie</td><td>瀏覽器</td><td>只有一串 session ID</td><td><code>PHPSESSID=…</code>，第一次請求就收到，登入、登出後都沒變</td></tr>
+          <tr><td>Session</td><td>伺服器上的檔案</td><td><code>$_SESSION</code> 的內容</td><td>登入前空白 → 登入後 <code>authenticated|b:1;</code> → 登出後又變空白</td></tr>
+        </tbody>
+      </table>
+      <p>使用者看不到也改不了 session 的內容，只能拿著 ID；這比把「已登入」直接存在 cookie 裡安全。</p>
+      <h3>map.js：載入時執行 vs. DOM ready 後執行</h3>
+      <p>map.js 大部分程式在檔案載入時就執行，只有最後的 <code>$(function(){…})</code> 等到整頁載入完。實際的結果：initLayers() 讓第 3 個單選鈕（通用電子地圖）預設勾選，但 ready 後執行的 <code>setLayer('Google Maps')</code> 顯示的是 Google 底圖，所以畫面上的選項和實際底圖不一致；換一個選項再換回來就會一致。</p>
+      <h3>keydown 刪除：Backspace 也算</h3>
+<pre><code class="language-javascript">if(evt.keyCode==46 || evt.keyCode==8){   // 46 = Delete，8 = Backspace</code></pre>
+      <p>這版把 Backspace 也當成刪除鍵（Mac 筆電的 delete 鍵送出的是 Backspace）。副作用：監聽掛在整個 document 上，在「資料查詢」文字框裡按 Backspace 刪字，如果剛好有用 Alt＋點選選到圖徵，圖徵也會被刪掉。</p>
+
+      <h2>為了在網站上執行所做的修改</h2>
+      <p>無，這包範例沒有修改任何程式，只加上【說明】註解（實測加註解前後，整個登入、錯誤、登出、直接存取的輸出完全相同）。壓縮檔最外層的 <code>framework_all/</code> 與 .DS_Store 已拿掉。</p>
+      <ul>
+        <li>OpenLayers 5.3.0 從 <code>cdn.rawgit.com</code> 載入，RawGit 已在 2019 年停止服務，在自己電腦上執行時地圖可能空白（這個環境連不到外部網站，無法實測）；Bootstrap 是 <code>http://</code> 網址。若地圖出不來，先看 Console 是不是 ol 沒有載入。</li>
+        <li>帳密寫死在 funs.php（test／abc@123456），講義註明之後可以改成用資料庫判斷。</li>
+      </ul>
+
+      <h2>動手改改看</h2>
+      <ul class="todo">
+        <li>在 isAuthenticated() 的登出段落加上 <code>session_destroy()</code>，再用瀏覽器的開發者工具觀察 cookie 與畫面有什麼不同</li>
+        <li>讓登出頁只顯示「成功登出」、不同時顯示登入表單（提示：問題在 index.php 拿到 false 之後做了什麼）</li>
+        <li>把帳密判斷改成查詢 W08 的 MariaDB：建立 users 資料表，用 <code>:user</code> 占位符查詢，密碼用 <code>password_hash()</code>／<code>password_verify()</code> 比對</li>
+      </ul>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

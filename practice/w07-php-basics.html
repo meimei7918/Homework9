@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W07 課後練習：PHP 入門 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w07-practice-php-basics" data-type="practice">
   <div class="page">
@@ -18,125 +18,131 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <p>點選項作答，作答後會顯示解析。</p>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
 
-      <div class="quiz" data-answer="3">
-        <p class="q">1. 使用者用瀏覽器打開一個 <code>.php</code> 網頁，按右鍵「檢視原始碼」，會看到什麼？</p>
-        <ol class="opts">
-          <li>完整的 PHP 原始碼，因為瀏覽器負責執行 PHP</li>
-          <li>PHP 原始碼，但 echo 的部分已經換成結果</li>
-          <li>只有 PHP 執行後輸出的 HTML，看不到 PHP 程式</li>
-          <li>什麼都看不到，因為 PHP 網頁不能檢視原始碼</li>
-        </ol>
-        <p class="explain">PHP 在伺服器上執行完，只把輸出結果（通常是 HTML）送給瀏覽器，所以檢視原始碼看到的是結果，PHP 程式本身不會傳出去。執行 PHP 的是伺服器，不是瀏覽器。</p>
-      </div>
-
-      <div class="quiz" data-answer="1">
-        <p class="q">2. 執行下面的程式會輸出什麼？<code>$a = 100; function f() { echo "a=" . $a; } f();</code></p>
-        <ol class="opts">
-          <li><code>a=</code>，並出現 Undefined variable $a 的警告</li>
-          <li><code>a=100</code>，函式可以直接讀外面的變數</li>
-          <li><code>a=0</code>，未定義的變數會自動變成 0</li>
-          <li>程式完全不執行，出現語法錯誤</li>
-        </ol>
-        <p class="explain">PHP 的函式裡預設看不到全域變數，必須寫 <code>global $a;</code> 或用 <code>$GLOBALS['a']</code>。未定義的變數在 PHP 8 會出現 Warning，值當成 null，串接後是空字串。「函式可以直接讀外面的變數」是 JavaScript 的規則，不是 PHP 的。</p>
-      </div>
-
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="2">
-        <p class="q">3. <code>$i = 1; $z = $i++;</code> 執行後，<code>$i</code> 和 <code>$z</code> 各是多少？</p>
-        <ol class="opts">
-          <li><code>$i</code> 是 2、<code>$z</code> 是 2</li>
-          <li><code>$i</code> 是 2、<code>$z</code> 是 1</li>
-          <li><code>$i</code> 是 1、<code>$z</code> 是 2</li>
-          <li><code>$i</code> 是 1、<code>$z</code> 是 1</li>
-        </ol>
-        <p class="explain"><code>$i++</code> 是「先取值、再加 1」：<code>$z</code> 拿到原本的 1，之後 <code>$i</code> 變成 2。如果寫 <code>++$i</code>，就是先加再取值，兩個都是 2。</p>
+        <p class="q">1. 瀏覽器向伺服器要 hello.php，從請求到畫面出現的流程何者正確？</p>
+        <ol class="opts"><li>伺服器把 PHP 轉成 JavaScript → 瀏覽器執行</li><li>伺服器收到請求 → 執行 hello.php 裡的 PHP → 把輸出（HTML 文字）回傳 → 瀏覽器只看到輸出結果</li><li>瀏覽器先執行 PHP → 再把結果傳給伺服器</li><li>伺服器把 hello.php 原始碼傳給瀏覽器 → 瀏覽器執行 PHP</li></ol>
+        <p class="explain">PHP 是伺服器端語言，使用者在瀏覽器「檢視原始碼」只看得到輸出，看不到 PHP 程式。這也是筆記裡「Server 的語法可以保護資料」的意思。</p>
       </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">4. 下列哪一個比較的結果是 <code>false</code>？</p>
-        <ol class="opts">
-          <li><code>1 == "1"</code></li>
-          <li><code>1 == 1.0</code></li>
-          <li><code>"1" == 1.0</code></li>
-          <li><code>1 === "1"</code></li>
-        </ol>
-        <p class="explain"><code>==</code> 只比較值，會先轉換型別，所以前三個都成立。<code>===</code> 還要比較型別，整數 1 和字串 "1" 型別不同，所以是 false。</p>
-      </div>
-
       <div class="quiz" data-answer="1">
-        <p class="q">5. <code>$people = [["Peter",35,175], ["Ben",37,180], ["Joe",43,162], ["Amy",25,167]];</code>，<code>count($people, 1)</code> 是多少？</p>
-        <ol class="opts">
-          <li>16</li>
-          <li>4</li>
-          <li>12</li>
-          <li>3</li>
-        </ol>
-        <p class="explain">第二個參數 1（COUNT_RECURSIVE）會把每一層都算進去：外層 4 個元素，加上內層 4 × 3 = 12 個值，共 16。只寫 <code>count($people)</code> 才是 4；12 是只算內層的值，漏掉了外層的 4 個陣列。</p>
+        <p class="q">2. 下面的 PHP 輸出什麼？</p>
+        <pre><code class="language-php">&lt;?php
+$i = 5;
+echo $i++ . " ";
+echo ++$i;</code></pre>
+        <ol class="opts"><li>5 7</li><li>5 6</li><li>6 6</li><li>6 7</li></ol>
+        <p class="explain">$i++ 先用再加（印 5，之後 $i 變 6）；++$i 先加再用（變 7 再印）。</p>
       </div>
-
-      <div class="quiz" data-answer="2">
-        <p class="q">6. <code>json_decode($str, 1)</code> 的第二個參數 1 有什麼作用？</p>
-        <ol class="opts">
-          <li>只解析 JSON 的第一層</li>
-          <li>把 JSON 物件轉成 PHP 的關聯陣列，可以用 <code>$a['name']</code> 取值</li>
-          <li>保留中文，不轉成 <code>\u</code> 跳脫碼</li>
-          <li>解析失敗時回傳 1 而不是 null</li>
-        </ol>
-        <p class="explain">第二個參數為 true（1）時回傳關聯陣列；不給的話 JSON 物件會變成 PHP 物件，要用 <code>$a-&gt;name</code> 取值。「保留中文」是 <code>json_encode</code> 的 <code>JSON_UNESCAPED_UNICODE</code> 選項，和 json_decode 無關。</p>
-      </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">7. 程式第一行寫了 <code>require "function.php";</code>，但伺服器上沒有這個檔案，會發生什麼事？</p>
-        <ol class="opts">
-          <li>只出現警告，程式繼續往下執行</li>
-          <li>PHP 會自動建立一個空的 function.php</li>
-          <li>這行會被忽略，不會有任何訊息</li>
-          <li>出現致命錯誤，程式停止執行</li>
-        </ol>
-        <p class="explain"><code>require</code> 找不到檔案時是致命錯誤，程式立刻停止；換成 <code>include</code> 才是「只出現警告、繼續執行」。兩者都不會自動建立檔案。</p>
-      </div>
-
       <div class="quiz" data-answer="3">
-        <p class="q">8. 網頁在 <code>https://mysite.github.io</code>，用 AJAX 讀別人網站的 JSON，Console 出現「blocked by CORS policy: No 'Access-Control-Allow-Origin' header」。在只能改自己程式的情況下，哪個做法能解決？</p>
-        <ol class="opts">
-          <li>在自己網頁的 <code>&lt;head&gt;</code> 加上 <code>&lt;meta&gt;</code> 寫 Access-Control-Allow-Origin</li>
-          <li>把 <code>$.ajax</code> 的 type 從 POST 改成 GET</li>
-          <li>寫一支 PHP 放在自己的伺服器，由 PHP 去抓那份 JSON，網頁再向自己的 PHP 要資料</li>
-          <li>把對方網址的 https 改成 http</li>
-        </ol>
-        <p class="explain">Access-Control-Allow-Origin 必須由「提供資料的伺服器」在回應裡給，網頁自己寫沒有用；改 GET／POST 也不影響同源檢查；改成 http 反而更容易被擋。CORS 只限制瀏覽器，伺服器之間的請求不受影響，所以用自己的 PHP 當代理可以解決。注意 GitHub Pages 不能跑 PHP，代理要放在能執行 PHP 的伺服器上。</p>
+        <p class="q">3. 下面的 PHP 輸出什麼？</p>
+        <pre><code class="language-php">&lt;?php
+echo "A";
+exit;
+echo "B";</code></pre>
+        <ol class="opts"><li>B</li><li>AB</li><li>A</li><li>什麼都沒有</li></ol>
+        <p class="explain">exit 會立刻結束整支程式，後面的程式不會執行。範例 test.php 就是這樣示範的。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">4. 檔案 x.php 不存在，下面的程式執行結果是？</p>
+        <pre><code class="language-php">&lt;?php
+include "x.php";
+echo "after";</code></pre>
+        <ol class="opts"><li>什麼都不顯示</li><li>出現 Warning，但仍會印出 after</li><li>自動建立一個空的 x.php</li><li>出現嚴重錯誤並停止，不會印出 after</li></ol>
+        <p class="explain">include 找不到檔案只發出警告、繼續執行；換成 require 則是嚴重錯誤並停止。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">5. 範例 ajax2.html 用 POST 呼叫 ajax002.php?demo=1&amp;b=2（data: {id:123}，dataType: 'json'），para1 最後顯示 1。整個過程的順序是？</p>
+        <ol class="opts"><li>PHP 先把結果放進 para1 → 再把 JSON 傳給 jQuery</li><li>伺服器把整個新網頁傳回來 → 瀏覽器重新載入</li><li>jQuery 在瀏覽器裡直接執行 ajax002.php → 再更新 para1</li><li>jQuery 送出請求 → PHP 從 $_GET 取得 demo、b，從 $_POST 取得 id → json_encode 輸出 JSON → jQuery 解析成物件 → success 取 result.GET.demo 放進 para1</li></ol>
+        <p class="explain">網址上的參數進 $_GET、請求本文的資料進 $_POST，同一個請求可以兩者都有。回傳的值都是字串，所以 demo 是 "1"。</p>
+      </div>
+
+      <h3>前後端架構與系統設計（5 題）</h3>
+      <div class="quiz" data-answer="4">
+        <p class="q">6. 筆記寫「Client Browser 執行的 code：明碼，user 可以直接 copy」。從架構看，下列何者適合放在 PHP 而不是 JavaScript？</p>
+        <ol class="opts"><li>按鈕被點擊時改變顏色</li><li>表單欄位沒填時的即時提醒</li><li>OpenLayers 建立地圖的程式</li><li>資料庫的帳號密碼與查詢資料庫的程式</li></ol>
+        <p class="explain">JavaScript 會整份送到使用者的瀏覽器；PHP 在伺服器執行，只回傳結果。不能被看到的東西（密碼、查詢邏輯）放後端。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">7. Proxy 範例 getdatafp.html 不直接向外部 API 要資料，而是呼叫自己的 php1_proxy.php，原因是？</p>
+        <ol class="opts"><li>外部 API 沒有開放跨來源讀取，瀏覽器不讓 JavaScript 讀；改由同源的 PHP 在伺服器端去抓，伺服器不受同源政策限制</li><li>外部 API 只接受 PHP 的請求</li><li>這樣可以不用網路</li><li>PHP 抓資料比較快</li></ol>
+        <p class="explain">同源政策是瀏覽器的規則。前端呼叫同源的 PHP 沒有問題，PHP 用 file_get_contents 抓外部資料也沒有問題，於是繞過限制。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">8. 「Access-Control-Allow-Origin」這個標頭應該由誰送出？</p>
+        <ol class="opts"><li>發出請求的網頁裡的 JavaScript</li><li>GitHub Pages</li><li>提供資料的那台伺服器（例如老師的 ajax001.php）</li><li>使用者的瀏覽器設定</li></ol>
+        <p class="explain">筆記寫的「但是是對方要開」就是這個意思：要讀別人的資料，得由對方在回應裡允許。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">9. 範例 phptest 用 Docker 執行 PHP，PHP 程式實際在哪裡執行？</p>
+        <ol class="opts"><li>在容器裡：Dockerfile 把 src/ 與 custom.ini 複製進映像檔，容器啟動時用 php -S 開伺服器</li><li>在 Docker Hub 的伺服器上</li><li>在 VS Code 裡</li><li>在使用者的瀏覽器裡</li></ol>
+        <p class="explain">你的電腦只要有 Docker，不必安裝 PHP。改了 src/ 要重新 build 才會進到映像檔。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">10. 要把一份 CSV 變成「任何網站都能用 AJAX 讀取」的 JSON API，PHP 端需要做哪些事？</p>
+        <ol class="opts"><li>讀檔並整理成陣列 → 送出 Content-Type: application/json 與 Access-Control-Allow-Origin 標頭 → echo json_encode(陣列)</li><li>在前端 JavaScript 加上 Access-Control-Allow-Origin</li><li>用 print_r 輸出陣列即可</li><li>把 CSV 檔改名成 .json 即可</li></ol>
+        <p class="explain">header() 要在任何輸出之前呼叫。print_r 輸出的是給人看的文字，不是 JSON，前端用 dataType: 'json' 會解析失敗。</p>
+      </div>
+
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="4">
+        <p class="q">11. PHP 的 <code>==</code> 與 <code>===</code> 的差別是？</p>
+        <ol class="opts"><li>兩者完全一樣</li><li>=== 只比較型別，不比值</li><li>== 是指定，=== 才是比較</li><li>== 只比較值（"5" == 5 為 true）；=== 連型別一起比（"5" === 5 為 false）</li></ol>
+        <p class="explain">筆記：「===、!== 都會加入型態的判斷」。和 JavaScript 的規則一樣。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">12. 索引陣列與關聯陣列的差別是？</p>
+        <ol class="opts"><li>兩者只是寫法不同，key 一樣</li><li>關聯陣列不能用 foreach</li><li>索引陣列用 0、1、2… 當 key；關聯陣列用自訂的名稱當 key，例如 ["Peter" =&gt; "35"]</li><li>索引陣列只能放數字，關聯陣列只能放字串</li></ol>
+        <p class="explain">關聯陣列很像 JSON 物件，json_decode($s, 1) 得到的就是關聯陣列。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">13. <code>json_decode($s)</code> 與 <code>json_decode($s, 1)</code> 的差別是？</p>
+        <ol class="opts"><li>不加第二個參數回傳物件（用 -&gt;a 取值）；加 1（true）回傳關聯陣列（用 ['a'] 取值）</li><li>兩者都回傳字串</li><li>不加參數會回傳陣列，加 1 回傳物件</li><li>加 1 會把 JSON 轉成 CSV</li></ol>
+        <p class="explain">範例 php1_json.php 用的是 json_decode($s, 1)，之後用 foreach 走訪。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">14. 在函式裡要讀取函式外面宣告的 $x，下列做法何者正確？</p>
+        <ol class="opts"><li>直接寫 $x 就可以</li><li>在函式外面寫 static $x;</li><li>在函式內寫 global $x;，或用 $GLOBALS['x']</li><li>把 $x 改名成 $_x</li></ol>
+        <p class="explain">PHP 的全域變數在函式裡預設看不到，直接讀會出現 Warning（範例 php1_v.php）。這點和 JavaScript 不同。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="4">
+        <p class="q">15. 下面的 PHP 輸出什麼？</p>
+        <pre><code class="language-php">&lt;?php
+$cars = ["Volvo", "BMW"];
+echo $cars;</code></pre>
+        <ol class="opts"><li>什麼都不印</li><li>Volvo</li><li>Volvo BMW</li><li>Warning: Array to string conversion，然後印出 Array</li></ol>
+        <p class="explain">echo 只能輸出字串，陣列被轉成 "Array"。要看內容用 print_r 或 var_dump（筆記的 php1_print.php 輸出）。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">16. 下面的 PHP 輸出的中文變成一串 \u 開頭的碼，怎麼改成直接顯示中文？</p>
+        <pre><code class="language-php">&lt;?php
+echo json_encode(["name" =&gt; "臺大"]);</code></pre>
+        <ol class="opts"><li>改用 print_r</li><li>加上第二個參數 JSON_UNESCAPED_UNICODE</li><li>在字串前加上反斜線</li><li>加上 JSON_PRETTY_PRINT</li></ol>
+        <p class="explain">預設會把非 ASCII 字元跳脫成 \u81fa\u5927（\ 是跳脫字元）。兩種寫法前端解析後都是「臺大」，只是可讀性不同。要同時排版就寫 JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">17. 範例 ajax1.html 沒有寫 dataType，呼叫的 ajax001.php 送出 <code>Content-Type: application/json</code>，內容卻是 print_r 的文字。結果是？</p>
+        <ol class="opts"><li>瀏覽器會自動把文字轉成 JSON</li><li>一定進 error、Console 印出 ajax error：jQuery 依標頭當 JSON 解析，解析失敗</li><li>PHP 會出現語法錯誤</li><li>para1 正常顯示 GET 與 POST 的內容</li></ol>
+        <p class="explain">沒寫 dataType 時 jQuery 看回應標頭決定怎麼解析。修法：前端加 dataType: 'text'，或後端把標頭改成 text/plain（W07 AJAX 範例頁實測）。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">18. 下面的 PHP 想印出「WebGIS 10 is fun」，結果出現錯誤。問題在哪？</p>
+        <pre><code class="language-php">&lt;?php
+$x = 10;
+$z = "WebGIS " + $x + " is fun";
+echo $z;</code></pre>
+        <ol class="opts"><li>echo 要改成 print_r</li><li>PHP 接字串要用 .，+ 只做數字加法；應寫 "WebGIS " . $x . " is fun"</li><li>字串不能有空格</li><li>$x 要用引號包起來</li></ol>
+        <p class="explain">PHP 8 對非數字字串做 + 會丟出 TypeError（實測）。筆記：「use . to combine string」。</p>
       </div>
 
       <h2>實作題</h2>
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <p>以下解答都已用 PHP 實際執行，資料檔使用 <a href="../code/w07-php-script.html">W07 script 範例</a>裡的 <code>shelter.json</code> 與 <code>WaterQ.csv</code>。沒有安裝 PHP 的話，可以用 <a href="../code/w07-php-docker.html">phptest 的 Docker 環境</a>。</p>
-
       <div class="task">
-        <h3>1. 算平均年齡、找出高個子<span class="level">陣列＋foreach＋printf</span></h3>
-        <p>使用 php1_foreach.php 裡的多維陣列 <code>$people</code>（每筆是姓名、年齡、身高），輸出平均年齡（小數兩位）以及身高超過 170 公分的人名，用逗號隔開。完成後輸出應該是：</p>
-<pre><code class="language-plaintext">平均年齡：35.00
-身高超過 170：Peter, Ben</code></pre>
-        <details class="hint"><summary>提示</summary><p>foreach 取出每個人後，<code>$p[1]</code> 是年齡、<code>$p[2]</code> 是身高。名字先收集到一個陣列，最後用 <code>implode(", ", …)</code> 接起來；平均用 <code>printf("%.2f", …)</code> 輸出。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-php">&lt;?php
-$people = [
-  ["Peter", 35, 175], ["Ben", 37, 180], ["Joe", 43, 162], ["Amy", 25, 167]
-];
-$total = 0;
-$tall = [];
-foreach ($people as $p) {
-  $total += $p[1];              // 第 2 個值是年齡
-  if ($p[2] &gt; 170) {            // 第 3 個值是身高
-    $tall[] = $p[0];
-  }
-}
-printf("平均年齡：%.2f\n", $total / count($people));
-echo "身高超過 170：" . implode(", ", $tall) . "\n";</code></pre>
-        <p>(35 + 37 + 43 + 25) ÷ 4 = 35.00。</p></details>
-      </div>
-
-      <div class="task">
-        <h3>2. 統計每個鄉鎮的收容所數量<span class="level">JSON＋關聯陣列</span></h3>
+        <h3>1. 統計每個鄉鎮的收容所數量<span class="level">JSON＋關聯陣列</span></h3>
         <p>讀取 <code>shelter.json</code>，依「所在鄉鎮市」欄位統計收容所數量，由多到少排序，輸出總筆數、鄉鎮數，以及收容所有 20 處以上的鄉鎮（JSON 格式，中文不要變成跳脫碼）。正確結果：</p>
 <pre><code class="language-plaintext">總筆數：194
 鄉鎮數：14
@@ -162,9 +168,8 @@ foreach ($count as $town =&gt; $n) {
 echo json_encode($many, JSON_UNESCAPED_UNICODE) . "\n";</code></pre>
         <p>新城鄉和壽豐鄉同樣是 20 處，所以這題用「20 處以上」而不是「前三名」，避免名次並列時答案不確定。PHP 也有現成的 <code>array_count_values(array_column($data, "所在鄉鎮市"))</code> 可以一行完成計數。</p></details>
       </div>
-
       <div class="task">
-        <h3>3. 把水質 CSV 變成開放 CORS 的 JSON API<span class="level">檔案＋編碼＋header</span></h3>
+        <h3>2. 把水質 CSV 變成開放 CORS 的 JSON API<span class="level">檔案＋編碼＋header</span></h3>
         <p>寫一支 <code>waterq.php</code>：讀取 Big5 編碼的 <code>WaterQ.csv</code>，每一行轉成一個物件（河川、測站、經度、緯度、污染程度、RPI，數字要是數值而不是字串），輸出成 JSON。加上 CORS 標頭，讓其他來源的網頁也能用 AJAX 讀取。完成後應有 16 筆資料，第一筆是：</p>
 <pre><code class="language-json">{ "河川": "新店溪", "測站": "永福橋", "經度": 121.527564, "緯度": 25.01096173, "污染程度": "輕度污染", "RPI": 2.25 }</code></pre>
         <details class="hint"><summary>提示</summary><p>先用 <code>mb_convert_encoding(…, "UTF-8", "CP950")</code> 轉碼（用 "big5" 時「未／稍受污染」的斜線會變問號）。<code>explode("\n", …)</code> 切行，第一行是欄位名稱，用 <code>array_shift</code> 取出；每行再用 <code>explode(",", …)</code> 切欄，<code>array_combine</code> 可以把欄位名稱和值配成關聯陣列。檔案是 Windows 換行（\r\n），記得 <code>trim</code>。</p></details>

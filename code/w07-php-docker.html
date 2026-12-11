@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>用 Docker 架 PHP 環境（phptest） · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w07-code-php-docker" data-type="code">
   <div class="page">
@@ -36,6 +36,24 @@
           <tr><td><code>src/showtime.php</code></td><td>在終端機執行 <code>php showtime.php</code></td><td>設定時區後進入 <code>while(1)</code>，每秒 echo 一次時間並發出嗶聲（chr(7)）</td><td>每秒一行時間，按 Ctrl＋C 停止；用瀏覽器開會一直轉圈</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <h3>建立並啟動環境</h3>
+      <ol class="flow">
+        <li><span class="where server">docker build</span>以 php:8.5-cli 為基礎 → 把 src/ 複製到 /app、custom.ini 複製到 PHP 的設定資料夾（開啟短標籤與錯誤顯示）→ 產生映像檔。</li>
+        <li><span class="where server">docker run -p 8080:80</span>容器啟動時執行 <code>php -S 0.0.0.0:80</code>，PHP 內建伺服器開始等待請求；電腦的 8080 對到容器的 80。</li>
+      </ol>
+      <h3>瀏覽器開 http://localhost:8080/first.php</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>送出 <code>GET /first.php</code>。</li>
+        <li><span class="where server">PHP</span>從第一行開始執行：短標籤 <code>&lt;? echo … ?&gt;</code> 輸出一行文字（因為 custom.ini 開了 short_open_tag）→ <code>phpinfo()</code> 輸出整頁設定表。</li>
+        <li><span class="where client">瀏覽器</span>只收到輸出的 HTML，看不到任何 PHP 程式碼。</li>
+      </ol>
+      <h3>在容器裡執行 showtime.php</h3>
+      <ol class="flow">
+        <li><span class="where server">命令列</span><code>php showtime.php</code>：設定時區 → 進入 <code>while(1)</code>。</li>
+        <li><span class="where server">每一圈</span>印出現在時間 → 送出嗶聲 chr(7) → sleep(1)，永遠不會結束，要按 Ctrl＋C。用瀏覽器開這支檔案會一直轉圈，因為回應永遠沒有結束。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>Dockerfile：從建立映像檔到開網頁</h3>

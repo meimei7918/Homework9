@@ -15,7 +15,7 @@ REQUIRED = ["id", "type", "week", "title", "date", "tags", "summary", "path"]
 # 每種類型必須有的 <h2> 段落（順序也要一致；中間可以插入其他 h2）
 SECTIONS = {
     "lecture": ["學習目標", "小結", "外部資源"],
-    "code": ["這包範例在做什麼", "範例檔案", "使用方式與程式邏輯", "重點解說", "為了在網站上執行所做的修改", "動手改改看"],
+    "code": ["這包範例在做什麼", "範例檔案", "使用方式與程式邏輯", "程式執行流程", "重點解說", "為了在網站上執行所做的修改", "動手改改看"],
     "practice": ["觀念測驗", "實作題"],
     "note": ["今日重點", "課堂筆記", "疑問與解答", "待辦"],
     "homework": ["作業內容", "作品", "使用方式與程式邏輯", "執行檢查與發現"],
@@ -29,7 +29,16 @@ errors: list[str] = []
 err = errors.append
 
 
+PRACTICE_CATS = ["程式執行流程與順序", "前後端架構與系統設計", "概念理解與比較", "程式閱讀及除錯"]
+
+
 def check_practice(p: str, html: str) -> None:
+    quiz_part = html.split("<h2>實作題</h2>")[0]
+    for cat in PRACTICE_CATS:
+        if not re.search(rf"<h3>{cat}（\d+ 題）</h3>", quiz_part):
+            err(f"{p}: 觀念測驗缺少題型分組 <h3>{cat}（N 題）</h3>（CLAUDE.md 6）")
+    if "語法及程式撰寫" not in html.split("<h2>實作題</h2>")[-1]:
+        err(f"{p}: 實作題開頭要標示「語法及程式撰寫」")
     quizzes = re.findall(r'<div class="quiz" data-answer="(\d+)">(.*?)</div>', html, re.S)
     if len(quizzes) < 5:
         err(f"{p}: 觀念測驗至少 5 題，目前 {len(quizzes)} 題")

@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W04 課後練習：資料模型、座標系統與圖磚 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w04-practice-gis-data" data-type="practice">
   <div class="page">
@@ -18,58 +18,109 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <p>點選項作答，作答後會顯示解析。</p>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
 
-      <div class="quiz" data-answer="2">
-        <p class="q">1. 想分析「樹冠層的高度」，應該用哪一種資料？</p>
-        <ol class="opts"><li>DEM</li><li>DSM</li><li>Shapefile 的 .shx</li><li>WMTS 圖磚</li></ol>
-        <p class="explain">DSM 包含植物與建物的表面高度；DEM 是去掉這些的裸露地表。兩者相減就能得到樹或建物的高度。</p>
-      </div>
-
-      <div class="quiz" data-answer="3">
-        <p class="q">2. 關於向量資料，下列何者正確？</p>
-        <ol class="opts"><li>由像素陣列組成</li><li>最適合表示連續變化的高程</li><li>只存關心的點，比網格省空間，但假設邊界是硬的</li><li>精度取決於網格大小</li></ol>
-        <p class="explain">向量用座標表示點線面，只存需要的位置所以省空間；缺點是邊界是清楚的線，不適合漸變的現象。像素、網格大小是網格資料的特性。</p>
-      </div>
-
-      <div class="quiz" data-answer="1">
-        <p class="q">3. Shapefile 中存放「屬性表」的是哪個檔？</p>
-        <ol class="opts"><li>.dbf</li><li>.shp</li><li>.shx</li><li>.geojson</li></ol>
-        <p class="explain">.shp 是幾何、.shx 是幾何索引、.dbf 是屬性。少了 .dbf 只看得到形狀，沒有欄位資料。</p>
-      </div>
-
-      <div class="quiz" data-answer="3">
-        <p class="q">4. 某份政府資料的座標是 <code>X = 304470, Y = 2767813</code>，最可能是哪個座標系統？</p>
-        <ol class="opts"><li>EPSG:4326 WGS84</li><li>EPSG:3857 Web Mercator</li><li>EPSG:3826 TWD97 TM2</li><li>無法判斷</li></ol>
-        <p class="explain">X 6 位數、Y 7 位數、單位公尺，是 TWD97（或 TWD67）TM2。政府 2000 年後的資料主要是 TWD97。Web Mercator 的 X 在臺灣是 8 位數（約 13,500,000）。</p>
-      </div>
-
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="4">
-        <p class="q">5. 哪個 OGC 服務回傳的是「點、線、面圖徵本身」而不是圖片？</p>
-        <ol class="opts"><li>WMS</li><li>WMTS</li><li>XYZ</li><li>WFS</li></ol>
-        <p class="explain">WFS（Web Feature Service）回傳向量圖徵與屬性。WMS 回傳畫好的地圖圖片，WMTS 回傳預先切好的圖磚。XYZ 是圖磚網址規則，不是 OGC 標準。</p>
+        <p class="q">1. 講義的 GIS 系統生命週期，正確順序是？</p>
+        <ol class="opts"><li>需求調查 → 系統實作 → 資料模型 → 系統設計 → 系統分析 → 系統維護</li><li>資料模型 → 系統實作 → 需求調查 → 系統分析 → 系統設計 → 系統維護</li><li>系統設計 → 需求調查 → 資料模型 → 系統實作 → 系統分析 → 系統維護</li><li>需求調查 → 資料模型 → 系統分析 → 系統設計 → 系統實作 → 系統維護</li></ol>
+        <p class="explain">資料模型排在很前面，因為它決定資料庫怎麼存、之後能做什麼分析；先蓋系統再回頭改資料模型，代價很大。</p>
       </div>
-
-      <div class="quiz" data-answer="3">
-        <p class="q">6. 縮放層級 z = 3 時，整個世界共有幾張圖磚？</p>
-        <ol class="opts"><li>9</li><li>16</li><li>64</li><li>256</li></ol>
-        <p class="explain">每邊 2<sup>z</sup> = 8 張，總數 8 × 8 = 64，也就是 4<sup>3</sup>。</p>
-      </div>
-
       <div class="quiz" data-answer="1">
-        <p class="q">7. XYZ 和 TMS 兩種圖磚規則的差別是？</p>
-        <ol class="opts"><li>y 軸方向相反</li><li>x 軸方向相反</li><li>TMS 的圖磚是 512 像素</li><li>XYZ 不能用在 OpenLayers</li></ol>
-        <p class="explain">兩者只差在 y 從上往下數（XYZ）或從下往上數（TMS）。換算：TMS 的 y = 2<sup>z</sup> − 1 − XYZ 的 y。</p>
+        <p class="q">2. 手上有一份 TWD97 座標（X、Y 欄）的 CSV，要做成網頁用的 GeoJSON，在 QGIS 的步驟順序是？</p>
+        <ol class="opts"><li>Add Delimited Text Layer，指定 X、Y 欄與 EPSG:3826 → 確認點落在正確位置 → Export → Save Features As，格式 GeoJSON、座標系統改成 EPSG:4326</li><li>New Shapefile Layer → 手動把每個點描一次 → 存成 GeoJSON</li><li>Add Delimited Text Layer 時直接選 EPSG:4326 → 存成 GeoJSON（座標會自動換算）</li><li>Save Features As 存成 GeoJSON → 再 Add Delimited Text Layer → 最後指定座標系統</li></ol>
+        <p class="explain">匯入時要告訴 QGIS 原始資料「真正的」座標系統（TWD97 是 3826），匯出時再選目標座標系統，QGIS 才會正確換算。匯入時選錯成 4326，數字不會被換算，點會跑到不對的地方。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">3. 用 Overpass turbo 取得臺大附近的建物資料，流程何者正確？</p>
+        <ol class="opts"><li>Export 成 GeoJSON → 設定查詢標籤 → 執行</li><li>在 QGIS 新增 Shapefile 圖層 → 上傳到 Overpass turbo</li><li>到 Geofabrik 下載臺大的 GeoJSON → 在 Overpass turbo 打開</li><li>把地圖移到臺大附近 → 設定查詢標籤（例如 building=*）→ 執行 → Export 成 GeoJSON</li></ol>
+        <p class="explain">Overpass turbo 是網頁版的 OSM 資料探勘工具：先查詢、看到結果，才能匯出。Geofabrik 是下載整個國家或區域的整份資料。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">4. 從 z = 0 一路放大到 z = 2，整個世界的圖磚張數依序是？</p>
+        <ol class="opts"><li>1 → 2 → 3</li><li>4 → 8 → 16</li><li>1 → 2 → 4</li><li>1 → 4 → 16</li></ol>
+        <p class="explain">每放大一級，邊長變 2 倍、張數變 4 倍；第 z 層一邊 2^z 張、共 4^z 張。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">5. 瀏覽器顯示一張 XYZ 圖磚地圖時，背後的流程何者正確？</p>
+        <ol class="opts"><li>瀏覽器先下載所有縮放層級的圖磚 → 再挑出需要的那幾張</li><li>依目前畫面的範圍與縮放層級算出需要哪些 z/x/y → 把它們填進網址樣板 → 逐張向圖磚伺服器要 256×256 的圖片 → 拼成畫面</li><li>向伺服器要一張整個世界的大圖 → 在瀏覽器裡裁切出目前範圍</li><li>伺服器依使用者的螢幕大小即時繪製一張圖 → 回傳給瀏覽器</li></ol>
+        <p class="explain">圖磚是預先切好的，伺服器只要回傳檔案。拖曳或縮放時，瀏覽器只會補要還沒載入的那幾張。即時繪製一張圖是 WMS 的做法。</p>
       </div>
 
+      <h3>前後端架構與系統設計（5 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">6. 想讓使用者點地圖上的圖徵就看到它的屬性，而且在前端自己決定圖徵的顏色，應該向伺服器要哪一種 OGC 服務？</p>
+        <ol class="opts"><li>WFS：回傳向量圖徵本身（幾何＋屬性）</li><li>三種都一樣，只是名稱不同</li><li>WMS：回傳畫好的地圖圖片</li><li>WMTS：回傳預先切好的圖磚</li></ol>
+        <p class="explain">WMS、WMTS 回傳的是圖片，瀏覽器拿不到每個圖徵的屬性，也不能改它的顏色；WFS 回傳圖徵資料，樣式由用戶端決定。</p>
+      </div>
       <div class="quiz" data-answer="2">
-        <p class="q">8. OpenStreetMap 的三種基本元素是？</p>
-        <ol class="opts"><li>point、line、polygon</li><li>node、way、relation</li><li>feature、layer、map</li><li>key、value、tag</li></ol>
-        <p class="explain">OSM 用 node（點）、way（線或封閉成面）、relation（元素間的關係）。屬性則用 key=value 標籤。</p>
+        <p class="q">7. WMTS 適合大量使用者同時瀏覽，主要原因是？</p>
+        <ol class="opts"><li>WMTS 只允許一個使用者連線</li><li>圖磚已經依固定比例尺預先切好，伺服器只要直接回傳檔案、不必即時繪圖，也容易快取</li><li>WMTS 回傳的是向量資料，檔案比圖片小</li><li>WMTS 會把整張地圖一次傳給瀏覽器</li></ol>
+        <p class="explain">WMS 每次請求都要依範圍即時畫一張圖，負擔較重；WMTS 為大量使用、高擴充性而設計，用戶端需要多少範圍就要多少張圖磚。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">8. Google 的 Styling Wizard 能讓你自己改地圖的配色與顯示的要素，從架構上看是因為？</p>
+        <ol class="opts"><li>它用的是網格圖磚，圖片可以在瀏覽器裡換色</li><li>樣式設定會直接改寫 OSM 的資料庫</li><li>它用的是向量圖磚，資料送到瀏覽器後才依樣式畫出來，所以樣式可以在用戶端調整</li><li>Google 會依你的設定在伺服器重新拍攝衛星影像</li></ol>
+        <p class="explain">網格圖磚的顏色在伺服器端就畫死了；向量圖磚每塊裝的是向量資料（GeoJSON、Mapbox Vector Tile），在用戶端才套樣式。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">9. 期末專題想做一個免費、不需要申請 token 的互動地圖，依講義的 Map API 分類，比較適合哪一組？</p>
+        <ol class="opts"><li>Google Maps JavaScript API 或 Mapbox GL JS</li><li>ArcGIS Maps SDK for JavaScript</li><li>OpenLayers 或 Leaflet</li><li>Google Routes API</li></ol>
+        <p class="explain">OpenLayers、Leaflet（以及 MapLibre GL JS）免費開源；Google、Mapbox、ArcGIS 需要 token、依用量計費。Routes API 是路徑規劃服務，不是畫地圖的函式庫。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">10. Turf.js 與 openrouteservice 的執行位置有什麼不同？</p>
+        <ol class="opts"><li>Turf.js 在瀏覽器裡做空間運算；openrouteservice 是外部伺服器提供的 API，要把請求送到它那邊計算</li><li>兩者都在瀏覽器裡執行</li><li>Turf.js 在伺服器執行；openrouteservice 在瀏覽器執行</li><li>兩者都要自己架伺服器才能用</li></ol>
+        <p class="explain">Turf.js 引入 js 後直接呼叫，例如 turf.buffer 做環域；路徑規劃、等時圈需要路網資料與大量計算，由 openrouteservice 的伺服器處理。</p>
+      </div>
+
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">11. 網格（raster）與向量（vector）資料的比較，何者正確？</p>
+        <ol class="opts"><li>網格檔案一定比向量小</li><li>網格用像素陣列存值，適合高程這類連續現象；向量用座標存點、線、面，省空間但邊界是「硬」的</li><li>向量最適合表示連續變化的高程</li><li>網格用座標存點線面；向量用像素陣列</li></ol>
+        <p class="explain">網格的精度受格子大小限制、檔案大；向量假設邊界明確，和土壤、植被這類漸變現象不太符合。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">12. DEM 與 DSM 的差別是？</p>
+        <ol class="opts"><li>DEM 是裸露地表、不含植物與建物；DSM 包含植物與建物的表面</li><li>DEM 包含建物；DSM 是裸露地表</li><li>兩者都是向量資料</li><li>DSM 是 DTM 的舊名稱</li></ol>
+        <p class="explain">DTM（數值地形模型）是統稱，底下包含 DEM 與 DSM。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">13. XYZ 與 TMS 兩種圖磚規則，唯一的差別是？</p>
+        <ol class="opts"><li>x 軸方向相反</li><li>TMS 沒有縮放層級 z</li><li>y 軸方向相反：XYZ 的 y 從上（北）往下數，TMS 從下往上數</li><li>XYZ 的圖磚是 512×512，TMS 是 256×256</li></ol>
+        <p class="explain">其餘規則相同。OSM 與 Google 用 XYZ；TMS 是 OSGeo 制定的規格。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">14. 一份 Shapefile 至少要有哪三個檔案一起傳？</p>
+        <ol class="opts"><li>.shp、.json、.csv</li><li>.shp（幾何）、.shx（幾何索引）、.dbf（屬性表）</li><li>.shp、.kml、.gpx</li><li>.shp、.tif、.grd</li></ol>
+        <p class="explain">Shapefile 是一組同名檔案，通常還有 .prj 記錄座標系統。它是二進位格式，一個圖層只能有一種幾何類型。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">15. 一份開放資料的座標欄寫著 X = 302000、Y = 2768000，它最可能是哪個座標系統？</p>
+        <ol class="opts"><li>TWD97 TM2（EPSG:3826）</li><li>無法從數字判斷</li><li>WGS84（EPSG:4326）</li><li>Web Mercator（EPSG:3857）</li></ol>
+        <p class="explain">X 6 位、Y 7 位、單位公尺是 TM2（TWD97 或 TWD67，政府資料目前多是 TWD97）；WGS84 是緯度 2 位、經度 3 位的度數；Web Mercator 是 X 8 位、Y 7 位。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">16. 同學把上一題那份 CSV 匯入 QGIS 時，座標系統選了 EPSG:4326，結果在臺灣附近找不到任何點。原因是？</p>
+        <ol class="opts"><li>要先把 X、Y 兩欄對調</li><li>QGIS 只能顯示 Web Mercator 的資料</li><li>302000 被當成經度「302000 度」，超出合理範圍，點不會出現在臺灣；匯入時應選 EPSG:3826</li><li>CSV 不能匯入 QGIS，要先轉成 Shapefile</li></ol>
+        <p class="explain">匯入時選的座標系統是在描述「這些數字代表什麼」，選錯不會換算，只會被誤解。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">17. 同學只把 roads.shp 寄給你，你在 QGIS 打開後看不到屬性表，問題在哪？</p>
+        <ol class="opts"><li>QGIS 不支援 Shapefile</li><li>要用 WMTS 的方式加入</li><li>.shp 要改副檔名成 .json 才能讀</li><li>Shapefile 是一組檔案，屬性在 .dbf、索引在 .shx，只有 .shp 不夠</li></ol>
+        <p class="explain">傳 Shapefile 要整組一起傳（.shp、.shx、.dbf，通常再加 .prj）。只有一個檔的格式可以考慮 GeoJSON。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">18. 下面這個 OSM 圖磚網址一定拿不到圖片，原因是？</p>
+        <pre><code class="language-plaintext">https://tile.openstreetmap.org/2/5/1.png</code></pre>
+        <ol class="opts"><li>OSM 的網址順序是 x/y/z</li><li>z = 2 時一邊只有 4 張圖磚，x 只能是 0～3，5 超出範圍</li><li>z 不能是 2，最小要 3</li><li>y 不能是 1</li></ol>
+        <p class="explain">第 z 層一邊有 2^z 張，z = 2 時是 4 張（編號 0～3）。OSM 的網址樣板是 {z}/{x}/{y}.png。</p>
       </div>
 
       <h2>實作題</h2>
-
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <div class="task">
         <h3>1. 手算圖磚編號<span class="level">圖磚</span></h3>
         <p>台北 101 位於經度 121.5645°、緯度 25.0340°。算出它在 z = 10 時落在哪一張 XYZ 圖磚（x、y），以及對應的 TMS y 值。再用 OSM 圖磚網址打開那張圖，確認 101 在圖裡。</p>
@@ -86,25 +137,8 @@ const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2
 const tmsY = n - 1 - y;                                                            // 585</code></pre>
 <p>XYZ：x = 857、y = 438；TMS：y = 585。圖磚網址：<a href="https://tile.openstreetmap.org/10/857/438.png" target="_blank" rel="noopener">https://tile.openstreetmap.org/10/857/438.png</a>，圖中可以看到臺北盆地。</p></details>
       </div>
-
       <div class="task">
-        <h3>2. 用 Overpass turbo 抓臺大附近的咖啡店<span class="level">OSM</span></h3>
-        <p>在 Overpass turbo 把地圖移到臺大公館一帶，查詢所有 <code>amenity=cafe</code> 的點，匯出成 GeoJSON，並在 geojson.io 打開確認。</p>
-        <details class="hint"><summary>提示</summary><p>最簡單的方法是按 Wizard，輸入 <code>amenity=cafe</code>。查詢語法裡的 <code>{{bbox}}</code> 代表目前地圖畫面的範圍。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-plaintext">[out:json][timeout:25];
-(
-  node["amenity"="cafe"]({{bbox}});
-  way["amenity"="cafe"]({{bbox}});
-);
-out body;
-&gt;;
-out skel qt;</code></pre>
-<p>按 Run 之後，Export → Data → GeoJSON 下載。有些咖啡店在 OSM 上是畫成建物輪廓（way），所以查詢同時包含 node 和 way。</p></details>
-      </div>
-
-      <div class="task">
-        <h3>3. 在 QGIS 把 TWD97 的 CSV 轉成網頁用的 GeoJSON<span class="level">QGIS、座標系統</span></h3>
+        <h3>2. 在 QGIS 把 TWD97 的 CSV 轉成網頁用的 GeoJSON<span class="level">QGIS、座標系統</span></h3>
         <p>把下面三行存成 <code>places.csv</code>，在 QGIS 以 TWD97（EPSG:3826）加入，再匯出成 EPSG:4326 的 GeoJSON。最後用文字編輯器打開，確認座標變成經緯度。</p>
 <pre><code class="language-plaintext">name,x,y
 國立臺灣大學,304470.2,2767813.3

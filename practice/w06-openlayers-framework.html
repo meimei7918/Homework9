@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W06 課後練習：樣式、Popup、座標轉換與繪圖 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w06-practice-openlayers-framework" data-type="practice">
   <div class="page">
@@ -18,81 +18,119 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <p>點選項作答，作答後會顯示解析。</p>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
 
-      <div class="quiz" data-answer="2">
-        <p class="q">1. 在老師的框架裡，「側邊欄開關」的程式應該寫在哪個檔案？</p>
-        <ol class="opts"><li>index.html</li><li>main.js</li><li>map.js</li><li>style.css</li></ol>
-        <p class="explain">main.js 負責介面互動（面板、表格、頁面控制）；map.js 負責地圖、圖層與樣式；index.html 是介面骨架並引入所有檔案。</p>
-      </div>
-
-      <div class="quiz" data-answer="1">
-        <p class="q">2. 幫「點」圖徵設定樣式，<code>ol.style.Style</code> 裡要用哪個屬性？</p>
-        <ol class="opts"><li>image</li><li>stroke</li><li>fill</li><li>text</li></ol>
-        <p class="explain">點用 image，放 <code>ol.style.Circle</code> 或 <code>ol.style.Icon</code>。線用 stroke，面用 stroke 加 fill。</p>
-      </div>
-
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="3">
-        <p class="q">3. 要把線畫成虛線，應設定？</p>
-        <ol class="opts"><li><code>fill: new ol.style.Fill({ dash: true })</code></li><li><code>width: "dashed"</code></li><li><code>stroke: new ol.style.Stroke({ lineDash: [4, 8] })</code></li><li><code>image: new ol.style.Circle({ dash: 4 })</code></li></ol>
-        <p class="explain">lineDash 是 Stroke 的屬性，陣列代表「畫 4 像素、空 8 像素」反覆。</p>
+        <p class="q">1. index.html 把 map.js 放在 &lt;div id="map"&gt; 之後、main.js 之前載入。如果把 map.js 移到 &lt;head&gt; 裡，會發生什麼？</p>
+        <ol class="opts"><li>只有 Popup 會失效</li><li>沒有影響，瀏覽器會等整頁載入完才執行 map.js</li><li>map.js 一執行就建立地圖，這時地圖的 div 還不存在，地圖畫不出來；後面用到 map 的程式也會跟著出問題</li><li>地圖照樣出現，只是比較慢</li></ol>
+        <p class="explain">地圖物件要在 document ready 前建立好，因為 ready 裡的程式（切換底圖、綁事件）會用到它；但它又需要 div 已經存在，所以放在 div 之後。</p>
       </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">4. 做點擊 Popup 時，用哪個方法找出被點到的圖徵？</p>
-        <ol class="opts"><li><code>map.getView()</code></li><li><code>map.addOverlay()</code></li><li><code>evt.coordinate</code></li><li><code>map.forEachFeatureAtPixel(evt.pixel, ...)</code></li></ol>
-        <p class="explain">forEachFeatureAtPixel 依點擊的螢幕像素找圖徵。evt.coordinate 是點擊位置的地圖座標，用來設定 Popup 的位置。</p>
+      <div class="quiz" data-answer="1">
+        <p class="q">2. initLayers() 跑一次迴圈時，對 layers 物件裡的每個圖層做的事是？</p>
+        <ol class="opts"><li>base 類型產生單選鈕、overlay 類型產生勾選框，同時把圖層加進地圖</li><li>替每個圖層建立一個新的 Map</li><li>只把 overlay 加進地圖，base 要等使用者勾選才加</li><li>先刪除地圖上所有圖層，再只加入第一個</li></ol>
+        <p class="explain">之後使用者點單選鈕或勾選框，change 事件只是切換 setVisible，不會再新增圖層。</p>
       </div>
-
-      <div class="quiz" data-answer="2">
-        <p class="q">5. 要讓 Popup 關閉，最簡單的寫法是？</p>
-        <ol class="opts"><li><code>map.removeLayer(popup)</code></li><li><code>popup.setPosition(undefined)</code></li><li><code>popup.setVisible(false)</code></li><li>重新整理頁面</li></ol>
-        <p class="explain">Overlay 沒有位置就不會顯示。Overlay 不是圖層，不能用 removeLayer；要移除可以用 map.removeOverlay。</p>
-      </div>
-
       <div class="quiz" data-answer="3">
-        <p class="q">6. 關於 <code>ol.Geolocation</code>，下列何者正確？</p>
-        <ol class="opts"><li>不需要使用者同意就能取得位置</li><li>在 http:// 網站一定可以使用</li><li>需要使用者允許，且網站要是 HTTPS（或 localhost）</li><li>回傳的座標一定是 EPSG:4326</li></ol>
-        <p class="explain">瀏覽器的定位要使用者同意，也只在安全連線下開放。回傳座標的系統由 projection 參數決定，通常設成地圖的 EPSG:3857。</p>
+        <p class="q">3. 依講義的「繪製圖徵」步驟，正確順序是？</p>
+        <ol class="opts"><li>只要 map.addInteraction(new ol.interaction.Draw())，不需要圖層</li><li>map.addInteraction → 建立 Draw → 建立暫存圖層 → map.addLayer</li><li>建立暫存的 Vector 圖層（空的 Vector Source）→ map.addLayer → 建立 ol.interaction.Draw（指定 source 與 type）→ map.addInteraction</li><li>建立 Draw → map.addLayer → 建立暫存圖層 → map.addInteraction</li></ol>
+        <p class="explain">Draw 畫出的圖徵會放進你指定的 source，所以要先有掛在地圖上的圖層與 source，畫出來的東西才看得到。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">4. 使用 ol.Geolocation（tracking: true）取得使用者位置並移動地圖，流程何者正確？</p>
+        <ol class="opts"><li>位置只會在網頁載入時取得一次，之後不會更新</li><li>瀏覽器詢問使用者是否允許 → 允許後位置更新時觸發 change:position → getPosition() 取得 3857 座標 → view.setCenter</li><li>先 setCenter 到使用者位置 → 再詢問是否允許</li><li>程式直接讀取使用者的 IP 換算位置，不必詢問</li></ol>
+        <p class="explain">定位必須經過使用者同意，而且只在 HTTPS 或 localhost 下可用。projection 設成地圖的投影，拿到的座標就能直接給 View。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">5. 範例的「刪除圖徵」功能，從使用者操作到圖徵消失的順序是？</p>
+        <ol class="opts"><li>直接點兩下圖徵就會刪除</li><li>按下 Delete → 再用 Alt＋點選要刪除的圖徵</li><li>Alt＋點選選到圖徵 → 按下 Delete 觸發 document 的 keydown → 把選到的圖徵從它的 Source 移除 → 清空選取</li><li>按下 Delete → 重新載入整個圖層</li></ol>
+        <p class="explain">刪除＝Select 互動（決定刪誰）＋鍵盤事件（決定何時刪）。只清空選取不移除 Source 的話，圖徵還會留在地圖上。</p>
       </div>
 
+      <h3>前後端架構與系統設計（5 題）</h3>
       <div class="quiz" data-answer="1">
-        <p class="q">7. 一份 GeoJSON 的座標是 TWD97（EPSG:3826），直接用 <code>new ol.format.GeoJSON()</code> 讀會怎樣？</p>
-        <ol class="opts"><li>OpenLayers 會把數字當成經緯度，點的位置完全錯誤；需要用 proj4 定義並註冊 EPSG:3826</li><li>會自動辨識並轉換</li><li>只要把 View 改成 EPSG:3826 就好，不用 proj4</li><li>GeoJSON 不能存 TWD97 座標</li></ol>
-        <p class="explain">OpenLayers 內建只認識 4326 與 3857。TWD97 要先 <code>proj4.defs(...)</code>、<code>ol.proj.proj4.register(proj4)</code>，讀檔時指定 <code>dataProjection: "EPSG:3826"</code>。</p>
+        <p class="q">6. WebGIS 框架把程式分成 index.html、map.js、main.js，各自負責什麼？</p>
+        <ol class="opts"><li>index.html 是介面並引入所有檔案；map.js 建立地圖、圖層與樣式；main.js 處理面板開關等介面互動</li><li>map.js 在伺服器執行；main.js 在瀏覽器執行</li><li>三個檔案內容一樣，只是備份</li><li>index.html 建立地圖；map.js 處理介面；main.js 存放資料</li></ol>
+        <p class="explain">三個檔案都在瀏覽器裡執行，拆開是為了好維護：改地圖不會動到介面，改介面不會動到地圖。</p>
       </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">8. 要讓使用者能「拖動已畫好圖徵的節點」，需要加入哪些互動？</p>
-        <ol class="opts"><li>只要 Draw</li><li>Draw 加 Snap</li><li>只要 Overlay</li><li>Select 加 Modify</li></ol>
-        <p class="explain">Select 選取圖徵，Modify 讓被選取的圖徵可以拖動節點。Draw 是新增圖徵用的。</p>
+      <div class="quiz" data-answer="3">
+        <p class="q">7. 範例把所有圖層寫在一個 layers 物件裡，再用 initLayers() 自動產生選單，這樣設計最大的好處是？</p>
+        <ol class="opts"><li>圖層會在伺服器端預先畫好</li><li>可以不用 OpenLayers</li><li>新增圖層只要在 layers 裡多寫一筆，選單和加入地圖都會自動完成</li><li>圖層的檔案會變小</li></ol>
+        <p class="explain">資料（有哪些圖層）和程式（怎麼產生選單）分開，就不必每加一個圖層就改 HTML 和事件程式。</p>
       </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">9. 在老師 11/19 版的展示系統中，點機場捷運站會跳出資訊表，點台北捷運站卻沒有反應。原因是？</p>
-        <ol class="opts">
-          <li>台北捷運站圖層沒有加進地圖，只是畫在畫面上</li>
-          <li><code>forEachFeatureAtPixel</code> 只會找最上層那個圖層的圖徵</li>
-          <li>台北捷運站的座標是 TWD97，需要先用 proj4 轉換才點得到</li>
-          <li>程式只替有 <code>name</code> 屬性的圖徵建立資訊表，台北捷運站的欄位叫「中文站名」</li>
-        </ol>
-        <p class="explain">singleclick 裡寫的是 <code>if (feature.get('name') != undefined)</code>，台北捷運站的屬性是「中文站名、路線名…」，沒有 name，所以不會建立 Overlay。圖層確實有加進地圖；forEachFeatureAtPixel 會檢查所有可見的向量圖層；台北捷運站的資料本來就是經緯度，需要 proj4 的是自行車站。</p>
-      </div>
-
       <div class="quiz" data-answer="1">
-        <p class="q">10. 11/19 版用「Alt＋點選，再按 Delete」刪除圖徵。下列敘述何者正確？</p>
-        <ol class="opts">
-          <li>選取不限圖層，機場捷運站也刪得掉，但只刪在瀏覽器記憶體，重新整理就回來</li>
-          <li>只能刪除自己用繪圖工具畫的圖徵</li>
-          <li>刪除後會直接從伺服器上的 metro.geojson 移除那一站</li>
-          <li>不按 Alt、直接單擊也能選取，Alt 只是用來多選</li>
-        </ol>
-        <p class="explain">這個 <code>ol.interaction.Select</code> 沒有設定 <code>layers</code>，所以任何向量圖層的圖徵都能被選取並刪除；<code>removeFeature</code> 只改變瀏覽器裡的 source，不會寫回檔案。condition 要求 click 而且只按著 Alt，單擊不會選取。想限制只能刪自己畫的，要加上 <code>layers: [drawLayer]</code>。</p>
+        <p class="q">8. 自行車站資料是 TWD97（EPSG:3826），為什麼需要 proj4？</p>
+        <ol class="opts"><li>OpenLayers 只內建 EPSG:4326 與 3857；要先用 proj4 定義 3826 並註冊到 OpenLayers，它才會換算</li><li>proj4 會把 GeoJSON 轉成 Shapefile</li><li>TWD97 只能在伺服器端顯示</li><li>proj4 負責畫出地圖的底圖</li></ol>
+        <p class="explain">步驟：引入 proj4.js → proj4.defs("EPSG:3826", …) → ol.proj.proj4.register(proj4) → 讀資料時指定 dataProjection。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">9. Popup 用 ol.Overlay 做、而不是用一個 Vector 圖層，原因是？</p>
+        <ol class="opts"><li>Overlay 是把一個 HTML 元素釘在地圖座標上，裡面可以放表格、按鈕等任意 HTML，並跟著地圖移動</li><li>Overlay 會把資訊存進 GeoJSON 檔</li><li>Overlay 會自動向伺服器查詢屬性</li><li>Vector 圖層不能顯示在地圖上</li></ol>
+        <p class="explain">Vector 圖層畫的是圖徵（點線面＋樣式）；Overlay 放的是一般 HTML 元素，適合資訊框。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">10. 地圖要讀取「別的網域」上的 GeoJSON，伺服器端要怎樣瀏覽器才肯讓 JavaScript 讀到內容？</p>
+        <ol class="opts"><li>把 GeoJSON 改名成 .json 就可以</li><li>對方伺服器要允許跨來源讀取（CORS）；否則就把檔案放在自己的網站，或透過 proxy 轉一手</li><li>在自己的 JavaScript 加上 crossOrigin 就一定可以</li><li>改用 http 而不是 https</li></ol>
+        <p class="explain">同源政策由瀏覽器執行，決定權在提供資料的那一方。第七週的 Proxy 範例就是在自己的伺服器代抓資料。</p>
       </div>
 
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">11. 為點、線、面設定樣式，分別要用 Style 的哪個屬性？</p>
+        <ol class="opts"><li>點用 stroke；線用 fill；面用 image</li><li>點用 image（Circle 或 Icon）；線用 stroke；面用 stroke 加 fill</li><li>三者都只用 fill</li><li>點用 fill；線用 image；面用 stroke</li></ol>
+        <p class="explain">點沒有「邊線」可以畫，要用 image 決定點長什麼樣子；lineDash: [4, 8] 可以畫虛線。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">12. ol.interaction.Select 與 ol.interaction.Modify 的分工是？</p>
+        <ol class="opts"><li>兩者都只是改變顏色</li><li>Select 負責選取圖徵；Modify 負責拖曳選到的圖徵的節點來修改形狀</li><li>Select 負責畫新圖徵；Modify 負責刪除</li><li>Modify 會把圖徵存回伺服器</li></ol>
+        <p class="explain">編輯時兩個都要 addInteraction，Modify 的 features 設成 Select 選到的那些。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">13. Vector 圖層中的圖徵與 Overlay 的比較，何者正確？</p>
+        <ol class="opts"><li>兩者都是資料，只是格式不同</li><li>Overlay 可以被 Select 選取</li><li>圖徵是 HTML 元素，可以放按鈕</li><li>圖徵是資料（幾何＋屬性），由圖層依樣式畫出；Overlay 是一般 HTML 元素，只是被固定在某個地圖座標上</li></ol>
+        <p class="explain">所以 forEachFeatureAtPixel 找得到圖徵，卻找不到 Overlay。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">14. 鍵盤事件的 <code>e.keyCode === 46</code> 與 <code>e.key === "Delete"</code> 的比較，何者正確？</p>
+        <ol class="opts"><li>兩者都在判斷是不是按了 Delete；keyCode 是舊式寫法，用 key 比較好讀</li><li>keyCode 判斷的是滑鼠按鍵</li><li>46 代表 Enter 鍵</li><li>e.key 只能用在 jQuery</li></ol>
+        <p class="explain">講義用的是舊式 keyCode。Mac 筆電的 delete 鍵其實送出的是 Backspace（keyCode 8）。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="4">
+        <p class="q">15. 點圖層的樣式只寫了 stroke 與 fill，捷運站全部看不見。原因是？</p>
+        <pre><code class="language-javascript">new ol.style.Style({
+  stroke: new ol.style.Stroke({ color: 'red', width: 2 }),
+  fill: new ol.style.Fill({ color: 'black' })
+})</code></pre>
+        <ol class="opts"><li>width 太小所以看不到</li><li>fill 會蓋住 stroke</li><li>顏色不能用英文名稱</li><li>點要用 image（例如 ol.style.Circle）決定外觀；只有 stroke、fill 對點沒有作用</li></ol>
+        <p class="explain">把 stroke 與 fill 包進 image: new ol.style.Circle({ radius: 7, fill, stroke }) 就會出現。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">16. 同學把有定位功能的網頁放在 http://（不是 localhost）的伺服器上，定位一直沒有反應，原因最可能是？</p>
+        <ol class="opts"><li>tracking 要設成字串 "true"</li><li>OpenLayers 不支援定位</li><li>要先關掉所有底圖</li><li>瀏覽器只在 HTTPS 或 localhost 下允許定位</li></ol>
+        <p class="explain">GitHub Pages 是 HTTPS，所以可以用定位；也要記得使用者必須按「允許」。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">17. 下面的點擊程式，點到圖徵會出現 Popup，但之後點地圖空白處 Popup 一直不會消失。怎麼改？</p>
+        <pre><code class="language-javascript">map.on("click", function (evt) {
+  const f = map.forEachFeatureAtPixel(evt.pixel, (x) =&gt; x);
+  if (f) {
+    popupEl.innerHTML = f.get("name");
+    popup.setPosition(evt.coordinate);
+  }
+});</code></pre>
+        <ol class="opts"><li>把 click 改成 dblclick</li><li>加上 else { popup.setPosition(undefined); }，點到空白處就把 Overlay 收起來</li><li>把 forEachFeatureAtPixel 改成 getFeatures</li><li>在 if 前面加上 popup.setPosition(evt.coordinate)</li></ol>
+        <p class="explain">Overlay 的位置設成 undefined 就會隱藏。沒有 else，沒點到圖徵時什麼都不做，Popup 就停在原處。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">18. 自行車站檔案的座標是 X 6 位、Y 7 位（TWD97），用 <code>new ol.format.GeoJSON()</code> 直接讀，檔案裡也沒有 crs 資訊，結果點沒有出現在臺灣。怎麼修？</p>
+        <ol class="opts"><li>把圖層改成 ol.layer.Tile</li><li>把檔名從 .geojson 改成 .json</li><li>把 X、Y 兩個數字對調</li><li>註冊 EPSG:3826 後，讀取時指定 dataProjection: "EPSG:3826"、featureProjection: "EPSG:3857"</li></ol>
+        <p class="explain">沒指定時，GeoJSON 被當成 EPSG:4326，302000 會被當成經度「302000 度」，點不會出現在臺灣。</p>
+      </div>
 
       <h2>實作題</h2>
-
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <div class="task">
         <h3>1. 依車站類型上色<span class="level">Style function</span></h3>
         <p>在 W06 框架範例的 map.js 中，把捷運站圖層的樣式改成：地下車站藍色、高架車站橘色（屬性欄位是 <code>stype</code>，值為「地下車站」或「高架車站」）。</p>
@@ -115,45 +153,8 @@ style: function (feature) {
   return stationStyles[feature.get("stype")] || makeDot("gray");
 }</code></pre></details>
       </div>
-
       <div class="task">
-        <h3>2. 讀入 TWD97 座標的 GeoJSON<span class="level">proj4</span></h3>
-        <p>下面的 GeoJSON 座標是 TWD97（EPSG:3826）。存成 <code>twd97.geojson</code>，在 OpenLayers 地圖上正確顯示這三個點。</p>
-<pre><code class="language-json">{ "type": "FeatureCollection", "features": [
-  { "type": "Feature", "properties": { "name": "國立臺灣大學" }, "geometry": { "type": "Point", "coordinates": [304470.2, 2767813.3] } },
-  { "type": "Feature", "properties": { "name": "台北101" },     "geometry": { "type": "Point", "coordinates": [306965.5, 2769662.2] } },
-  { "type": "Feature", "properties": { "name": "臺北車站" },   "geometry": { "type": "Point", "coordinates": [302166.2, 2771171.6] } }
-] }</code></pre>
-        <details class="hint"><summary>提示</summary><p>proj4 的定義字串可以在 epsg.io/3826 複製。順序是：引入 proj4.js → <code>proj4.defs</code> → <code>ol.proj.proj4.register(proj4)</code> → 讀檔時指定 dataProjection。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-html">&lt;script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/ol@v10.11.0/dist/ol.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  proj4.defs("EPSG:3826",
-    "+proj=tmerc +lat_0=0 +lon_0=121 +k=0.9999 +x_0=250000 +y_0=0 +ellps=GRS80 +units=m +no_defs");
-  ol.proj.proj4.register(proj4);
-
-  const points = new ol.layer.Vector({
-    source: new ol.source.Vector({
-      url: "twd97.geojson",
-      format: new ol.format.GeoJSON({
-        dataProjection: "EPSG:3826",      // 檔案裡的座標
-        featureProjection: "EPSG:3857"    // 地圖顯示的座標
-      })
-    })
-  });
-
-  const map = new ol.Map({
-    target: "map",
-    layers: [new ol.layer.Tile({ source: new ol.source.OSM() }), points],
-    view: new ol.View({ center: ol.proj.fromLonLat([121.54, 25.035]), zoom: 13 })
-  });
-&lt;/script&gt;</code></pre>
-<p>三個點應出現在臺大、101、臺北車站。如果點跑到很遠的地方，通常是忘了 register，或 dataProjection 沒設。</p></details>
-      </div>
-
-      <div class="task">
-        <h3>3. 幫框架接上繪圖功能，並加上刪除<span class="level">Interaction</span></h3>
+        <h3>2. 幫框架接上繪圖功能，並加上刪除<span class="level">Interaction</span></h3>
         <p>W06 範例的 draw.js 已經寫好繪製、編輯、匯出，但 index.html 沒有載入它，也沒有按鈕。請：(1) 在側邊欄加入「畫點／畫線／畫面／編輯／匯出」按鈕；(2) 載入 draw.js；(3) 新增功能：選取圖徵後按 Delete 鍵刪除。</p>
         <details class="hint"><summary>提示</summary><p>看 draw.js 用了哪些選擇器：<code>.btn-draw</code> 搭配 <code>drawType</code> 屬性、<code>#btn-edit</code>、<code>#btn-json</code>。draw.js 用到 <code>map</code>，所以要在 map.js 之後載入。刪除要拿 Select 互動的 <code>getFeatures()</code>。</p></details>
         <details class="solution"><summary>參考解答</summary>

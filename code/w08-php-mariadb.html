@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>PHP＋MariaDB＋phpMyAdmin 練習環境（Docker） · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w08-code-php-mariadb" data-type="code">
   <div class="page">
@@ -26,15 +26,38 @@
       <div id="demo"></div>
 
       <h2>使用方式與程式邏輯</h2>
+      <p>getdata.php、mysql.php 與兩個 CSV 是老師之後補充的檔案，放在 images/php/src/ 裡，重新執行 build 檔後就會被複製進容器。</p>
       <p>先安裝並<strong>打開 Docker Desktop</strong>。Windows 雙擊 <code>build.bat</code>；Mac／Linux 在終端機 <code>cd</code> 到資料夾後執行 <code>bash build.sh</code>。看到 <code>PHP 8.x Development Server … started</code> 就完成，這個視窗不要關。接著瀏覽器開 <code>http://localhost:10011/</code>（連線測試）和 <code>http://localhost:10011/phpmyadmin/</code>（帳號 root、密碼空白；網址結尾的 / 不能少）。停止：在視窗按 Ctrl＋C。</p>
       <table>
         <thead><tr><th>檔案</th><th>輸入（你要做什麼／程式讀什麼）</th><th>程式怎麼跑</th><th>輸出（會看到什麼）</th></tr></thead>
         <tbody>
           <tr><td><code>build.sh</code>／<code>build.bat</code></td><td>在資料夾裡執行</td><td>pull php:8-cli 與 mariadb → 用 Dockerfile build 出 example-php → 刪掉舊的 MariaDB 容器、用 <code>-v</code> 掛載 data/mariadb 重新啟動 → 等 10 秒 → 以 <code>-p 10011:80 --link example-mariadb:my-mariadb</code> 啟動 PHP 容器</td><td>終端機顯示下載與啟動訊息，最後停在 PHP 伺服器的存取紀錄</td></tr>
           <tr><td><code>images/php/src/index.php</code></td><td>瀏覽器開 <code>http://localhost:10011/</code></td><td><code>new mysqli("my-mariadb", "root", "", "mysql")</code> 連線，成功就 echo，最後 close</td><td>Connected successfully；失敗時見下方「重點解說」</td></tr>
+          <tr><td><code>images/php/src/getdata.php</code></td><td>瀏覽器開 <code>http://localhost:10011/getdata.php</code>；讀 webgis 資料庫的 airportmetro 表與同資料夾的 <code>aMwithN.csv</code></td><td>require mysql.php → <code>new mysql(主機, 3306, 帳號, 密碼, 'webgis')</code> → 查詢 <code>WHERE `stype`=:stype</code>（綁定「地下車站」）→ foreach 印出 → 用 <code>show tables like</code> 檢查 aMetro → 不存在就 CREATE TABLE → <code>file()</code> 逐行讀 CSV、<code>explode(",")</code> 切欄位 → 逐筆 INSERT</td><td>8 行地下車站；第一次執行「aMetro has been created.」、CSV 內容的 var_dump、一次 HY093 錯誤，最後「data have been inserted!!」；第二次執行「aMetro exists !!」</td></tr>
+          <tr><td><code>images/php/src/mysql.php</code></td><td>無（被 getdata.php require）</td><td>定義 mysql 類別：<code>__construct → connect → connectToDB → init</code>（new PDO、設定 ERRMODE_EXCEPTION）→ <code>selectDB</code>；<code>query($sql, [占位符=&gt;值])</code> 內部做 prepare → bindValue → execute → fetchAll</td><td>查詢結果陣列；SQL 出錯時印出「Database error!」、錯誤訊息與整段呼叫紀錄</td></tr>
           <tr><td><code>images/php/conf/phpmyadmin/config.inc.php</code></td><td>瀏覽器開 <code>/phpmyadmin/</code>，輸入帳號密碼</td><td>phpMyAdmin 讀這份設定，連到 my-mariadb:3306，用 cookie 方式登入</td><td>登入頁；登入後是講義第 31 頁的管理畫面</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <h3>啟動環境：build.sh／build.bat 的順序</h3>
+      <ol class="flow">
+        <li><span class="where server">你的電腦</span><code>docker pull</code> 下載 php:8-cli 與 mariadb 映像檔。</li>
+        <li><span class="where server">你的電腦</span><code>docker build -t example-php images/php</code>：依 Dockerfile 安裝 mysqli、pdo_mysql，下載 phpMyAdmin，把 src/ 的檔案複製到 /app。<strong>改了 src/ 裡的 PHP 要重新 build 才會生效。</strong></li>
+        <li><span class="where db">MariaDB 容器</span>刪掉舊的 example-mariadb，再以背景模式（-d）重新啟動；資料庫檔案掛載在本機 data/mariadb，所以資料不會消失。</li>
+        <li><span class="where server">你的電腦</span>等 10 秒（Windows 版目前是 5 秒），讓 MariaDB 完成啟動。太早啟動 PHP 容器，第一次連線可能失敗。</li>
+        <li><span class="where server">PHP 容器</span>以 <code>--link example-mariadb:my-mariadb</code> 啟動，<code>php -S 0.0.0.0:80</code> 開始等待請求；本機的 10011 埠對到容器的 80 埠。</li>
+      </ol>
+      <h3>一次請求：瀏覽器開 getdata.php</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span><code>GET http://localhost:10011/getdata.php</code>。</li>
+        <li><span class="where server">getdata.php</span><code>require_once("mysql.php")</code>：只載入類別定義，還沒連線。</li>
+        <li><span class="where server">getdata.php</span><code>new mysql(...)</code> → 建構子檢查 pdo_mysql → <code>connect()</code> → <code>init()</code> 執行 <code>new PDO("mysql:host=my-mariadb;port=3306;")</code>。</li>
+        <li><span class="where db">MariaDB</span>主機名稱 my-mariadb 透過 --link 找到資料庫容器，驗證帳密；接著 <code>selectDB('webgis')</code> 查 information_schema 確認資料庫存在，執行 <code>use webgis</code>。</li>
+        <li><span class="where server">mysql::query()</span><code>prepare("SELECT … WHERE `stype`=:stype")</code> → <code>bindValue('stype', '地下車站')</code> → <code>execute()</code>。資料和 SQL 分開送，輸入的內容不會變成 SQL 指令。</li>
+        <li><span class="where db">MariaDB</span>執行查詢，回傳符合的列；<code>fetchAll(PDO::FETCH_ASSOC)</code> 變成「每一列是一個關聯陣列」。</li>
+        <li><span class="where server">getdata.php</span><code>foreach</code> 逐列 echo，結果累積在回應裡；第二個 try 接著建表、匯入，全部跑完才把整頁送回瀏覽器。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>build.sh：兩個容器、一個別名</h3>
@@ -61,8 +84,18 @@ if ($conn-&gt;connect_error) {
       <h3>Dockerfile：phpMyAdmin 是怎麼來的</h3>
       <p>PHP 映像檔本身沒有 phpMyAdmin，Dockerfile 用 curl 下載 5.2.3 版解壓到 /app/phpmyadmin，再把 config.inc.php 複製進去。網站根目錄是 /app，所以 <code>/phpmyadmin/</code> 就是它的子資料夾。</p>
 
+      <h3>getdata.php：實測發現的四件事</h3>
+      <p>用 MariaDB 10.11、PHP 8.3 實際執行（密碼改成測試帳號）：</p>
+      <ul>
+        <li><strong>資料表名稱大小寫</strong>：程式查的是 <code>airportmetro</code>。如果你在 phpMyAdmin 建的是 <code>airportMetro</code>，Linux 上的 MariaDB 會回報 <code>Table 'webgis.airportmetro' doesn't exist</code>，第一部分沒有任何結果，程式繼續跑第二部分。</li>
+        <li><strong>HY093 錯誤</strong>：匯入迴圈裡，<code>$db-&gt;query($sql,[…])</code> 寫在 <code>if($lineNum&gt;0){…}</code> 外面。第 0 行（標題列）時 <code>$sql</code> 還是 CREATE TABLE，卻要綁定 5 個參數，於是出現 <code>SQLSTATE[HY093]: Invalid parameter number</code>。錯誤被 mysql 類別接住，後面 24 筆仍正常寫入（實測資料表有 24 筆）。</li>
+        <li><strong>「inserted!!」不代表真的有匯入</strong>：最後的 echo 在 if／else 外面，第二次執行時印出「aMetro exists !!aMetro data have been inserted!!」，其實什麼都沒寫入。</li>
+        <li><strong>錯誤訊息會洩漏密碼</strong>：mysql.php 的 <code>_query()</code> 出錯時執行 <code>print_r(debug_backtrace(),1)</code>，會把整個連線物件印出來。實測用測試帳號執行，網頁上直接出現 <code>[db_password:protected] =&gt; Secret-123</code>。練習時方便除錯，但放到網路上的系統必須拿掉這段。</li>
+      </ul>
+      <h3>airportMetro.csv：標題列的換行字元</h3>
+      <p>這個檔案的標題列結尾只有 CR（舊 Mac 的換行），其餘各行是 CRLF。用只認 LF 的工具讀取時，標題 <code>name,lat,lng,stype</code> 會和第一筆 <code>A1(台北車站),…</code> 黏成同一行。匯入 phpMyAdmin 前可以先用 VS Code 把右下角的換行改成 LF 或 CRLF 存檔。</p>
       <h2>為了在網站上執行所做的修改</h2>
-      <p>無，這包範例沒有修改任何程式，只加上【說明】註解。上傳的壓縮檔裡有 .git 版本紀錄、執行過的資料庫檔案（data/mariadb，約 150 MB）與幾處本機修改，這些都沒有放上網站；這裡收錄的是 gitops.tw 上的原始版本。</p>
+      <p>只修改一處：getdata.php 原本寫著資料庫密碼，已改成空字串並加上「[網站版修改]」註解。其他檔案只加上【說明】註解。getdata.php 是你上傳的版本，裡面有上課時加的中文註解。上傳的壓縮檔裡有 .git 版本紀錄、執行過的資料庫檔案（data/mariadb，約 150 MB）與幾處本機修改，這些都沒有放上網站；這裡收錄的是 gitops.tw 上的原始版本。</p>
 
       <h2>動手改改看</h2>
       <ul class="todo">

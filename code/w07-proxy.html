@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>Proxy 範例：用 PHP 代抓別站資料解決跨來源 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w07-code-proxy" data-type="code">
   <div class="page">
@@ -33,6 +33,16 @@
           <tr><td><code>php1_proxy.php</code></td><td>外部網址 <code>https://mw.cbe.tw/receiver/info</code> 的內容</td><td><code>file_get_contents</code> → 不是 false 就 <code>json_decode($m,1)</code> → <code>json_last_error()</code> 沒錯才加 JSON 標頭並 <code>json_encode($data,384)</code> 輸出；讀取失敗回 500</td><td>三種結果：排版過、中文不跳脫的 JSON；連不上時 Warning＋HTTP 500；內容不是 JSON 時<strong>空白、狀態碼 200</strong></td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>資料其實走了兩段：瀏覽器 → 自己的 PHP，PHP → 外部 API。只有第一段受瀏覽器的同源政策管。</p>
+      <ol class="flow">
+        <li><span class="where client">getdatafp.html</span>載入 jQuery 後執行 <code>$.ajax({url: 'php1_proxy.php', dataType: 'json'})</code>，送出 <code>GET /php1_proxy.php</code>（同源，沒有跨來源問題）。</li>
+        <li><span class="where server">php1_proxy.php</span><code>file_get_contents('https://mw.cbe.tw/receiver/info')</code>：伺服器自己去連外部 API，不受同源政策限制。</li>
+        <li><span class="where server">檢查</span>讀取失敗（回傳 false）→ 送出 500 錯誤；讀到了就 <code>json_decode</code>，確認 <code>json_last_error()</code> 沒錯才往下。</li>
+        <li><span class="where server">輸出</span>加上 JSON 標頭 → <code>json_encode($data, 384)</code>（中文不跳脫＋排版）回傳。來源不是 JSON 時什麼都不輸出，狀態碼仍是 200。</li>
+        <li><span class="where client">回應回來</span>成功時 success 在 Console 印出資料物件；500 或空白內容時呼叫 error，印出 ajax error。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>為什麼要繞一圈</h3>

@@ -6,11 +6,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-  <title>W08 筆記：Spatial Database · WebGIS 課程資料庫</title>
+  <title>W08 筆記：Spatial Database、SQL 與 SQL Injection · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w08-note-spatial-database" data-type="note">
   <div class="page">
@@ -19,30 +19,27 @@
 
       <h2>今日重點</h2>
       <ol>
-        <li>A RDB is a database model that stores data by rows and columns in tables. 常用的資料庫類型都是這類</li>
-        <li>A non-relational (NoSQL) database that stores and accesses data using key-values, for example, a JSON data. 非RDB都是</li>
-        <li>Schema: describes the tables and corresponding fields contained in a database.</li>
+        <li>HAVING 存在的理由：WHERE 在分組前逐筆篩選，不能用 COUNT 這類彙總函式；要篩「分組後的結果」就用 HAVING</li>
+        <li>核心問題：Data 被當成 Code 執行。SQL is code. User input is data. Keep them separate.</li>
+        <li>Placeholder 只能代表資料值，不能代表資料表或欄位名稱。</li>
       </ol>
 
       <h2>課堂筆記</h2>
-      <h3>Database</h3>
+      <p><em>原筆記中的截圖沒有隨文字整理進來，原處標示「（原筆記為截圖）」。</em></p>
+
+      <h3>Spatial Database：Database</h3>
       <ul>
         <li>A collection of related data.</li>
         <li>A database is a data structure that stores organized information.</li>
       </ul>
-
-      <h3>Data</h3>
-      <ul>
-        <li>Known facts that can be recorded and have an implicit meaning</li>
-      </ul>
-
-      <h3>Relational database (RDB)</h3>
+      <p><strong>Data</strong></p>
+      <ul><li>Known facts that can be recorded and have an implicit meaning</li></ul>
+      <p><strong>Relational database (RDB)</strong></p>
       <ul>
         <li>A RDB is a database model that stores data by rows and columns in tables. The vast majority of databases used in modern applications are relational. So the terms "database" and "relational database" are often used synonymously.</li>
         <li>常用的資料庫類型都是這類</li>
       </ul>
-
-      <h3>Other models of database</h3>
+      <p><strong>Other models of database</strong></p>
       <ul>
         <li>A non-relational (NoSQL) database that stores and accesses data using key-values, for example, a JSON data.
           <ul><li>非RDB都是</li></ul></li>
@@ -58,8 +55,606 @@
         <li>Schema: describes the tables and corresponding fields contained in a database.</li>
       </ul>
 
+      <h3>ER Model</h3>
+      <p>The Entity-Relationship (ER) Model is used to identify the entities in a database and define the relationships between them before creating the database. The ER model is viewed as a blueprint for database design.</p>
+      <p>The importance of the ER model.</p>
+      <ul>
+        <li>Visualize database structure and identify relationships</li>
+        <li>Reduce data redundancy</li>
+        <li>Improve data integrity</li>
+        <li>Simplify database development and make developers realize the demand</li>
+      </ul>
+      <table>
+        <thead><tr><th>元素</th><th>如何辨認</th><th>專題中的例子</th></tr></thead>
+        <tbody>
+          <tr><td>Entity（實體）</td><td>我們想記錄的事物</td><td>公共設施、使用者類型</td></tr>
+          <tr><td>Attribute（屬性）</td><td>描述事物的資訊</td><td>名稱、地址、座標</td></tr>
+          <tr><td>Relationship（關係）</td><td>事物之間如何互動或連結</td><td>具有、需要、位於</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Types of Attributes</strong></p>
+      <div class="callout tip">
+        <ul>
+          <li>Simple: each entity has a single value (atomic value) for the attributes. For example, gender or SSN.</li>
+          <li>Composite: the attribute may be composed of several components. For example, Address(Apt#,House#,Street,City,State,ZipCode, Country) or Name (FirstName,MiddleName,LastName). Composition may form a hierarchy where some components are themselves composite. 例如經緯度會是兩個欄位</li>
+          <li>Multivalued: an entity may have multiple values for that attributes. For example, Color of a CAR or PreviousDegrees of a STUDENT. Denoted as {Color} or {PreviousDegrees}. 例如車子顏色會是有多種，那就會有多筆record
+            <ul><li>In general, composite and multivalued attributes may be nested arbitrarily to any number of levels although this is rare.
+              <ul><li>For example, PreviousDegrees of a STUDENT is a composite multi-valued attribute denoted by {PreviousDegrees (College, Year, Degree, Field)}</li></ul></li></ul></li>
+          <li>Stored and derived: two (or more) attribute values are related. For example, for the age and birthdate attributes of a person, the age attribute is called a derived attribute and the birthdate attribute is called a stored attribute.</li>
+        </ul>
+      </div>
+      <p>具有唯一(識別性)的屬性: 繪製底線</p>
+      <p>雙線: every element都有這個關係，例如（原筆記為截圖）</p>
+
+      <h3>Entity types, Entity Sets, Keys, and Value Sets</h3>
+      <p>An entity type defines a collection (or set) of entities that have the same attributes. Namely, entities with the same basic attributes are grouped or typed into an entity type.</p>
+      <ul><li>For example, the EMPLOYEE entity type or the PROJECT entity type.</li></ul>
+      <p>An entity type describes the schema or intension for a set of entities that share the same structure.</p>
+      <p>（原筆記為截圖）</p>
+      <p>An attribute of an entity type for which each entity must have a unique value is called a key attribute of the entity type.</p>
+      <ul>
+        <li>For example, SSN of EMPLOYEE; Name of COMPANY in Fig.3.6. A key attribute may be composite (meaning that the combination of the attributes values must be distinct for each entity). Notice that such a composite key must be minimal. Superfluous attributes not be included in a key.</li>
+        <li>For example, Registration is a key of the CAR entity with components (Number, State) (Persons as example, p.36).</li>
+      </ul>
+      <p>An entity type may have more than one key.</p>
+      <ul><li>For example, the CAR entity may have two keys: Registration (Number, State) and Vehicle_id.</li></ul>
+      <p>Each simple attribute of an entity type is associated with a value set (or domain of values).</p>
+      <ul><li>For example, if the range of ages allowed for employees is between 16 and 70, we can specify the age value of EMPLOYEE to be the set of integer numbers between 16 and 70.</li></ul>
+      <p>Value sets are typically specified using the basic data types available in most programming languages, such as integer, string, Boolean, float, and types to represent date, time, and so on.</p>
+
+      <h3>Relationship and relationship types</h3>
+      <p>While an attribute of one entity type refers to another entity type, some relationship exists. 透過一個共通的屬性而相連</p>
+      <p>A relationship relates two or more distinct entities with a specific meaning.</p>
+      <ul><li>For example, EMPLOYEE John Smith works the ProductX PROJECT or EMPLOYEE Franklin Wong manages the Research DEPARTMENT.</li></ul>
+      <p>Relationships of the same type are grouped or typed into a relationship type.</p>
+      <ul><li>For example, the WORKS_ON relationship type in which EMPLOYEEs and PROJECTs participate, or the MANAGES relationship type in which EMPLOYEEs and DEPARTMENTs participate.</li></ul>
+      <p>The degree of a relationship type is the number of participating entity types. Both MANAGES and WORKS_ON are binary relationships. On the other hand, degree three is called ternary.</p>
+      <p>More than one relationship type can exist with the same participating entity types.</p>
+      <ul><li>For example, MANAGES and WORKS_FOR are distinct relationships between EMPLOYEE and DEPARTMENT participate (shown as Fig. 3.2).（原筆記為截圖）</li></ul>
+      <p>A relationship can relate two entities of the same entity type. This is called a recursive relationship type.</p>
+      <p>遞迴關係：同一個實體型態自己跟自己關聯，用角色區分，例如 SUPERVISION 中一位員工當主管、另一位當部屬。</p>
+      <ul><li>For example, a SUPERVISION relationship type relates one EMPLOYEE (in the role of supervisee) to another EMPLOYEE (in the role of supervisor).</li></ul>
+
+      <h3>Two types of relationship constraints</h3>
+      <p>Relationship types usually have certain constraints that limit the possible combinations of entities that may participate in the corresponding relationship set.</p>
+      <ul>
+        <li>Cardinality ration: (of a binary relationship):1:1, 1:N, N:1, M:N
+          <ul><li>基數比：1:1（MANAGES，一個部門一位主管）、1:N、N:1、M:N（WORKS_ON，一人多個專案、一案多人）</li></ul></li>
+        <li>Participation: specifies whether the existence of an entity depends on its being related to another entity via the relationship type.
+          <ul><li>Two types of participation constraint: total (also called existence dependency) or partial.
+            <ul>
+              <li>Total: meaning that every entity in the total set of employee entities must be related to a department entity via WORKS_FOR (Fig. 3.9) (Total participation represented as double line in ER diagrams).</li>
+              <li>Partial: meaning that some or part of the set of employee entities are related to some department entity via MANAGES, but not necessarily all (Fig. 3.12) (Partial participation is represented as single line in ER diagrams).</li>
+              <li>參與限制：完全參與（每個員工都必須屬於某部門，也叫存在相依）或部分參與（只有部分員工當主管）。</li>
+            </ul></li></ul></li>
+      </ul>
+      <p><strong>Alternative (min, max) notation for relationship constraints</strong></p>
+      <ul>
+        <li>Specified on each participation of an entity type E in a relationship type R.</li>
+        <li>Specifies that each entity e in E participates in at least min and at most max relationship instances in R</li>
+        <li>Default (no constraint): min=0, max=n</li>
+        <li>Must have min&lt;=max, min&gt;=0, max&gt;=1</li>
+        <li>Derived from the real world constraints</li>
+      </ul>
+      <p>Example 1: A department has exactly one manager and an employee can manage at most one department.</p>
+      <ul>
+        <li>Specify (1,1) for participation of EMPLOYEE in MANAGES</li>
+        <li>Specify (0,1) for participation of EMPLOYEE in MANAGES</li>
+      </ul>
+      <p>Example 2: An employee can work for exactly one department but a department can have any number of employees</p>
+      <ul>
+        <li>Specify (1,1) for participation of EMPLOYEE in WORKS_FOR</li>
+        <li>Specify (0,n) for participation of DEPARTMENT in WORKS_FOR</li>
+      </ul>
+
+      <h3>Maria DB</h3>
+      <p>MariaDB Server (Database management system, DBMS) is one of the most popular database servers in the world. It’s made by the original developers of MySQL and is guaranteed to stay open source. Notable users include Wikipedia, WordPress.com and Google.</p>
+      <ul>
+        <li>Database sites：e.g., http://localhost:10011/phpmyadmin/</li>
+        <li>Note：Install the phpMyAdmin to handle the administration of MariaDB over the web (Bringing MariaDB to the web, from https://www.phpmyadmin.net/ and image)</li>
+      </ul>
+
+      <h3>SQL</h3>
+      <p>SQL- A relational database language</p>
+      <ul>
+        <li>SQL is presently expanded as Structured Query Language.</li>
+        <li>SQL is a standard language for storing, manipulating and retrieving data in databases. It has statements for data definitions, queries, and updates.</li>
+        <li>You can use SQL in MariaDB, MySQL, SQL Server, MS Access, Oracle, Sybase, Informix, PostgreSQL, and other database systems.</li>
+        <li>SQL uses the terms table, row (record), and column (field) for the formal relational model.</li>
+      </ul>
+      <p><strong>What can you do with MariaDB?</strong></p>
+      <ul>
+        <li>Create/delete and alter name of databases.</li>
+        <li>Create/delete and alter name of tables.</li>
+        <li>Insert/edit/delete records.</li>
+        <li>Import data from csv, sql, etc.</li>
+        <li>Export data to sql, csv, JSON, etc.</li>
+      </ul>
+
+      <h3>SQL Syntax：CREATE、DROP、ALTER</h3>
+      <p>Used SQL syntax to CREATE, DROP, and ALTER a database and its tables.</p>
+      <ul>
+        <li>CREATE DATABASE：Syntax: <code>CREATE DATABASE databasename ;</code> e.g.: <code>CREATE DATABASE webgis ;</code></li>
+        <li>DROP DATABASE：Syntax: <code>DROP DATABASE databasename ;</code> e.g.: <code>DROP DATABASE webgis ;</code></li>
+        <li>CREATE TABLE：Specifies a new relation by giving it a name, and specifying each of its attributes, initial constraints, and their data types (integer, float, CHAR(n), VARCHAR(n), etc.) A constraint NOT NULL may be specified on an attribute.</li>
+      </ul>
+<pre><code class="language-sql">CREATE TABLE table_name   (
+column1 datatype,
+column2 datatype,
+....
+);</code></pre>
+      <p>You must assign following items while creating a table.</p>
+      <ul>
+        <li>table name 表名</li>
+        <li>Column name 欄位名</li>
+        <li>Column type 欄位格式</li>
+        <li>Index of columns 索引</li>
+        <li>Null or not for columns 是否允許空值</li>
+      </ul>
+      <table>
+        <thead><tr><th>類別</th><th>常用型態</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>文字</td><td>CHAR(n)、VARCHAR(n)、TINYTEXT、TEXT</td><td>CHAR 固定長度（學號）、VARCHAR 可變長度(≤65535)；TEXT 最多 65,535 字元</td></tr>
+          <tr><td>數字</td><td>INT、FLOAT、DOUBLE、DECIMAL(size,d)</td><td>INT 約 ±21 億，老師建議用double進行運算；DECIMAL 存成精確的十進位，適合座標與金額</td></tr>
+          <tr><td>日期</td><td>DATETIME、TIMESTAMP</td><td>格式 YYYY-MM-DD HH:MI:SS；TIMESTAMP 實際存的是 1970-01-01 起算的秒數</td></tr>
+        </tbody>
+      </table>
+      <p>（原筆記為截圖）</p>
+
+      <h3>INDEX Type</h3>
+      <p><strong>INDEX</strong></p>
+      <ul>
+        <li>The CREATE INDEX statement is used to create indexes in tables.</li>
+        <li>Indexes are used to retrieve data from the database very fast. The users cannot see the indexes, they are just used to speed up searches/queries.</li>
+        <li>Duplicate values are allowed.</li>
+      </ul>
+      <p>強化搜尋，加快查詢，使用者看不到，允許重複值</p>
+      <p><strong>UNIQUE</strong></p>
+      <ul>
+        <li>The UNIQUE constraint ensures that all values in a column are different.</li>
+        <li>Both the UNIQUE and PRIMARY KEY constraints provide a guarantee for uniqueness for a column or set of columns.</li>
+        <li>However, you can have many UNIQUE constraints per table, but only one PRIMARY KEY constraint per table.</li>
+        <li>Duplicate values are not allowed.</li>
+      </ul>
+      <p>具有唯一值欄位，值不能重複，一張表可以有很多個</p>
+      <p><strong>PRIMARY KEY</strong></p>
+      <ul>
+        <li>The PRIMARY KEY constraint uniquely identifies each record in a table.</li>
+        <li>Primary keys must contain UNIQUE values, and cannot contain NULL values.</li>
+        <li>A table can have only one primary key, which may consist of single or multiple fields.</li>
+      </ul>
+      <p>一個TABLE只有一個PRIMARY KEY，唯一識別每一筆，不能重複也不能 NULL，一張表只能有一個，但可以由多個欄位組成（例如 <code>PRIMARY KEY (ID, LastName)</code>，於是 ID 都是 1 但姓不同的兩筆可以共存）</p>
+<pre><code class="language-sql">CREATE TABLE Persons (
+ID int NOT NULL,
+LastName varchar(255) NOT NULL,
+FirstName varchar(255),
+Age int,
+CONSTRAINT PK_Person PRIMARY KEY (ID,LastName) # 複合key
+);</code></pre>
+      <p><strong>AUTO INCREMENT</strong></p>
+      <ul>
+        <li>Auto-increment allows a unique number to be generated automatically when a new record is inserted into a table.</li>
+        <li>Often this is the primary key field that we would like to be created automatically every time a new record is inserted.</li>
+      </ul>
+      <p>自動幫你加數字的primary key</p>
+<pre><code class="language-sql">CREATE TABLE webgis.dept (
+id INT NOT NULL AUTO_INCREMENT ,
+name TEXT NOT NULL ,
+PRIMARY KEY (id)) ENGINE = InnoDB; # 資料庫引擎，用InnoDB可以防止SQL injection</code></pre>
+      <p><strong>ALTER TABLE</strong></p>
+      <ul><li>Used to add an attribute to a table. Syntax: <code>ALTER TABLE table_name ADD column_name datatype;</code> E.g. Add a tel column in the student table</li></ul>
+      <p>Alter column：<code>UPDATE `tablename` SET `columnname`</code></p>
+
+      <h3>Retrieval queries in SQL: SELECT FROM WHERE</h3>
+      <p>SQL has one basic statement for retrieving information from a database: the SELECT statement. Basic form of the SQL select statement is called a mapping or a select-from-where block.</p>
+      <div class="callout tip"><p>column name: ` `(反引號)括起來</p></div>
+      <p><strong>Select &lt;attribute list&gt;</strong>：&lt;attribute list&gt; is a list of attribute names whose values are to be retrieved by the query</p>
+<pre><code class="language-sql">SELECT * FROM table_name ;   //select all the fields in webgis DB
+-- E.g., SELECT * FROM airportMetro; * = ALL
+SELECT column1, column2, ... FROM table_name;   //select one field or some fields
+-- e.g., SELECT name,stype FROM airportMetro;</code></pre>
+      <p>The standard arithmetic operators "+", "-", "*", and "/" can be applied to numeric values in an SQL query result. e.g., <code>SELECT csNum *5 FROM airportMetro WHERE 1;</code></p>
+      <div class="callout tip"><p>WHERE 1: TRUE, WHERE TRUE: TRUE, 沒有WHERE: TRUE</p></div>
+      <ul>
+        <li>FROM &lt;table list&gt;：&lt;table list&gt; is a list of the relation names required to process the query</li>
+        <li>WHERE &lt;condition&gt;：&lt;condition&gt; is a conditional (Boolean) expression that identifier the tuples to be retrieved by the query</li>
+      </ul>
+      <p><strong>SELECT Count Syntax</strong>　搜尋的次數</p>
+<pre><code class="language-sql">SELECT count(*) FROM table_name;   //return distinct (different) values
+-- e.g., SELECT count(*) FROM airportMetro ;</code></pre>
+      <p><strong>SELECT DISTINCT Syntax</strong>　搜尋unique的</p>
+<pre><code class="language-sql">SELECT DISTINCT column1 FROM table_name;   //return distinct (different) values
+-- e.g., SELECT DISTINCT stype FROM airportMetro ;
+SELECT COUNT(DISTINCT column) FROM table_name;   //list the number of different station types
+-- e.g., SELECT COUNT(DISTINCT stype ) FROM airportMetro ;</code></pre>
+      <p><strong>SELECT LIMIT Syntax</strong>　限制selet from的搜尋比數</p>
+<pre><code class="language-sql">SELECT column_name(s) FROM table_name LIMIT number;
+-- E.g., SELECT * FROM airportMetro LIMIT 5;
+-- E.g., SELECT * FROM airportMetro LIMIT 5 OFFSET 10 ;
+SELECT * FROM airportMetro LIMIT 10,5; //start record 11</code></pre>
+      <p><strong>SELECT GROUP BY Syntax</strong>　搜尋不同類別的資料筆數</p>
+<pre><code class="language-sql">SELECT column_name(s) FROM table_name GROUP BY column_name(s);   //list the number of each station type
+-- E.g., SELECT COUNT(*), stype FROM airportMetro Group BY stype ;</code></pre>
+      <p>The HAVING clause was added to SQL because the WHERE keyword could not be used with aggregate functions.</p>
+      <p><strong>HAVING 存在的理由：WHERE 在分組前逐筆篩選，不能用 COUNT 這類彙總函式；要篩「分組後的結果」就用 HAVING</strong></p>
+      <p><strong>SELECT GROUP BY Having Syntax</strong></p>
+<pre><code class="language-sql">SELECT column_name(s) FROM table_name
+WHERE condition
+GROUP BY column_name(s)
+HAVING condition;
+-- E.g., SELECT COUNT(), stype FROM airportMetro GROUP BY stype HAVING COUNT()&gt;10;</code></pre>
+      <p><strong>SELECT ORDER BY Syntax</strong>　ORDER BY 預設 ASC（小到大），可以多個欄位：<code>ORDER BY `stype` ASC, `csNum` DESC</code>。</p>
+<pre><code class="language-sql">SELECT column_name(s)
+FROM table_name
+GROUP BY column_name(s)
+ORDER BY COUNT(CustomerID) DESC;   //list the number of each station type and sort by descending order
+-- E.g., SELECT COUNT(), stype FROM airportMetro Group BY stype ORDER BY COUNT() DESC;
+-- E.g. SELECT * FROM airportMetro ORDER BY stype ASC, csNum DESC;</code></pre>
+      <p><strong>SELECT AVG／SUM／MIN／MAX Syntax</strong></p>
+<pre><code class="language-sql">SELECT AVG(column_name) FROM table_name;   //return the average value of a numeric column.
+-- E.g., SELECT AVG( lat ) FROM airportMetro ;
+SELECT SUM(column_name) FROM table_name;   //return the total sum of a numeric column.
+-- E.g., SELECT SUM( csNum ) FROM airportMetro ;
+SELECT MIN(column_name) FROM table_name;   //return the smallest value of the selected column
+-- E.g., SELECT MIN( csNum ) FROM airportMetro ;
+SELECT MAX(column_name) FROM table_name;   //return the largest value of the selected column
+-- E.g., SELECT MAX( csNum ) FROM airportMetro ;</code></pre>
+
+      <h3>SQL Alias</h3>
+      <p>AS 別名只在這次查詢有效，可以替欄位（<code>CONCAT(`lat`,',',`lng`) AS location</code>）或資料表（<code>FROM `airportMetro` AS `ap`</code>）取短名</p>
+      <ul>
+        <li>SQL aliases are used to give a table, or a column in a table, a temporary name.</li>
+        <li>Aliases are often used to make column names more readable</li>
+        <li>An alias only exists for the duration of the query.</li>
+      </ul>
+<pre><code class="language-sql">-- Alias Column Syntax
+SELECT column_name AS alias_name FROM table_name;
+SELECT DISTINCT stype FROM airportMetro ;
+SELECT stype as stationType FROM airportMetro ;
+SELECT name , CONCAT( lat ,',', lng ) as location FROM airportMetro ;
+-- Alias Table Syntax
+SELECT column_name(s) FROM table_name AS alias_name;
+SELECT ap.uid, ap.name, apk.likes, CONCAT(ap. lat ,',',ap. lng ) as location
+FROM airportMetro AS ap , airportMetroLike AS apk
+WHERE ap.uid=apk.uid;</code></pre>
+      <div class="callout tip"><p>foreign key: 可以連接外部的index(共通的屬性)</p></div>
+
+      <h3>SQL Where</h3>
+      <p>The WHERE clause is used to filter records and to extract only those records that fulfill a specified condition.</p>
+<pre><code class="language-sql">SELECT column1, column2, ... FROM table_name WHERE condition;
+-- E.g., SELECT * FROM airportMetro WHERE stype ='地下車站';</code></pre>
+      <p>The following operators can be used in the WHERE clause. The WHERE clause can be combined with AND, OR, and NOT operators.（原筆記為截圖）</p>
+      <p>The LIKE operator is used in a WHERE clause to search for a specified pattern in a column. There are two wildcards used in conjunction with the LIKE operator:</p>
+      <ul>
+        <li>% - The percent sign represents zero, one, or multiple characters</li>
+        <li>_ - The underscore represents a single character</li>
+      </ul>
+      <p>LIKE 的萬用字元：<code>%</code> 代表零到多個字元、<code>_</code> 代表剛好一個字元。<code>'a%'</code> 開頭是 a、<code>'%or%'</code> 任何位置有 or、<code>'_r%'</code> 第二個字是 r。注意 <code>'A1%'</code> 也會選到 A10～A19。</p>
+      <div class="callout tip"><p>更快的語法：如果要找地理系/地理環境資源學系，使用 <code>地理%</code> 會比 <code>%地理%</code> 跟 <code>地理%系</code> 更快</p><p>如果是index的資料，會蒐尋得更快</p></div>
+      <p>The BETWEEN operator selects values within a given range (begin and end values). The values can be numbers, text, or dates.</p>
+<pre><code class="language-sql">SELECT column_name(s) FROM table_name WHERE column_name BETWEEN value1 AND value2;
+-- E.g., SELECT * FROM airportMetro WHERE csNum BETWEEN 0 AND 3;</code></pre>
+      <p>The IN operator allows you to specify multiple values in a WHERE clause. The IN operator is a shorthand for multiple OR conditions.</p>
+<pre><code class="language-sql">SELECT column_name(s) FROM table_name WHERE column_name IN (value1, value2, ...);
+SELECT column_name(s) FROM table_name WHERE column_name IN (SELECT STATEMENT);
+SELECT * FROM Customers WHERE Country IN ('Germany', 'France', 'UK');
+SELECT * FROM Customers WHERE Country NOT IN ('Germany', 'France', 'UK');
+SELECT * FROM Customers WHERE Country IN (SELECT Country FROM Suppliers);</code></pre>
+      <p>The EXISTS operator is used to test for the existence of any record in a subquery and returns true if the subquery returns one or more records.</p>
+<pre><code class="language-sql">SELECT column_name(s) FROM table_name WHERE EXISTS (SELECT STATEMENT);
+SELECT column_name(s) FROM table_name WHERE NOT EXISTS (SELECT STATEMENT);</code></pre>
+
+      <h3>SQL Join</h3>
+      <p>A JOIN clause is used to combine rows from two or more tables, based on a related column between them.</p>
+      <p>Different Types of SQL JOINs</p>
+      <ul>
+        <li>(INNER) JOIN: Returns records that have matching values in both tables</li>
+        <li>LEFT (OUTER) JOIN: Return all records from the left table, and the matched records from the right table</li>
+        <li>RIGHT (OUTER) JOIN: Return all records from the right table, and the matched records from the left table</li>
+        <li>FULL (OUTER) JOIN: Return all records when there is a match in either left or right table</li>
+      </ul>
+<pre><code class="language-sql">-- INNER JOIN Syntax
+SELECT column_name(s) FROM table1 INNER JOIN table2 ON table1.column_name = table2.column_name;
+-- LEFT JOIN Syntax
+SELECT column_name(s) FROM table1 LEFT JOIN table2 ON table1.column_name = table2.column_name;
+-- RIGHT JOIN Syntax
+SELECT column_name(s) FROM table1 RIGHT JOIN table2 ON table1.column_name = table2.column_name;
+-- FULL OUTER JOIN Syntax
+SELECT column_name(s) FROM table1 FULL OUTER JOIN table2 ON table1.column_name = table2.column_name;
+-- Self JOIN Syntax
+SELECT column_name(s) FROM table1 T1, table1 T2 WHERE condition;</code></pre>
+
+      <h3>SQL View (Virtual tables)</h3>
+      <p>join太花資源，所以用這個方式比較簡單，效能會快很多</p>
+      <p>檢視表View是存起來的查詢，看起來像一張表但資料不實際儲存，每次讀取時才從原表查出來。常用的複雜查詢（例如上面的 JOIN）存成 View 後，就能像表一樣直接 SELECT：（原筆記為截圖）</p>
+
+      <h3>Specifying Updates in SQL</h3>
+      <p>The INSERT INTO SELECT statement copies data from one table and inserts it into another table. INSERT INTO SELECT requires that data types in source and target tables match. The existing records in the target table are unaffected.</p>
+<pre><code class="language-sql">INSERT INTO table2
+SELECT * FROM table1
+WHERE condition; //Copy all columns from table1 to table2
+INSERT INTO table2 (column1, column2, column3, ...)
+SELECT column1, column2, column3, ...
+FROM table1 //Copy only some columns from table1 into table2
+WHERE condition;</code></pre>
+      <p>The UPDATE statement is used to modify the existing records in a table.</p>
+<pre><code class="language-sql">UPDATE table_name
+SET column1 = value1, column2 = value2, ...
+WHERE condition;
+-- E.g., UPDATE airportMetro SET csNum = '5' WHERE airportMetro . uid = 24;</code></pre>
+
+      <h3>MariaDB Database system + PHP</h3>
+      <p>You can connect to and manipulate databases with PHP.</p>
+      <ol>
+        <li>Connect to MariaDB. 連接主機</li>
+        <li>Select the database to use. 選擇連接的資料庫(指定)</li>
+        <li>Build a query string. 寫SQL語法</li>
+        <li>Perform the query. 執行SQL語法</li>
+        <li>Retrieve the results and output them to a web page. 回傳資料並將其展示出來(或分析)</li>
+        <li>Repeat Steps 3 through 5 until all desired data has been retrieved. repeat寫、查、索取</li>
+        <li>Disconnect from MariaDB. 斷線</li>
+      </ol>
+      <p>PHP 5 and later can work with a MariaDB database using:</p>
+      <ul>
+        <li>MySQLi extension (the "i" stands for improved): 有SQL injection的問題</li>
+        <li>PDO (PHP Data Objects) (it can work on 12 different database systems) (推薦這個，bind to value還啥ㄉ 可以保護)</li>
+      </ul>
+      <p>PHP Data Objects</p>
+      <ul>
+        <li>Install PDO (http://php.net/manual/en/pdo.installation.php)</li>
+        <li>Check phpinfo via phpinfo function e.g., phpinfo(); 確認版本、函式庫、套件那些</li>
+        <li>Please set extension=php_pdo_mysql.dll</li>
+      </ul>
+<pre><code class="language-php"># 安裝 mysqli 與 PDO MySQL 擴充元件
+RUN docker-php-ext-install mysqli pdo_mysql
+
+$conn = new PDO(
+     "mysql:host=localhost;dbname=school;charset=utf8mb4",
+     "root",
+     ""
+);
+
+$this-&gt;pdo=new PDO(
+        "mysql:host={$this-&gt;db_hostname};port={$this-&gt;db_port};",
+            $this-&gt;db_username,
+            $this-&gt;db_password,
+            array(
+              \PDO::MYSQL_ATTR_INIT_COMMAND =&gt; 'SET NAMES utf8'
+            )
+          );</code></pre>
+
+      <h3>SQL Injection（SQL 隱碼攻擊）</h3>
+      <p><strong>1. Definition｜定義</strong></p>
+      <p>SQL Injection（SQLi）是一種透過外部輸入改變原始 SQL 指令結構的攻擊方式。當程式沒有正確處理使用者輸入，直接將輸入內容嵌入 SQL 語法時，資料庫可能將原本應該是資料的內容視為指令執行。</p>
+      <p><strong>核心問題：Data 被當成 Code 執行。</strong></p>
+      <p>可能造成的影響：</p>
+      <ul>
+        <li>繞過原本的查詢條件或登入驗證。</li>
+        <li>取得未經授權的資料。</li>
+        <li>修改或刪除資料庫內容。</li>
+        <li>洩漏使用者的個人資訊。</li>
+      </ul>
+      <p><strong>2. Example｜實際範例</strong></p>
+      <p>假設 MariaDB 中有一個 <code>airportmetro</code> 資料表。</p>
+      <table>
+        <thead><tr><th>uid</th><th>name</th><th>stype</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>台北車站</td><td>地下車站</td></tr>
+          <tr><td>2</td><td>三重站</td><td>高架車站</td></tr>
+          <tr><td>3</td><td>林口站</td><td>高架車站</td></tr>
+          <tr><td>4</td><td>體育大學站</td><td>地下車站</td></tr>
+        </tbody>
+      </table>
+      <p>2.1 不安全的 PHP 寫法</p>
+<pre><code class="language-php">$stype = $_GET['stype'];
+
+$sql = "SELECT * FROM airportmetro
+        WHERE stype = '{$stype}'";
+
+$rss = $db-&gt;query($sql);</code></pre>
+      <ul>
+        <li><code>$_GET['stype']</code>：取得使用者透過 URL 傳入的參數。</li>
+        <li><code>{$stype}</code>：PHP String Interpolation（字串插值），直接將變數內容放入 SQL 字串。</li>
+      </ul>
+      <p>2.2 正常輸入</p>
+      <p>使用者輸入：<code>地下車站</code>　實際執行的 SQL：</p>
+<pre><code class="language-sql">SELECT * FROM airportmetro
+WHERE stype = '地下車站';</code></pre>
+      <p>查詢結果：</p>
+      <table>
+        <thead><tr><th>name</th><th>stype</th></tr></thead>
+        <tbody>
+          <tr><td>台北車站</td><td>地下車站</td></tr>
+          <tr><td>體育大學站</td><td>地下車站</td></tr>
+        </tbody>
+      </table>
+      <p>2.3 SQL Injection</p>
+      <p>在自己的測試環境中，假設使用者輸入：<code>地下車站' OR '1'='1</code>　實際執行的 SQL：</p>
+<pre><code class="language-sql">SELECT * FROM airportmetro
+WHERE stype = '地下車站' OR '1'='1';</code></pre>
+      <p>由於 <code>'1'='1'</code> 永遠成立，所有資料都符合 WHERE 條件。</p>
+      <table>
+        <thead><tr><th>stype</th><th>原始條件</th><th>1=1</th><th>OR 結果</th></tr></thead>
+        <tbody>
+          <tr><td>地下車站</td><td>TRUE</td><td>TRUE</td><td>TRUE</td></tr>
+          <tr><td>高架車站</td><td>FALSE</td><td>TRUE</td><td>TRUE</td></tr>
+        </tbody>
+      </table>
+      <p>結果：回傳所有車站，而非只有地下車站。使用者輸入改變了原本的 SQL 查詢邏輯，因此構成 SQL Injection。</p>
+      <p><strong>3. Prevention｜預防方式</strong></p>
+      <p>3.1 Prepared Statement（預備陳述式）：事先定義 SQL 指令的結構，並將資料值保留為 Placeholder（占位符）。</p>
+<pre><code class="language-sql">SELECT * FROM airportmetro
+WHERE stype = :stype;</code></pre>
+      <p><code>:stype</code> 為 Named Placeholder（具名占位符），等待後續傳入資料。</p>
+      <p>3.2 Parameter Binding（參數綁定）：將資料值與 SQL 指令分開處理。使用課堂中的自訂 mysql class：</p>
+<pre><code class="language-php">$stype = $_GET['stype'];
+
+$sql = "SELECT * FROM airportmetro
+        WHERE stype = :stype";
+
+$rss = $db-&gt;query($sql, [
+      'stype' =&gt; $stype
+]);</code></pre>
+      <p>其中：</p>
+      <ul>
+        <li><code>:stype</code>：SQL 中的具名占位符。</li>
+        <li><code>'stype'</code>：PHP 關聯式陣列的 Key，對應占位符。</li>
+        <li><code>$stype</code>：實際傳入的資料值。</li>
+        <li><code>=&gt;</code>：建立 Key 與 Value 的對應關係。</li>
+      </ul>
+      <p>若使用者輸入包含 SQL 語法的字串，正確的參數綁定會將整段輸入視為單一資料值，而非新的 SQL 指令。因此，前面的測試輸入將回傳 0 筆資料，而不是所有車站。</p>
+      <p><strong>4. PDO｜原生 PDO 寫法</strong></p>
+<pre><code class="language-php">$sql = "SELECT * FROM airportmetro
+        WHERE stype = :stype";
+
+$stmt = $db-&gt;prepare($sql);
+
+$stmt-&gt;execute([
+    'stype' =&gt; $_GET['stype']
+]);
+
+$rss = $stmt-&gt;fetchAll(PDO::FETCH_ASSOC);</code></pre>
+      <table>
+        <thead><tr><th>Method</th><th>Function</th></tr></thead>
+        <tbody>
+          <tr><td><code>prepare()</code></td><td>準備 SQL 指令</td></tr>
+          <tr><td><code>execute()</code></td><td>傳入參數並執行 SQL</td></tr>
+          <tr><td><code>fetchAll()</code></td><td>取得所有查詢結果</td></tr>
+          <tr><td><code>PDO::FETCH_ASSOC</code></td><td>使用欄位名稱作為陣列 Key</td></tr>
+        </tbody>
+      </table>
+      <p>課堂使用的自訂 <code>mysql</code> class 很可能將上述操作封裝成 query() 方法，實際實作須查看 <code>mysql.php</code>。</p>
+<pre><code class="language-php">$rss = $db-&gt;query($sql, [
+    'stype' =&gt; $stype
+]);</code></pre>
+      <p><strong>5. Placeholder｜占位符的種類</strong></p>
+      <p>Named Placeholder（具名占位符）</p>
+<pre><code class="language-php">$sql = "SELECT * FROM airportmetro
+           WHERE stype = :stype
+           AND name = :name";
+
+$stmt = $db-&gt;prepare($sql);
+
+$stmt-&gt;execute([
+      'stype' =&gt; '地下車站',
+      'name' =&gt; 'A1(台北車站)'
+]);</code></pre>
+      <p>使用名稱對應參數，不必依照占位符出現的順序排列陣列。</p>
+      <p>Positional Placeholder（位置占位符）</p>
+<pre><code class="language-php">$sql = "SELECT * FROM airportmetro
+        WHERE stype = ?
+         AND name = ?";
+
+$stmt = $db-&gt;prepare($sql);
+
+$stmt-&gt;execute([
+      '地下車站',
+      'A1(台北車站)'
+]);</code></pre>
+      <p>使用數字索引陣列，參數順序必須與 <code>?</code> 出現的順序相同。</p>
+      <table>
+        <thead><tr><th>比較</th><th>Named</th><th>Positional</th></tr></thead>
+        <tbody>
+          <tr><td>符號</td><td><code>:name</code></td><td><code>?</code></td></tr>
+          <tr><td>對應方式</td><td>名稱</td><td>順序</td></tr>
+          <tr><td>傳入陣列</td><td>Associative Array</td><td>Indexed Array</td></tr>
+          <tr><td>可防止 SQL Injection</td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <p><strong>6. Limitation｜參數綁定的限制</strong></p>
+      <p>Placeholder 只能用於 Data Values（資料值），不能用於 Identifiers（識別符）或 SQL 關鍵字。</p>
+      <table>
+        <thead><tr><th>項目</th><th>可以使用 Placeholder</th></tr></thead>
+        <tbody>
+          <tr><td>WHERE 的比較值</td><td>Yes</td></tr>
+          <tr><td>INSERT 的資料值</td><td>Yes</td></tr>
+          <tr><td>UPDATE 的資料值</td><td>Yes</td></tr>
+          <tr><td>Database Name</td><td>No</td></tr>
+          <tr><td>Table Name</td><td>No</td></tr>
+          <tr><td>Column Name</td><td>No</td></tr>
+          <tr><td>SQL Keyword</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <p>錯誤寫法：<code>SELECT * FROM :tableName;</code></p>
+      <p>因此課堂程式仍然使用 PHP 字串插值處理資料表名稱：</p>
+<pre><code class="language-php">$sql = "SELECT * FROM `{$db_database}`.`{$tableName}`
+          WHERE stype = :stype";</code></pre>
+      <p>如果資料表名稱來自使用者輸入，應使用 Whitelist（白名單）驗證。</p>
+<pre><code class="language-php">$allowedTables = ['airportmetro', 'aMetro'];
+
+if (!in_array($tableName, $allowedTables, true)) {
+    exit("Invalid table name");
+}</code></pre>
+      <p>注意：反引號與大括號本身都不能保證防止 SQL Injection。</p>
+      <p><strong>7. Application｜CSV 匯入 MariaDB</strong></p>
+<pre><code class="language-php">$sql = "INSERT INTO `{$db_database}`.`{$tableName}`
+          (`uid`,`name`,`lat`,`lng`,`stype`,`csNum`)
+          VALUES (NULL,:name,:lat,:lng,:stype,:csNum);";
+
+$db-&gt;query($sql, [
+      'name'   =&gt; $items[1],
+      'lat'    =&gt; $items[2],
+      'lng'    =&gt; $items[3],
+      'stype' =&gt; $items[4],
+      'csNum' =&gt; $items[5]
+]);</code></pre>
+      <p>將 CSV 中讀取的資料透過 Parameter Binding 傳入 SQL，避免外部檔案的內容直接改變 SQL 指令。</p>
+      <p>常見錯誤：HY093　<code>SQLSTATE[HY093]: Invalid parameter number</code></p>
+      <p>原因：傳入的參數數量或名稱與 SQL 中的 Placeholder 不一致。例如：</p>
+      <ul>
+        <li>SQL 有 5 個占位符，卻只傳入 4 個參數。</li>
+        <li>SQL 使用 <code>:name</code>，但陣列使用 <code>'stationName'</code>。</li>
+        <li>執行沒有占位符的 CREATE TABLE，卻傳入 INSERT 所需的參數。</li>
+      </ul>
+      <p><strong>8. Syntax Comparison｜符號比較</strong></p>
+      <table>
+        <thead><tr><th>語法</th><th>所屬</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><code>$name</code></td><td>PHP</td><td>定義或存取變數</td></tr>
+          <tr><td><code>{$name}</code></td><td>PHP</td><td>字串插值</td></tr>
+          <tr><td><code>$items[0]</code></td><td>PHP</td><td>存取數字索引陣列</td></tr>
+          <tr><td><code>$rs['name']</code></td><td>PHP</td><td>存取關聯式陣列</td></tr>
+          <tr><td><code>=&gt;</code></td><td>PHP</td><td>Key-Value 對應</td></tr>
+          <tr><td><code>-&gt;</code></td><td>PHP</td><td>存取物件的方法或屬性</td></tr>
+          <tr><td><code>:name</code></td><td>PDO</td><td>Named Placeholder</td></tr>
+          <tr><td><code>?</code></td><td>PDO</td><td>Positional Placeholder</td></tr>
+          <tr><td><code>`name`</code></td><td>SQL</td><td>識別資料表或欄位名稱</td></tr>
+          <tr><td><code>'name'</code></td><td>SQL</td><td>字串值</td></tr>
+          <tr><td><code>%</code></td><td>SQL LIKE</td><td>代表零至多個任意字元</td></tr>
+          <tr><td><code>_</code></td><td>SQL LIKE</td><td>代表一個任意字元</td></tr>
+        </tbody>
+      </table>
+      <p><strong>9. Additional Security｜其他安全措施</strong></p>
+      <ul>
+        <li>Least Privilege：資料庫帳號只取得必要權限，正式網站避免使用 root。</li>
+        <li>Input Validation：驗證輸入的資料型態、長度與允許值。</li>
+        <li>Whitelist：限制可使用的資料表及欄位名稱。</li>
+        <li>Error Handling：避免將完整資料庫錯誤、帳號及密碼輸出至前端。</li>
+        <li>Credential Management：避免將資料庫密碼直接存於公開的程式碼中。</li>
+      </ul>
+      <p><strong>10. Key Takeaways｜考試重點</strong></p>
+      <ul>
+        <li>SQL Injection：外部資料被當成 SQL 指令執行。</li>
+        <li>Prepared Statement：定義 SQL 指令結構。</li>
+        <li>Parameter Binding：將資料值與 SQL 指令分離。</li>
+        <li>Named Placeholder：使用 <code>:name</code>。</li>
+        <li>Positional Placeholder：使用 <code>?</code>。</li>
+        <li>Placeholder 只能代表資料值，不能代表資料表或欄位名稱。</li>
+        <li>PHP 的 <code>{}</code> 僅為字串插值語法，不具 SQL Injection 防護功能。</li>
+        <li>PDO 與 MySQLi 都可以透過正確的 Prepared Statement 防止 SQL Injection。</li>
+      </ul>
+      <p><strong>SQL is code. User input is data. Keep them separate.</strong></p>
+      <p><strong>11. Self-test｜自我測驗</strong>：題目整理在下面的「疑問與解答」。</p>
+
       <h2>疑問與解答</h2>
-      <p>這份筆記沒有記下疑問。</p>
+      <details class="qa"><summary>為什麼直接將 PHP 變數放入 SQL 字串可能造成 SQL Injection？</summary><p>待確認</p></details>
+      <details class="qa"><summary>為什麼 OR 1=1 會讓所有資料符合查詢條件？</summary><p>待確認</p></details>
+      <details class="qa"><summary>Prepared Statement 和 Parameter Binding 有什麼差異？</summary><p>待確認</p></details>
+      <details class="qa"><summary>{$stype} 與 :stype 有什麼差異？</summary><p>待確認</p></details>
+      <details class="qa"><summary>Named Placeholder 與 Positional Placeholder 有什麼差異？</summary><p>待確認</p></details>
+      <details class="qa"><summary>為什麼資料表名稱不能使用 Parameter Binding？</summary><p>待確認</p></details>
+      <details class="qa"><summary>SQLSTATE[HY093] 代表什麼錯誤？</summary><p>待確認</p></details>
+      <details class="qa"><summary>為什麼正式網站不應使用 root 帳號連接資料庫？</summary><p>待確認</p></details>
 
       <h2>待辦</h2>
       <p>這份筆記沒有記下待辦事項。</p>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>WebGIS 後端：登入登出與 PHP Session · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
+</head>
+<body data-id="w09-lecture-webgis-backend" data-type="lecture">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>學習目標</h2>
+      <ul class="goals">
+        <li>能說明 HTTP 為什麼「記不住」使用者，以及 Session 與 Cookie 如何合作記住登入狀態</li>
+        <li>能說出登入系統每個檔案的角色，以及 sign in、sign out 時各是哪一段程式在執行</li>
+        <li>能從 index.php 第 1 行開始，追蹤一次請求經過哪些判斷、最後輸出哪個畫面</li>
+        <li>能指出這個範例在安全性上的不足，知道正式系統還要補什麼</li>
+      </ul>
+
+      <h2>整體流程：三個步驟</h2>
+      <p>講義把這個系統的目標寫成三步：</p>
+      <ol>
+        <li>在 <strong>index.php</strong> 輸入帳號與密碼。</li>
+        <li>登入成功後看到主畫面 <strong>main.php</strong>（W06 的 OpenLayers 展示系統）。</li>
+        <li>看完後<strong>登出</strong>。</li>
+      </ol>
+      <p>而且整個流程必須用 PHP 的 session 變數與函式完成。這裡的關鍵在於：使用者看到的網址自始至終都是 index.php，main.php、登入表單、登出訊息都是被 index.php 用 <code>include</code> 帶進來的「片段」，不是讓瀏覽器直接打開的頁面。</p>
+
+      <h2>為什麼需要 Session</h2>
+      <p>HTTP 是<dfn class="term">無狀態<span>stateless</span></dfn>的：瀏覽器每次送出請求，伺服器處理完就忘了。上一次你送過正確的帳密，下一次請求伺服器並不知道。如果沒有其他機制，每打開一頁都要重新登入。</p>
+      <p><dfn class="term">Session<span>session</span></dfn>就是讓多個頁面（多次請求）共用資料的方法。講義的定義：</p>
+      <ul>
+        <li><code>$_SESSION</code>：一個<strong>全域的關聯陣列</strong>，裡面放目前這位使用者的 session 變數；寫進去的值在之後的頁面還讀得到。</li>
+        <li><code>session_start()</code>：用來啟動 session，要先呼叫才能使用 <code>$_SESSION</code>。</li>
+      </ul>
+      <p>實際的運作（用範例實測）：</p>
+      <table>
+        <thead><tr><th></th><th>存在哪裡</th><th>內容</th><th>誰看得到</th></tr></thead>
+        <tbody>
+          <tr><td>Session 資料</td><td>伺服器上的檔案</td><td><code>$_SESSION</code> 的內容，例如 <code>authenticated|b:1;</code></td><td>只有伺服器</td></tr>
+          <tr><td>Cookie <code>PHPSESSID</code></td><td>瀏覽器</td><td>一串 ID，用來找到上面那個檔案</td><td>使用者可以在開發者工具看到</td></tr>
+        </tbody>
+      </table>
+      <p>第一次呼叫 <code>session_start()</code> 時，伺服器建立新的 session，並在回應裡用 <code>Set-Cookie</code> 把 ID 交給瀏覽器；之後瀏覽器每次請求都自動帶回這個 cookie，伺服器的 <code>session_start()</code> 就用它找回同一份資料。因為使用者只拿得到 ID、改不到內容，「已登入」這個狀態放在 session 比放在 cookie 安全。</p>
+      <div class="callout tip"><p><code>session_start()</code> 會送出 HTTP 標頭（Set-Cookie），所以必須在任何 HTML 輸出之前呼叫。範例把它放在 funs.php，並讓 index.php 的第一行就 <code>require_once</code> 它，<code>&lt;!DOCTYPE html&gt;</code> 緊接在 <code>?&gt;</code> 後面，中間沒有任何空白或換行。</p></div>
+
+      <h2>各檔案的角色</h2>
+      <table>
+        <thead><tr><th>檔案</th><th>角色</th><th>什麼時候被執行</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.php</code></td><td>唯一入口，決定要顯示哪個畫面</td><td>每一次請求</td></tr>
+          <tr><td><code>funs.php</code></td><td>啟動 session、定義判斷函式、擋掉不是從 index.php 進來的請求</td><td>每一次請求（被 index.php 第一行載入）</td></tr>
+          <tr><td><code>authenticate.php</code></td><td>登入表單與錯誤訊息</td><td><code>isAuthenticated()</code> 回傳 false 時</td></tr>
+          <tr><td><code>main.php</code></td><td>地圖系統的 HTML，載入 map.js、main.js、draw.js</td><td><code>isAuthenticated()</code> 回傳 true 時</td></tr>
+          <tr><td><code>signout.php</code></td><td>「成功登出，3 秒後返回首頁」</td><td>網址有 <code>?signout</code> 時，由 <code>isAuthenticated()</code> 帶進來</td></tr>
+        </tbody>
+      </table>
+
+      <h2>index.php：入口與分流</h2>
+<pre><code class="language-php">&lt;?
+  require_once(__DIR__."/funs.php");
+?&gt;&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-TW"&gt;
+  &lt;head&gt; … &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id="container"&gt;
+      &lt;?
+        if(isAuthenticated())
+          include(__DIR__."/main.php");
+        else
+          include(__DIR__."/authenticate.php");
+      ?&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <ul>
+        <li><code>__DIR__</code> 是「這個檔案所在的資料夾」的絕對路徑，接上檔名就不怕從哪裡執行而找不到檔案。</li>
+        <li><code>require_once</code>：檔案不存在就停止（嚴重錯誤），而且同一次請求只載入一次。funs.php 是每個檔案都需要的「門」，所以用 require_once。</li>
+        <li><code>include</code>：把另一個檔案的輸出插在這個位置。瀏覽器收到的是一份已經組合好的 HTML，看不到 include 這件事。</li>
+        <li>分流的依據只有一個：<code>isAuthenticated()</code> 的回傳值。</li>
+      </ul>
+
+      <h2>funs.php：啟動 Session 與擋住其他入口</h2>
+<pre><code class="language-php">//簡易寫法,但是容易出錯
+//session_start();
+//複雜且較安全的寫法
+if(php_sapi_name()!= "cli" &amp;&amp; session_status() == PHP_SESSION_NONE)
+  session_start();</code></pre>
+      <p>講義列出兩種寫法。直接 <code>session_start()</code> 在 session 已經啟動時再呼叫一次會產生通知；較安全的寫法多了兩個檢查：</p>
+      <ul>
+        <li><code>php_sapi_name()!="cli"</code>：不是在命令列（例如 <code>php funs.php</code>）執行時才開 session；命令列沒有瀏覽器、也沒有 cookie。</li>
+        <li><code>session_status()==PHP_SESSION_NONE</code>：還沒開過才開。</li>
+      </ul>
+<pre><code class="language-php">function isIndex(){
+  if($_SERVER['SCRIPT_NAME']=='/index.php')   //執行中的 PHP 的檔名
+    return true;
+  else
+    return false;
+}
+function stop(){
+  header("HTTP/1.0 404 Not Found");
+  exit;
+}
+if(!isIndex()){   //禁止從非 index.php 進入
+  stop();
+}</code></pre>
+      <p><code>$_SERVER['SCRIPT_NAME']</code> 是瀏覽器這次請求的那支 PHP；被 include 的檔案不會改變它。所以從 index.php 進來時檢查通過，直接打開 main.php 時 SCRIPT_NAME 是 /main.php，就回傳 404 並 <code>exit</code>。因為每個 PHP 檔開頭都 require_once funs.php，等於每個檔案都有這道檢查，沒登入的人沒辦法直接打開地圖頁。</p>
+      <div class="callout warn">
+        <p>講義第 66 頁的 isIndex() 是比對 <code>=='/index.php'</code>；老師提供的程式碼改成 <code>basename($_SERVER['SCRIPT_NAME'])=='index.php'</code>。差別在於：網站如果放在子資料夾（例如 /webgis/index.php），講義的寫法會把 index.php 自己也擋掉，basename 的寫法只比對檔名所以不受影響。</p>
+      </div>
+
+      <h2>isAuthenticated()：登入、登出都在這裡</h2>
+<pre><code class="language-php">function isAuthenticated(){
+  if(isset($_GET['signout'])){                 //當觸發登出時
+    unset($_SESSION['authenticated']);         //解除 session:authenticated
+    include(__DIR__."/signout.php");
+    return false;
+  }else if(!isset($_SESSION['authenticated'])){
+    if(isset($_POST['user'])){                 //當有登入動作時,進行帳號密碼判斷
+      if($_POST['user']=='test' &amp;&amp; $_POST['pswd']=='abc@123456'){
+        $_SESSION['authenticated']=true;
+      }
+    }
+  }
+  if(isset($_SESSION['authenticated']))
+    return true;
+  else
+    return false;   //讓後面的程式知道還沒有通過登入認證
+}</code></pre>
+      <p>這個函式依序做三件事，順序就是講義紅色箭頭標的重點：</p>
+      <table>
+        <thead><tr><th>順序</th><th>條件</th><th>做什麼</th><th>這次請求是</th></tr></thead>
+        <tbody>
+          <tr><td>①</td><td>網址有 <code>?signout</code></td><td>刪掉 <code>$_SESSION['authenticated']</code>，輸出登出訊息，回傳 false</td><td><strong>sign out</strong></td></tr>
+          <tr><td>②</td><td>還沒登入，且有 <code>$_POST['user']</code></td><td>比對帳密，正確就寫入 <code>$_SESSION['authenticated']=true</code></td><td><strong>sign in</strong></td></tr>
+          <tr><td>③</td><td>（一定會執行）</td><td>只看 <code>$_SESSION['authenticated']</code> 有沒有設定，回傳 true／false</td><td>判斷結果</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><code>isset()</code> 判斷變數或陣列元素「存在且不是 null」。網址只寫 <code>?signout</code> 沒有值，<code>$_GET['signout']</code> 是空字串，isset 仍然成立。</li>
+        <li><code>unset()</code> 刪除一個變數或陣列元素；這裡只刪掉 authenticated 這一格，session 本身還在。</li>
+        <li>已經登入時，② 整段被跳過，所以不用每頁都送帳密，這就是 session 的作用。</li>
+        <li>帳密寫死在程式裡只是示範，程式註解也寫著之後可以改成用資料庫判斷（接上 W08 的 MariaDB）。</li>
+      </ul>
+      <div class="callout warn"><p>講義第 67、70 頁的程式寫的是 <code>include(__DIR__."/signouted.php")</code>，但第 73 頁的檔名和老師提供的程式都是 <strong>signout.php</strong>。照講義打 signouted.php 會找不到檔案（include 只會發出警告、程式繼續執行，所以畫面上只是少了登出訊息）。</p></div>
+
+      <h2>authenticate.php 與 signout.php：被帶進來的畫面</h2>
+      <p>authenticate.php 是 Bootstrap 的水平表單：</p>
+<pre><code class="language-html">&lt;form class='form-horizontal' method='post' action=''&gt;
+  &lt;input type='text'     name='user' …&gt;
+  &lt;input type='password' name='pswd' …&gt;
+  &lt;button type='submit'&gt;Sign in&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      <ul>
+        <li><code>method='post'</code>：帳密放在請求本文，不會出現在網址列；PHP 用 <code>$_POST['user']</code>、<code>$_POST['pswd']</code> 讀取，名稱就是 input 的 <code>name</code>。</li>
+        <li><code>action=''</code>（講義）或 <code>action='index.php'</code>（老師的程式）：送回同一個入口。空字串代表送到目前的網址。</li>
+        <li>表單下方的判斷 <code>if(isset($_POST['user']))</code>：能執行到這裡，代表 isAuthenticated() 回傳 false；如果這次又有送帳號，那就是帳密錯了，所以印出「帳號或密碼錯誤」。這是一個利用「執行到這裡的條件」來推論結果的寫法。</li>
+      </ul>
+      <p>signout.php 只輸出一段訊息與 <code>&lt;meta http-equiv="refresh" content="3;url=index.php" /&gt;</code>：瀏覽器 3 秒後自動請求 index.php，這時已經沒有登入狀態，就回到登入表單。</p>
+      <div class="callout tip"><p>實際執行時，登出那一頁會同時看到「成功登出」和登入表單：signout.php 是在 isAuthenticated() 裡面被 include 的，函式接著回傳 false，index.php 又 include 了 authenticate.php。講義第 74 頁的截圖只框出登出訊息那一塊。</p></div>
+
+      <h2>一次請求的完整順序</h2>
+      <p>以「按下 Sign in、帳密正確」為例，從伺服器收到請求到瀏覽器畫出地圖：</p>
+      <ol>
+        <li>瀏覽器送出 <code>POST /index.php</code>（帶 user、pswd 與 PHPSESSID cookie）。</li>
+        <li>index.php 第 1 行 → require_once funs.php → <code>session_start()</code> 找回 session → 定義函式 → isIndex() 通過。</li>
+        <li>index.php 輸出 head。</li>
+        <li>body 裡呼叫 isAuthenticated()：沒有 signout → 還沒登入且有 POST → 帳密正確，寫入 session → 回傳 true。</li>
+        <li>include main.php：輸出導覽列、側邊欄、地圖 div 與三個 script 標籤。</li>
+        <li>PHP 執行完畢，把 $_SESSION 存回伺服器的 session 檔。</li>
+        <li>瀏覽器收到 HTML：依序執行 head 裡的函式庫 → map.js（建立地圖與圖層選單）→ main.js → draw.js → DOM 載入完成後執行各檔的 <code>$(function(){…})</code>。</li>
+      </ol>
+      <p>每一種情境（第一次打開、帳密錯誤、已登入、登出）的逐步流程，以及瀏覽器端 JavaScript 的順序，都整理在<a href="../code/w09-login-session.html">範例程式頁的「程式執行流程」</a>。</p>
+
+      <h2>這個範例還缺什麼（延伸）</h2>
+      <p>以下是 AI 補充、講義沒有提到的內容，給之後想把它做成正式系統時參考：</p>
+      <ul>
+        <li><strong>密碼不要寫在程式裡</strong>：改存資料庫，而且只存雜湊值，用 <code>password_hash()</code> 產生、<code>password_verify()</code> 比對；查詢帳號時用 W08 的占位符寫法，避免 SQL injection。</li>
+        <li><strong>登入成功後換一個 session ID</strong>：呼叫 <code>session_regenerate_id(true)</code>，避免別人事先塞給你一個 ID 再等你登入（session fixation）。範例實測登入前後 PHPSESSID 不變。</li>
+        <li><strong>登出時清乾淨</strong>：除了 unset，再呼叫 <code>session_destroy()</code>，必要時也讓 cookie 失效。</li>
+        <li><strong>用 HTTPS</strong>：表單的帳密與 cookie 在網路上傳送，沒有加密就可能被攔截。</li>
+        <li><strong>錯誤訊息不要分太細</strong>：範例統一顯示「帳號或密碼錯誤」，不告訴對方是哪一個錯，這是好的做法。</li>
+      </ul>
+
+      <h2>小結</h2>
+      <div class="callout key">
+        <p>每次請求都從 index.php 第 1 行開始：funs.php 先開 session、擋掉其他入口，isAuthenticated() 依序處理登出、登入，再依 <code>$_SESSION['authenticated']</code> 回傳結果，index.php 據此 include 地圖系統或登入表單。HTTP 本身記不住使用者，記住登入狀態的是伺服器上的 session，瀏覽器只拿著 PHPSESSID。</p>
+      </div>
+
+      <h2>外部資源</h2>
+      <div id="resources"></div>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

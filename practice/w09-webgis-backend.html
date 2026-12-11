@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <title>W09 課後練習：登入登出與 PHP Session · WebGIS 課程資料庫</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
+</head>
+<body data-id="w09-practice-webgis-backend" data-type="practice">
+  <div class="page">
+    <article>
+      <header id="page-head"></header>
+
+      <h2>觀念測驗</h2>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
+
+      <h3>程式執行流程與順序（5 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">1. 第一次打開登入系統的 index.php（還沒有任何 cookie），伺服器端的執行順序是？</p>
+        <ol class="opts"><li>include authenticate.php → require_once funs.php → session_start()</li><li>require_once funs.php → session_start() 建立新的 session 並送出 PHPSESSID → 檢查是從 index.php 進來 → 輸出 head → isAuthenticated() 回傳 false → include authenticate.php</li><li>isAuthenticated() → session_start() → require_once funs.php → include main.php</li><li>session_start() 只在按下 Sign in 之後才執行</li></ol>
+        <p class="explain">funs.php 在 index.php 第一行就被載入，所以每一次請求都會先開 session、再做判斷。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">2. 按下 Sign in、帳密正確，$_SESSION['authenticated'] 是在哪裡被設成 true？</p>
+        <ol class="opts"><li>main.php 的第一行</li><li>signout.php 裡</li><li>funs.php 的 isAuthenticated() 裡，比對 $_POST['user'] 與 $_POST['pswd'] 成立時</li><li>authenticate.php 的表單送出時，在瀏覽器裡設定</li></ol>
+        <p class="explain">authenticate.php 只負責畫表單；帳密的判斷與寫入 session 都在 isAuthenticated() 的第二段。PHP 在這次請求結束時才把 session 存回檔案。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">3. 按下「登出」（?signout）後，實測那一頁同時出現「成功登出」和登入表單。原因是？</p>
+        <ol class="opts"><li>isAuthenticated() 先 include signout.php 輸出訊息、再回傳 false，index.php 拿到 false 又 include 了 authenticate.php</li><li>signout.php 裡也寫了登入表單</li><li>瀏覽器把兩個頁面疊在一起</li><li>meta refresh 提早執行了</li></ol>
+        <p class="explain">signout.php 是在函式裡被 include 的，輸出的位置就在 index.php 的 container 裡；之後 if／else 走 else 分支。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">4. 已經登入後重新整理頁面，isAuthenticated() 的判斷過程是？</p>
+        <ol class="opts"><li>直接執行 main.php，不經過 index.php</li><li>再比對一次 $_POST 的帳密 → 成功才 include main.php</li><li>沒有 ?signout → $_SESSION['authenticated'] 已設定，跳過帳密判斷 → 回傳 true → include main.php</li><li>session 已過期，一定回到登入頁</li></ol>
+        <p class="explain">session_start() 用瀏覽器帶來的 PHPSESSID 找回同一份資料，所以不必每次都送帳密，這就是 session 的作用。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">5. 登入成功、main.php 的 HTML 送到瀏覽器後，JavaScript 的執行順序是？</p>
+        <ol class="opts"><li>三個檔案的程式都要等 DOM 載入完成才開始執行</li><li>head 的函式庫 → map.js 立刻執行（建立地圖、產生圖層選單）→ main.js 立刻執行（呼叫 updateSize）→ draw.js → DOM 載入完成後，依序執行三個檔案登記的 $(function(){…})</li><li>draw.js → main.js → map.js，倒過來執行</li><li>map.js 要等使用者按下「圖層列表」才執行</li></ol>
+        <p class="explain">寫在 $(function(){…}) 外面的程式一載入就跑；包在裡面的先登記、DOM 準備好後才依登記順序執行。</p>
+      </div>
+
+      <h3>前後端架構與系統設計（5 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">6. Session 與 Cookie 在登入系統裡的分工，何者正確？</p>
+        <ol class="opts"><li>瀏覽器的 cookie 只存一串 PHPSESSID；登入狀態（authenticated）存在伺服器的 session 檔裡</li><li>登入狀態直接存在 cookie 裡，伺服器不存任何東西</li><li>Session 存在瀏覽器，Cookie 存在伺服器</li><li>兩者都存在資料庫裡</li></ol>
+        <p class="explain">實測 session 檔登入後是 authenticated|b:1;。使用者只拿得到 ID、改不了內容，比把狀態存在 cookie 安全。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">7. 在網址直接打開 main.php 會得到 404。是哪段程式擋下的？</p>
+        <ol class="opts"><li>main.php 裡有檢查密碼</li><li>伺服器設定禁止所有 .php 檔</li><li>funs.php 最後的 if(!isIndex()) stop();：SCRIPT_NAME 不是 index.php 就送出 404 並 exit</li><li>瀏覽器的安全機制</li></ol>
+        <p class="explain">每個 PHP 檔開頭都 require_once funs.php，所以每個檔案都有這道檢查；被 index.php include 時 SCRIPT_NAME 仍是 index.php，才會通過。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">8. 這個系統的所有畫面（登入表單、地圖、登出訊息）都由 index.php 用 include 帶進來，這樣設計的好處是？</p>
+        <ol class="opts"><li>瀏覽器可以同時打開所有畫面</li><li>只有一個入口，登入檢查只要寫在一個地方，其他檔案無法繞過它被單獨打開</li><li>可以不用 session</li><li>檔案比較小，所以網頁比較快</li></ol>
+        <p class="explain">使用者看到的網址永遠是 index.php；顯示哪個畫面完全由 isAuthenticated() 的結果決定。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">9. 為什麼 index.php 的第一行就要 require_once funs.php，並讓 &lt;!DOCTYPE html&gt; 緊接在 ?&gt; 後面？</p>
+        <ol class="opts"><li>這樣瀏覽器才會快取網頁</li><li>DOCTYPE 一定要放在 PHP 裡面</li><li>PHP 規定 require_once 只能寫在第一行</li><li>session_start() 要送出 Set-Cookie 標頭，標頭必須在任何 HTML 輸出之前送出</li></ol>
+        <p class="explain">一旦開始輸出內容，HTTP 標頭就送出去了，之後才 session_start() 可能出現 headers already sent 的警告。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">10. 範例把帳密寫死在 funs.php（test／abc@123456）。做成正式系統時，比較好的設計是？</p>
+        <ol class="opts"><li>帳號存在資料庫、密碼只存 password_hash() 的雜湊值，登入時用占位符查詢帳號、password_verify() 比對</li><li>把密碼存在 cookie 裡</li><li>用 GET 把帳密放在網址上傳送</li><li>把帳密改寫在 JavaScript 裡，在瀏覽器比對</li></ol>
+        <p class="explain">程式註解也寫了「未來可更改為使用資料庫判斷」。在瀏覽器比對等於把密碼公開；GET 會讓密碼出現在網址與瀏覽紀錄裡。</p>
+      </div>
+
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="3">
+        <p class="q">11. index.php 載入 funs.php 用 require_once，帶入畫面用 include，兩者的差別是？</p>
+        <ol class="opts"><li>兩者完全一樣</li><li>require_once 每次呼叫都會重新執行一次</li><li>require 找不到檔案會嚴重錯誤並停止，_once 讓同一次請求只載入一次；include 找不到只發出警告並繼續執行</li><li>include 只能用在 HTML 檔</li></ol>
+        <p class="explain">funs.php 是每個檔案都需要的「門」，缺了就不該繼續，所以用 require_once；authenticate.php、main.php 也各自 require_once 它，但只會真正載入一次。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">12. 登出時用 <code>unset($_SESSION['authenticated'])</code> 和 <code>session_destroy()</code> 的差別是？</p>
+        <ol class="opts"><li>兩者完全一樣</li><li>session_destroy 只刪掉一個變數</li><li>unset 會刪掉瀏覽器的 cookie</li><li>unset 只刪掉這一個 session 變數，session 本身和 ID 都還在；session_destroy 會把整個 session 的資料刪掉</li></ol>
+        <p class="explain">範例只用了 unset，實測登出後 session 檔變成空的、PHPSESSID 不變。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">13. 登出連結只寫 <code>href="?signout"</code>（沒有 =值），<code>isset($_GET['signout'])</code> 的結果是？</p>
+        <ol class="opts"><li>true：參數存在，值是空字串</li><li>null</li><li>false：沒有值就不算存在</li><li>會出現錯誤</li></ol>
+        <p class="explain">isset 判斷的是「存在且不是 null」，空字串也算存在。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">14. 登入表單用 method='post' 而不是 'get'，差別在哪？</p>
+        <ol class="opts"><li>POST 會自動加密，GET 不會</li><li>兩者沒有差別</li><li>GET 無法傳送密碼欄位</li><li>POST 把帳密放在請求本文，不會出現在網址列與瀏覽紀錄；GET 會把它們接在網址後面</li></ol>
+        <p class="explain">POST 只是不放在網址上，並不是加密；真正要保護傳輸內容要用 HTTPS。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">15. 用工具只送出 user=test（沒有 pswd 欄位）到 index.php，實測出現什麼？</p>
+        <ol class="opts"><li>登入成功</li><li>Warning: Undefined array key "pswd"，登入失敗、顯示帳號或密碼錯誤</li><li>伺服器當掉</li><li>出現 404</li></ol>
+        <p class="explain">isAuthenticated() 直接讀 $_POST['pswd'] 沒有先檢查是否存在。可以改成 ($_POST['pswd'] ?? '') 避免警告。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">16. 照講義第 67 頁打成 <code>include(__DIR__."/signouted.php");</code>，但資料夾裡的檔案叫 signout.php。按登出後會怎樣？</p>
+        <ol class="opts"><li>自動建立 signouted.php</li><li>不會登出</li><li>整個系統停止並顯示空白頁</li><li>出現 include 的警告、少了「成功登出」的訊息，但仍會登出並顯示登入表單</li></ol>
+        <p class="explain">include 找不到檔案只是警告、程式繼續：unset 已經執行、函式照樣回傳 false。換成 require 才會停止。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">17. 登入後地圖顯示的是 Google 底圖，側邊欄勾選的卻是「通用電子地圖」。原因是？</p>
+        <ol class="opts"><li>initLayers() 讓第 3 個單選鈕（通用電子地圖）預設勾選，但 DOM ready 後執行的 setLayer('Google Maps') 顯示的是 Google</li><li>通用電子地圖的伺服器沒有回應</li><li>Google 底圖蓋在所有圖層上面</li><li>單選鈕的事件綁定錯誤</li></ol>
+        <p class="explain">兩段程式各自設定了「預設」，而且執行時間不同：一個在載入時、一個在 ready 後。改成一致即可。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">18. 用 Alt＋點選選到一個捷運站後，在「資料查詢」的文字框按 Backspace 刪字，捷運站也不見了。原因是？</p>
+        <ol class="opts"><li>Select 互動會自動刪除圖徵</li><li>keydown 監聽掛在整個 document 上，而且把 Backspace（8）也當成刪除鍵</li><li>文字框和地圖共用同一個 Source</li><li>Backspace 會重新整理頁面</li></ol>
+        <p class="explain">可以在事件裡先檢查 evt.target 是不是輸入框，或只認 Delete 鍵。</p>
+      </div>
+
+      <h2>實作題</h2>
+      <p>語法及程式撰寫（2 題，10%）：都在 W09 範例程式（framework_all）上修改，用 <code>php -S localhost:8000</code> 執行。解答都實際跑過。</p>
+      <div class="task">
+        <h3>1. 登出時清乾淨，而且只顯示登出訊息<span class="level">session_destroy、流程判斷</span></h3>
+        <p>目前按登出後，畫面同時出現「成功登出」與登入表單，而且 session 本身還在。請修改 funs.php 與 index.php：登出時刪掉整個 session，並讓登出那一頁只顯示「成功登出,3秒後返回首頁」。3 秒後自動回到登入表單的行為要保留。</p>
+        <details class="hint"><summary>提示</summary><p>先找出登入表單是被誰 include 進來的（index.php 的 else）。登出時網址一定有 <code>signout</code> 參數，可以拿它來多加一個判斷。</p></details>
+        <details class="solution"><summary>參考解答</summary>
+<pre><code class="language-php">// funs.php：isAuthenticated() 的登出段落
+if(isset($_GET['signout'])){
+  unset($_SESSION['authenticated']);
+  session_destroy();                       // 新增：刪掉整個 session
+  include(__DIR__."/signout.php");
+  return false;
+}
+
+// index.php：body 裡的分流
+if(isAuthenticated())
+  include(__DIR__."/main.php");
+else if(!isset($_GET['signout']))           // 新增：登出時不要再顯示登入表單
+  include(__DIR__."/authenticate.php");</code></pre>
+          <p>實測：登入後伺服器上有 session 檔；按登出後頁面只剩「成功登出,3秒後返回首頁」，session 檔被刪除；再開 index.php 回到 Sign in 表單。</p>
+        </details>
+      </div>
+      <div class="task">
+        <h3>2. 導覽列顯示帳號與瀏覽次數<span class="level">$_SESSION 讀寫</span></h3>
+        <p>登入成功後，導覽列的「WebGIS 展示系統」改成「WebGIS 展示系統（test，第 N 次）」：N 是這次登入後地圖頁被顯示的次數，重新整理就加 1；登出再登入要從 1 重新算。</p>
+        <details class="hint"><summary>提示</summary><p>帳號在登入成功的那一刻才拿得到（<code>$_POST['user']</code>），要存進 session 之後的請求才讀得到。計數要放在「每次顯示地圖頁都會執行」的地方，也就是 main.php。</p></details>
+        <details class="solution"><summary>參考解答</summary>
+<pre><code class="language-php">// funs.php：帳密正確的地方
+$_SESSION['authenticated']=true;
+$_SESSION['user']=$_POST['user'];          // 新增：記下帳號
+$_SESSION['views']=0;                      // 新增：重新計算次數
+
+// main.php：開頭的 PHP 區塊
+require_once(__DIR__."/funs.php");
+$_SESSION['views'] = ($_SESSION['views'] ?? 0) + 1;   // 新增：每顯示一次地圖頁就加 1
+
+// main.php：導覽列
+&lt;a class="navbar-brand"&gt;WebGIS 展示系統（&lt;?= htmlspecialchars($_SESSION['user']) ?&gt;，第 &lt;?= $_SESSION['views'] ?&gt; 次）&lt;/a&gt;</code></pre>
+          <p>實測：登入後顯示「WebGIS 展示系統（test，第 1 次）」，重新整理兩次變成第 2、3 次；登出再登入又回到第 1 次。<code>htmlspecialchars</code> 讓帳號裡的 &lt; &gt; 不會被當成 HTML。</p>
+        </details>
+      </div>
+
+      <nav id="pager"></nav>
+    </article>
+    <aside id="toc"></aside>
+  </div>
+</body>
+</html>

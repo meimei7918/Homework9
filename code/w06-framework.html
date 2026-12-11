@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>OpenLayers 框架範例：Bootstrap 介面＋圖層控制＋繪圖 · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w06-code-framework" data-type="code">
   <div class="page">
@@ -41,6 +41,23 @@
           <tr><td><code>js/draw.js</code></td><td>（未被載入）</td><td>建立 Draw、Select、Modify 互動，drawend 後把圖徵轉成 GeoJSON 下載</td><td>要在 index.html 加上 &lt;script src="js/draw.js"&gt; 才會生效</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>這包把程式拆成三個檔案，執行順序完全由 index.html 裡 &lt;script&gt; 的位置決定：<strong>函式庫在 head、map.js 在地圖 div 之後、main.js 最後</strong>。每支檔案又分成「載入時立刻執行」與「DOM ready 後才執行」兩部分。</p>
+      <h3>打開 index.html</h3>
+      <ol class="flow">
+        <li><span class="where client">head</span>依序載入 Bootstrap 3 的 CSS、jQuery 1.10.2、jQuery UI、Bootstrap JS、OpenLayers。</li>
+        <li><span class="where client">body</span>解析導覽列、側邊欄（圖層列表、資料查詢等 Accordion 區塊）、<code>&lt;div id="map"&gt;</code>。</li>
+        <li><span class="where client">map.js（立刻執行）</span>建立 View 與 Map（這時 div 已經存在）→ 準備 WMTS 的解析度設定 → 定義 layers 物件 → 執行 <code>initLayers()</code>：底圖產生單選鈕、套疊圖層產生勾選框，全部加進地圖。檔案最後的 <code>$(function(){…})</code> 先登記。</li>
+        <li><span class="where client">main.js（立刻執行）</span>登記自己的 ready 函式，並執行最下面的 <code>updateSize()</code>：算出容器高度、建立 Accordion、重算地圖大小。</li>
+        <li><span class="where client">DOM ready</span>依登記順序執行：map.js 的 ready 呼叫 <code>setLayer('EMAP')</code> 顯示通用電子地圖並綁定圖層選項的 change；main.js 的 ready 綁定側邊欄開關與視窗縮放。</li>
+        <li><span class="where client">draw.js</span>index.html 沒有載入它，所以繪圖相關的程式完全不會執行。</li>
+      </ol>
+      <h3>使用者勾選一個套疊圖層</h3>
+      <ol class="flow">
+        <li><span class="where client">change 事件</span>依勾選框的 value 找到 layers 裡對應的圖層 → <code>setVisible(true)</code>。</li>
+        <li><span class="where client">OpenLayers</span>圖層第一次變成可見時，才依 url 下載那個 GeoJSON 並畫出來（county.geojson 約 14 MB，會比較久）。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>index.html：載入順序很重要</h3>

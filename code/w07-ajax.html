@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>AJAX 範例：jQuery 傳資料給 PHP、PHP 回傳 JSON · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w07-code-ajax" data-type="code">
   <div class="page">
@@ -35,6 +35,22 @@
           <tr><td><code>ajax002.php</code></td><td>同上</td><td><code>json_encode(["GET"=&gt;$_GET, "POST"=&gt;$_POST], JSON_PRETTY_PRINT)</code></td><td>排版過的 JSON；所有值都是字串（"1"、"123"）</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>一個請求同時經過瀏覽器與伺服器兩端，而且瀏覽器<strong>不等回應</strong>就繼續往下執行。</p>
+      <h3>ajax2.html（成功的那一個）</h3>
+      <ol class="flow">
+        <li><span class="where client">載入頁面</span>載入 jQuery → DOM 準備好 → 執行 <code>$.ajax</code>：以 POST 送出 <code>./ajax002.php?demo=1&amp;b=2</code>，本文是 <code>id=123</code>。</li>
+        <li><span class="where client">不等待</span>$.ajax 立刻返回，後面的程式先執行完。</li>
+        <li><span class="where server">ajax002.php</span>送出 CORS 與 JSON 標頭 → 網址參數進 <code>$_GET</code>、本文進 <code>$_POST</code> → <code>json_encode</code> 成 JSON 輸出。</li>
+        <li><span class="where client">回應回來</span>dataType 是 json，jQuery 用 JSON.parse 轉成物件 → 呼叫 success → Console 印出物件，para1 顯示 <code>result.GET.demo</code> 的 1。</li>
+      </ol>
+      <h3>ajax1.html（一定失敗的那一個）</h3>
+      <ol class="flow">
+        <li><span class="where client">送出</span>和上面一樣，但沒有寫 dataType；送出後立刻印出 Hello!!。</li>
+        <li><span class="where server">ajax001.php</span>宣告 Content-Type 是 JSON，內容卻是 print_r 的文字。</li>
+        <li><span class="where client">回應回來</span>jQuery 照標頭當 JSON 解析 → 失敗 → 呼叫 error → 印出 ajax error，para1 不變。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>ajax1.html：為什麼一定是 ajax error</h3>

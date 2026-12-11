@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>WebGIS 展示系統：繪圖、刪除與 Popup · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w06-code-webgis-system" data-type="code">
   <div class="page">
@@ -45,6 +45,29 @@
           <tr><td><code>src/js/main.js</code></td><td>側邊欄開關、視窗縮放</td><td>和上一版相同，切換 class 後 <code>map.updateSize()</code></td><td>地圖大小跟著版面調整</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>和上一版 framework 相同的骨架，多了 proj4、點擊查詢與繪圖。請注意三支 JS 的順序：<strong>map.js → main.js → draw.js</strong>，draw.js 要用到 map，所以一定在 map.js 之後。</p>
+      <h3>打開 src/index.html</h3>
+      <ol class="flow">
+        <li><span class="where client">head</span>載入 Bootstrap、jQuery、jQuery UI、OpenLayers，以及 proj4（座標轉換）。</li>
+        <li><span class="where client">body</span>解析導覽列、側邊欄（圖層列表、資料查詢、繪圖）、地圖 div。</li>
+        <li><span class="where client">map.js（立刻執行）</span>先 <code>proj4.defs</code> 註冊 TWD97 並 <code>ol.proj.proj4.register</code> → 建立 View、Map → 定義 layers 與樣式 → <code>initLayers()</code> 產生選單 → 用 <code>map.on('singleclick', …)</code> 登記點擊查詢。最後的 ready 函式先登記。</li>
+        <li><span class="where client">main.js（立刻執行）</span>登記 ready 函式，執行 <code>updateSize()</code>。</li>
+        <li><span class="where client">draw.js（立刻執行）</span>整段包在 $(function(){…}) 裡，只是登記。</li>
+        <li><span class="where client">DOM ready</span>依序執行：map.js 顯示通用電子地圖、綁定圖層選項；main.js 綁定側邊欄；draw.js 建立繪圖圖層並綁定繪圖按鈕。</li>
+      </ol>
+      <h3>點一個機場捷運站</h3>
+      <ol class="flow">
+        <li><span class="where client">singleclick</span>找出點到的圖徵 → 有 name 屬性才組出資訊表 → 放進 Overlay 並 <code>setPosition</code>。</li>
+        <li><span class="where client">其他圖層</span>台北捷運站的屬性是中文欄位、沒有 name，所以點了不會跳出資訊表。</li>
+      </ol>
+      <h3>畫一個多邊形並下載</h3>
+      <ol class="flow">
+        <li><span class="where client">按 Polygon</span>移除舊的互動 → 建立 Draw(type: Polygon) 加到地圖。</li>
+        <li><span class="where client">在地圖上點</span>每點一下加一個頂點，雙擊結束 → drawend 觸發 → 圖徵放進繪圖圖層的 Source。</li>
+        <li><span class="where client">按下載</span>把繪圖圖層的圖徵寫成 GeoJSON（3857 轉回 4326）→ 設定成連結的 data: 網址 → 瀏覽器下載 draw.geojson。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>map.js 開頭：用 proj4 讓 OpenLayers 認得 TWD97</h3>

@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>CSS 範例：inline / 外部樣式、盒模型、定位、RWD · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w01-code-css" data-type="code">
   <div class="page">
@@ -40,6 +40,24 @@
           <tr><td><code>practice.html</code></td><td>練習用：自己新增一個 .css 檔，把 style 屬性搬過去</td><td>目前所有樣式都寫在 style 屬性裡</td><td>改完前後外觀應該一樣，差別是 HTML 裡不再有 style 屬性</td></tr>
         </tbody>
       </table>
+
+      <h2>程式執行流程</h2>
+      <p>這包沒有 JavaScript，但瀏覽器處理 HTML 與 CSS 也有固定的順序。理解這個順序，就知道為什麼「後寫的規則會蓋掉前面」、為什麼縮放視窗時版面會跟著變。</p>
+      <h3>打開任一個範例檔（以 idclassStyle.html 為例）</h3>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>收到 HTML 文字，從第一行開始往下解析。</li>
+        <li><span class="where client">head</span>遇到 &lt;style&gt; 就讀進樣式規則；遇到 &lt;link rel="stylesheet"&gt;（例如 rwd.html 的 Bootstrap）就去下載那個 CSS 檔，下載完才繼續畫畫面。</li>
+        <li><span class="where client">body</span>把每個標籤變成 DOM 樹上的一個節點；style 屬性（行內樣式）跟著元素一起被讀進來。</li>
+        <li><span class="where client">比對規則</span>對每個元素找出所有選得到它的規則（#deptHeader、.className、標籤），依權重決定誰贏：行內樣式 &gt; id &gt; class &gt; 標籤；權重相同時，<strong>後讀到的</strong>規則勝出。</li>
+        <li><span class="where client">排版</span>依盒模型（內容 → padding → 邊框 → margin）算出每個元素的大小，再依 position 決定位置；relative／absolute／fixed 的元素在這一步被移動。</li>
+        <li><span class="where client">畫出畫面</span>依顏色、背景、邊框把結果畫出來。</li>
+      </ol>
+      <h3>之後的操作會讓瀏覽器重算哪一步</h3>
+      <ol class="flow">
+        <li><span class="where client">捲動頁面（position.html）</span>fixed 的方塊相對視窗重新定位；sticky 的方塊在捲到門檻前跟著內容走，越過門檻後黏住。</li>
+        <li><span class="where client">改變視窗寬度（rwd.html）</span>瀏覽器重新檢查 Bootstrap 的斷點，col-md-* 在寬度達到 md 時並排、不足時各自佔滿一整列，接著重新排版。</li>
+        <li><span class="where client">在 DevTools 改樣式（mp.html）</span>改的是瀏覽器記憶體裡的規則，畫面立刻重算，但檔案本身沒有改變。</li>
+      </ol>
 
       <h2>重點解說</h2>
       <h3>mp.html：看盒模型最快的方法</h3>

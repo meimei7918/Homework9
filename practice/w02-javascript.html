@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <title>W02 課後練習：JavaScript 與 GeoJSON · WebGIS 課程資料庫</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261130a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211a">
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
-  <script src="../assets/js/site.js?v=20261130a" data-root=".." defer></script>
+  <script src="../assets/js/site.js?v=20261211a" data-root=".." defer></script>
 </head>
 <body data-id="w02-practice-javascript" data-type="practice">
   <div class="page">
@@ -18,90 +18,152 @@
       <header id="page-head"></header>
 
       <h2>觀念測驗</h2>
-      <p>點選項作答，作答後會顯示解析。</p>
+      <p>這週的題目依題型分成四組，比例是：程式執行流程與順序 25%、前後端架構與系統設計 25%、概念理解與比較 20%、程式閱讀及除錯 20%；下面的實作題屬於語法及程式撰寫（10%）。有程式碼的題目都實際執行過。</p>
 
+      <h3>程式執行流程與順序（5 題）</h3>
       <div class="quiz" data-answer="3">
-        <p class="q">1. <code>typeof null</code> 的結果是？</p>
-        <ol class="opts"><li>"null"</li><li>"undefined"</li><li>"object"</li><li>"string"</li></ol>
-        <p class="explain">這是 JavaScript 早期留下的特例，null 的 typeof 是 "object"。講義也特別點出 undefined 和 null 不一樣。</p>
+        <p class="q">1. <code>for (let i = 0; i &lt; 3; i++) { ... }</code> 的三個部分，執行順序何者正確？</p>
+        <ol class="opts"><li>先執行大括號內一次 → 再做 let i = 0 → 檢查條件 → i++</li><li>let i = 0 → i++ → 檢查條件 → 執行大括號內</li><li>let i = 0 只做一次 → 檢查 i &lt; 3 → 執行大括號內 → i++ → 再檢查條件……</li><li>每一輪都先做 let i = 0 → 檢查條件 → 執行大括號內 → i++</li></ol>
+        <p class="explain">初始化只在迴圈開始時做一次；之後每一輪是「檢查條件 → 執行本體 → 更新」。所以 i 依序是 0、1、2，到 3 時條件不成立就結束。</p>
       </div>
-
+      <div class="quiz" data-answer="4">
+        <p class="q">2. 下面的程式印出什麼？</p>
+        <pre><code class="language-javascript">let i = 5, t = 0;
+while (i &lt; 5) { t += i; i++; }
+do { t += i; i++; } while (i &lt; 5);
+console.log(t);</code></pre>
+        <ol class="opts"><li>10</li><li>0</li><li>程式會無窮迴圈</li><li>5</li></ol>
+        <p class="explain">while 先檢查條件，5 &lt; 5 不成立，一次都不執行；do…while 先執行再檢查，所以 t 加上 5 之後 i 變 6，條件不成立結束。</p>
+      </div>
       <div class="quiz" data-answer="2">
-        <p class="q">2. <code>"5" === 5</code> 的結果是？</p>
-        <ol class="opts"><li>true</li><li>false</li><li>undefined</li><li>會出錯</li></ol>
-        <p class="explain"><code>===</code> 連型別一起比，字串和數字型別不同，所以是 false。若用 <code>==</code> 會先轉型，結果是 true。</p>
+        <p class="q">3. 下面的程式印出什麼？</p>
+        <pre><code class="language-javascript">let x = 2, out = "";
+switch (x) {
+  case 1: out += "a";
+  case 2: out += "b";
+  case 3: out += "c"; break;
+  default: out += "d";
+}
+console.log(out);</code></pre>
+        <ol class="opts"><li>b</li><li>bc</li><li>abc</li><li>bcd</li></ol>
+        <p class="explain">從符合的 case 2 開始執行，沒有 break 就「掉到」case 3 繼續，直到遇到 break 才跳出，所以 default 不會執行。</p>
       </div>
-
+      <div class="quiz" data-answer="4">
+        <p class="q">4. 下面的 HTML 打開後會怎樣？</p>
+        <pre><code class="language-html">&lt;head&gt;
+  &lt;script&gt;
+    document.getElementById("p1").innerHTML = "hi";
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;p id="p1"&gt;x&lt;/p&gt;
+&lt;/body&gt;</code></pre>
+        <ol class="opts"><li>畫面顯示 hi</li><li>畫面先顯示 x，一秒後變成 hi</li><li>畫面是空白的，什麼都沒有</li><li>Console 出現錯誤，畫面上仍是 x：script 執行時 body 還沒被解析，getElementById 拿到 null</li></ol>
+        <p class="explain">瀏覽器由上而下解析，遇到 &lt;script&gt; 就立刻執行。這時 &lt;p id="p1"&gt; 還不存在，對 null 設定 innerHTML 會丟出 TypeError，之後的 HTML 照樣顯示。解法：把 script 移到 body 最後，或等文件載入完再執行。</p>
+      </div>
       <div class="quiz" data-answer="1">
-        <p class="q">3. 下面程式最後印出什麼？<br><code>let x = 1; { let x = 2; } console.log(x);</code></p>
-        <ol class="opts"><li>1</li><li>2</li><li>undefined</li><li>出錯：x 重複宣告</li></ol>
-        <p class="explain">let 有區塊範圍，大括號裡的 x 是另一個變數，出了大括號就不存在。在不同區塊宣告同名變數是允許的。</p>
+        <p class="q">5. 兩段程式都在函式「定義之前」就呼叫它，結果是？</p>
+        <pre><code class="language-javascript">// 程式 A
+console.log(addA(1, 2));
+function addA(a, b) { return a + b; }
+
+// 程式 B
+console.log(addB(1, 2));
+const addB = (a, b) =&gt; a + b;</code></pre>
+        <ol class="opts"><li>A 印出 3；B 出現 ReferenceError</li><li>A 出現錯誤；B 印出 3</li><li>A、B 都出現錯誤</li><li>A、B 都印出 3</li></ol>
+        <p class="explain">用 function 宣告的函式在程式開始執行前就已經準備好，可以先呼叫；用 const 宣告的函式運算式（含箭頭函式）要執行到那一行才存在，提早使用會出現 ReferenceError。</p>
       </div>
 
-      <div class="quiz" data-answer="2">
-        <p class="q">4. <code>let a = [1, 2, 3, 4]; a.splice(1, 2);</code> 之後 a 是？</p>
-        <ol class="opts"><li>[1, 2]</li><li>[1, 4]</li><li>[3, 4]</li><li>[2, 3]</li></ol>
-        <p class="explain">splice(起始索引, 刪幾個)：從索引 1（數字 2）開始刪 2 個，刪掉 2 和 3，剩下 [1, 4]。</p>
+      <h3>前後端架構與系統設計（5 題）</h3>
+      <div class="quiz" data-answer="1">
+        <p class="q">6. 在這門課的 WebGIS 架構中，JavaScript 在哪裡執行？</p>
+        <ol class="opts"><li>使用者的瀏覽器（用戶端）</li><li>網頁伺服器上</li><li>資料庫裡</li><li>Docker 映像檔建立時</li></ol>
+        <p class="explain">JavaScript 是用戶端語言：瀏覽器下載 .js 後執行，透過 DOM 改變網頁。伺服器端的語言是之後的 PHP。</p>
       </div>
-
-      <div class="quiz" data-answer="4">
-        <p class="q">5. 哪一種迴圈「保證至少執行一次」？</p>
-        <ol class="opts"><li>for</li><li>while</li><li>switch</li><li>do … while</li></ol>
-        <p class="explain">do while 先執行一次再檢查條件。for 和 while 都是先檢查，條件一開始就不成立時一次都不跑。switch 不是迴圈。</p>
+      <div class="quiz" data-answer="1">
+        <p class="q">7. 為什麼前端與伺服器交換資料常用 JSON？</p>
+        <ol class="opts"><li>它是輕量、跨語言的文字格式；JavaScript 解析後就是物件，PHP 等其他語言也能讀寫</li><li>它是二進位格式，檔案最小</li><li>它是只有 JavaScript 能讀的格式，比較安全</li><li>它可以直接存放圖片與影片</li></ol>
+        <p class="explain">JSON 只有物件與陣列兩種結構，純文字、跨語言。第七週會看到 PHP 用 json_encode／json_decode 產生與讀取它。</p>
       </div>
-
       <div class="quiz" data-answer="3">
-        <p class="q">6. <code>Math.floor(Math.random() * 10)</code> 可能產生哪些數？</p>
-        <ol class="opts"><li>1 到 10</li><li>0 到 10</li><li>0 到 9 的整數</li><li>0 到 1 之間的小數</li></ol>
-        <p class="explain">Math.random() 產生 0（含）到 1（不含），乘 10 是 0 到 9.999…，再用 floor 無條件捨去，得到 0 到 9。</p>
+        <p class="q">8. 網站上的 stations.geojson 要在地圖上畫出來，資料流程何者正確？</p>
+        <ol class="opts"><li>伺服器把 .geojson 轉成 HTML 表格 → 瀏覽器再把表格轉成地圖</li><li>JavaScript 直接讀取使用者電腦裡的 .geojson → 不需要伺服器</li><li>伺服器提供 .geojson 檔 → 瀏覽器下載 → JavaScript 解析成物件 → 取出 geometry 的座標畫在地圖上</li><li>瀏覽器把 .geojson 上傳到伺服器 → 伺服器畫好地圖 → 回傳圖片</li></ol>
+        <p class="explain">GeoJSON 是放在伺服器上的資料檔，畫圖是瀏覽器端的工作。網頁的 JavaScript 不能直接讀使用者電腦上的檔案，除非使用者自己選檔上傳。</p>
       </div>
-
       <div class="quiz" data-answer="2">
-        <p class="q">7. GeoJSON 裡臺大的座標應該寫成？</p>
-        <ol class="opts"><li>[25.0174, 121.5397]</li><li>[121.5397, 25.0174]</li><li>{"lat": 25.0174, "lng": 121.5397}</li><li>"25.0174, 121.5397"</li></ol>
-        <p class="explain">GeoJSON 的座標是 [經度, 緯度] 的陣列，經度在前。這是最常見的錯誤：寫反了點會跑到海上。</p>
+        <p class="q">9. 把 JavaScript 寫成外部 .js 檔、用 <code>&lt;script src="…"&gt;</code> 引入，主要好處是？</p>
+        <ol class="opts"><li>外部 .js 檔可以讀寫伺服器上的檔案</li><li>多個頁面可以共用同一份程式，HTML 與程式分開比較好維護，瀏覽器也能快取</li><li>程式執行速度會快兩倍</li><li>不需要瀏覽器也能執行</li></ol>
+        <p class="explain">外部檔和寫在 &lt;script&gt; 裡的程式能力完全一樣，都在瀏覽器裡執行；差別在組織方式。第六週的 map.js、main.js 就是這樣拆的。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">10. GeoJSON 的每個 Feature 都分成 geometry 與 properties，這樣設計的用意是？</p>
+        <ol class="opts"><li>properties 存座標，geometry 存名稱</li><li>地圖程式用 geometry 畫出位置與形狀，用 properties 顯示名稱等屬性（例如 Popup）</li><li>geometry 給伺服器用，properties 給瀏覽器用</li><li>兩者內容一樣，只是備份</li></ol>
+        <p class="explain">FeatureCollection → features 陣列 → 每個 Feature 有 type、geometry（type 與 coordinates）、properties（任意屬性）。</p>
       </div>
 
+      <h3>概念理解與比較（4 題）</h3>
+      <div class="quiz" data-answer="2">
+        <p class="q">11. let、const、var 的比較，何者正確？</p>
+        <ol class="opts"><li>const 可以重新指定，let 不行</li><li>const 宣告後不能重新指定；let 有區塊範圍、不能在同一範圍重複宣告；var 是 2015 年以前的舊寫法</li><li>let 沒有區塊範圍，var 才有</li><li>三者完全一樣，只是習慣不同</li></ol>
+        <p class="explain">講義的 let 三規則：區塊範圍、先宣告再用、同範圍不能重複宣告。不會改變的值用 const。</p>
+      </div>
       <div class="quiz" data-answer="4">
-        <p class="q">8. 變數 data 是一個 FeatureCollection，要取得第一個圖徵的 name 屬性，該怎麼寫？</p>
-        <ol class="opts"><li><code>data.name[0]</code></li><li><code>data.features.name</code></li><li><code>data[0].properties.name</code></li><li><code>data.features[0].properties.name</code></li></ol>
-        <p class="explain">FeatureCollection → features 陣列 → 第 0 個 Feature → properties 物件 → name。物件用點、陣列用中括號。</p>
+        <p class="q">12. <code>"5" == 5</code> 與 <code>"5" === 5</code> 的結果分別是？</p>
+        <ol class="opts"><li>false、false</li><li>true、true</li><li>false、true</li><li>true、false</li></ol>
+        <p class="explain">== 會先轉型再比較；=== 連型別一起比，字串和數字型別不同就是 false。講義建議一律用 ===。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">13. 下列 typeof 的結果，何者正確？</p>
+        <ol class="opts"><li>typeof null 是 "object"</li><li>typeof ""（空字串）是 "undefined"</li><li>typeof [1, 2] 是 "array"</li><li>typeof undefined 是 "null"</li></ol>
+        <p class="explain">null 的 typeof 是 "object"（語言的歷史包袱）；空字串仍是 "string"；陣列的 typeof 也是 "object"。</p>
+      </div>
+      <div class="quiz" data-answer="3">
+        <p class="q">14. JSON 與 GeoJSON 的關係，下列何者正確？</p>
+        <ol class="opts"><li>GeoJSON 只能描述點，不能描述線與面</li><li>JSON 是 GeoJSON 的一部分</li><li>GeoJSON 是用 JSON 格式描述地理資料的標準，規定了 type、geometry、coordinates 等結構</li><li>GeoJSON 是另一種和 JSON 無關的二進位格式</li></ol>
+        <p class="explain">任何 GeoJSON 都是合法的 JSON。它支援 Point、LineString、Polygon 與 Multi 系列，座標順序是 [經度, 緯度]。</p>
+      </div>
+
+      <h3>程式閱讀及除錯（4 題）</h3>
+      <div class="quiz" data-answer="3">
+        <p class="q">15. 下面的程式印出什麼？要依數字大小排序該怎麼改？</p>
+        <pre><code class="language-javascript">let a = [1, 12, 2];
+a.sort();
+console.log(a);</code></pre>
+        <ol class="opts"><li>印出 [12, 2, 1]；改成 a.reverse()</li><li>出現錯誤，因為 sort 只能排字串</li><li>印出 [1, 12, 2]；改成 a.sort((x, y) =&gt; x - y) 才會是 [1, 2, 12]</li><li>印出 [1, 2, 12]；不用改</li></ol>
+        <p class="explain">sort() 預設把元素轉成字串、依字元逐一比較，"12" 排在 "2" 前面。給比較函式回傳 x - y，才會依數值由小到大。</p>
+      </div>
+      <div class="quiz" data-answer="4">
+        <p class="q">16. 下面的程式印出什麼？</p>
+        <pre><code class="language-javascript">let total = "";
+for (let i = 1; i &lt;= 3; i++) {
+  total += i;
+}
+console.log(total);</code></pre>
+        <ol class="opts"><li>0</li><li>undefined</li><li>6</li><li>123（字串）</li></ol>
+        <p class="explain">total 一開始是空字串，+= 遇到字串就變成「接字串」。要加總，初始值要寫 let total = 0（範例 js_for.html 的提醒）。</p>
+      </div>
+      <div class="quiz" data-answer="2">
+        <p class="q">17. 下面的程式印出什麼？</p>
+        <pre><code class="language-javascript">let x = 10;
+{
+  let x = 0;
+  x = x + 5;
+}
+console.log(x);</code></pre>
+        <ol class="opts"><li>出現錯誤：x 重複宣告</li><li>10</li><li>15</li><li>5</li></ol>
+        <p class="explain">大括號裡的 let x 是另一個只在區塊內有效的變數，改的是它；外面的 x 還是 10。不同區塊用 let 宣告同名變數不算重複宣告。</p>
+      </div>
+      <div class="quiz" data-answer="1">
+        <p class="q">18. 下面這個 GeoJSON 點本來要放在臺大，畫出來卻跑到不對的地方，問題在哪？</p>
+        <pre><code class="language-json">{ "type": "Point", "coordinates": [25.0174, 121.5397] }</code></pre>
+        <ol class="opts"><li>座標順序寫反了，GeoJSON 要寫 [經度, 緯度]，應該是 [121.5397, 25.0174]</li><li>Point 的座標一定要有三個數字</li><li>座標要寫成字串 "25.0174"</li><li>type 要寫成 "point"（小寫）</li></ol>
+        <p class="explain">GeoJSON（EPSG:4326）固定是經度在前。121 度當成緯度已經超出 ±90 的範圍。</p>
       </div>
 
       <h2>實作題</h2>
-
+      <p>語法及程式撰寫（2 題，10%）：沿用上一版經過實際執行驗證的題目。</p>
       <div class="task">
-        <h3>1. 成績等第計算器<span class="level">函式、if、事件</span></h3>
-        <p>做一個輸入框和一個按鈕。按下按鈕時讀取分數，用自己寫的函式 <code>grade(score)</code> 回傳等第（90 以上 A+、80 以上 A、70 以上 B、60 以上 C、其餘 F），把結果顯示在網頁上。分數不是 0–100 的數字時顯示「請輸入 0–100 的分數」。</p>
-        <details class="hint"><summary>提示</summary><p>輸入框的 <code>.value</code> 是字串，先用 <code>Number()</code> 轉成數字；<code>isNaN()</code> 可以判斷轉換失敗。if 要從高分往低分判斷。</p></details>
-        <details class="solution"><summary>參考解答</summary>
-<pre><code class="language-html">&lt;input id="score" type="number" placeholder="分數"&gt;
-&lt;button onclick="showGrade()"&gt;計算&lt;/button&gt;
-&lt;p id="result"&gt;&lt;/p&gt;
-
-&lt;script&gt;
-  const grade = (score) =&gt; {
-    if (score &gt;= 90) return "A+";
-    else if (score &gt;= 80) return "A";
-    else if (score &gt;= 70) return "B";
-    else if (score &gt;= 60) return "C";
-    else return "F";
-  };
-
-  function showGrade() {
-    const s = Number(document.getElementById("score").value);
-    const out = document.getElementById("result");
-    if (isNaN(s) || s &lt; 0 || s &gt; 100) {
-      out.innerHTML = "請輸入 0–100 的分數";
-    } else {
-      out.innerHTML = s + " 分的等第是 " + grade(s);
-    }
-  }
-&lt;/script&gt;</code></pre></details>
-      </div>
-
-      <div class="task">
-        <h3>2. 一週氣溫統計<span class="level">陣列、for</span></h3>
+        <h3>1. 一週氣溫統計<span class="level">陣列、for</span></h3>
         <p>給定 <code>const temps = [28, 31, 33, 29, 35, 30, 27];</code>（週一到週日），用 for 迴圈算出平均氣溫（取到小數一位）、最高溫，以及超過 30 度的有哪幾天，印在 Console。</p>
         <details class="hint"><summary>提示</summary><p>準備一個星期名稱的陣列，用同一個索引 i 去對應。小數一位可用 <code>toFixed(1)</code>。</p></details>
         <details class="solution"><summary>參考解答</summary>
@@ -122,9 +184,8 @@ console.log("最高：" + max);                                // 最高：35
 console.log("超過 30 度：" + hot.join("、"));                // 超過 30 度：週二、週三、週五</code></pre>
 <p>30 度那天（週六）不算「超過」，所以用 <code>&gt;</code> 而不是 <code>&gt;=</code>。</p></details>
       </div>
-
       <div class="task">
-        <h3>3. 從 GeoJSON 列出地點<span class="level">JSON、DOM</span></h3>
+        <h3>2. 從 GeoJSON 列出地點<span class="level">JSON、DOM</span></h3>
         <p>把下面的 GeoJSON 存成變數，用迴圈在網頁上產生一個清單，每一項顯示「名稱（經度, 緯度）」。</p>
 <pre><code class="language-javascript">const places = {
   "type": "FeatureCollection",
