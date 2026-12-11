@@ -125,6 +125,65 @@ const abc = (a1) =&gt; a1 + 1;                   // 只有一行時可省略大�
       </div>
       <p>可以到 geojson.io 在地圖上畫圖形，右邊會即時顯示對應的 GeoJSON。</p>
 
+      <h2>深入：JavaScript 在網頁裡什麼時候執行</h2>
+      <p>瀏覽器解析 HTML 時，<strong>遇到 &lt;script&gt; 就暫停、立刻執行，執行完再繼續往下</strong>。這解釋了講義「三個位置」的差別：</p>
+      <ol class="flow">
+        <li><span class="where client">head 的 script</span>最先執行。這時 body 還沒解析，<code>document.getElementById</code> 會拿到 null；適合宣告變數與函式。</li>
+        <li><span class="where client">外部 .js</span>下載完才執行，執行時機和寫在同一位置的 &lt;script&gt; 一樣。</li>
+        <li><span class="where client">body 裡的 script</span>只看得到寫在它前面的元素。放在 body 最後，就能操作整頁的元素。</li>
+        <li><span class="where client">事件處理函式</span>載入時只是被「登記」（onclick 屬性、addEventListener），使用者觸發事件時才執行，可能執行很多次，也可能一次都不會。</li>
+      </ol>
+      <p>同一頁的所有 script 共用同一個全域範圍：head 裡宣告的 <code>let m=100</code>，body 的 script 也讀得到（範例 js_start.html 的 z = 140 就是用到它）。</p>
+
+      <h2>深入：保留字、命名與型別</h2>
+      <ul>
+        <li>保留字不能當變數名稱，例如 <code>let</code>、<code>const</code>、<code>class</code>、<code>return</code>、<code>function</code>、<code>if</code>、<code>for</code>、<code>switch</code>、<code>case</code>、<code>break</code>、<code>new</code>、<code>this</code>、<code>typeof</code>（講義第 10 頁的表，標 * 的是 ES5／ES6 新增）。</li>
+        <li>命名習慣用小駝峰：<code>gradeFinal</code>、<code>nameOfgrade</code>。</li>
+      </ul>
+      <table>
+        <thead><tr><th>值</th><th>typeof</th><th>容易誤會的地方</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code>、<code>10.55</code>、<code>(1 + 2)</code></td><td>number</td><td>整數與小數都是 number</td></tr>
+          <tr><td><code>"0"</code>、<code>''</code></td><td>string</td><td>空字串不是 undefined</td></tr>
+          <tr><td><code>['a','b']</code></td><td>object</td><td>陣列不是 "array"</td></tr>
+          <tr><td>宣告但沒給值的 <code>let n;</code></td><td>undefined</td><td>還沒被指定任何東西</td></tr>
+          <tr><td><code>null</code></td><td>object</td><td>語言的歷史包袱；null ≠ undefined</td></tr>
+          <tr><td><code>function(){}</code></td><td>function</td><td>函式也可以存在變數裡</td></tr>
+        </tbody>
+      </table>
+
+      <h2>深入：運算子的陷阱</h2>
+      <table>
+        <thead><tr><th>寫法</th><th>結果</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td><code>"5" + 1</code></td><td>"51"</td><td>只要有一邊是字串，+ 就變成接字串</td></tr>
+          <tr><td><code>"5" - 1</code></td><td>4</td><td>- 只能做數學，字串被轉成數字</td></tr>
+          <tr><td><code>"5" == 5</code></td><td>true</td><td>== 會先轉型</td></tr>
+          <tr><td><code>"5" === 5</code></td><td>false</td><td>=== 連型別一起比</td></tr>
+          <tr><td><code>let total = ""; total += 1; total += 2;</code></td><td>"12"</td><td>初始值是字串，之後都在接字串（範例 js_for.html 的提醒）</td></tr>
+          <tr><td><code>2 ** 3</code></td><td>8</td><td>** 是次方</td></tr>
+          <tr><td><code>7 % 3</code></td><td>1</td><td>% 是餘數</td></tr>
+        </tbody>
+      </table>
+
+      <h2>深入：迴圈與 switch 的執行順序</h2>
+<pre><code class="language-javascript">for (let i = 1; i &lt;= 3; i++) { … }
+// ① let i = 1（只做一次）→ ② i &lt;= 3？→ ③ 執行 { } → ④ i++ → 回到 ②
+
+let i = 5;
+while (i &lt; 5) { … }        // 先檢查：5 &lt; 5 不成立，一次都不執行
+do { … } while (i &lt; 5);   // 先執行一次，再檢查</code></pre>
+      <p>switch 的流程：算出括號裡的值 → 由上往下找第一個 <code>===</code> 相等的 case → 從那裡開始執行，<strong>直到遇到 break 或 switch 結束</strong>；全部不相等才執行 default。所以少寫 break 會一路「掉」到下面的 case；表單取得的值是字串，配上 <code>case 1:</code>（數字）永遠不相等。</p>
+
+      <h2>深入：從 JSON 字串到取出值</h2>
+      <ol class="flow">
+        <li><span class="where client">取得文字</span>JSON 本身是一串文字（從檔案、伺服器或直接寫在字串裡）。</li>
+        <li><span class="where client">JSON.parse</span>把文字轉成 JavaScript 的物件與陣列；格式錯一點（例如 key 用單引號、最後多一個逗號）就會拋出錯誤。</li>
+        <li><span class="where client">逐層取值</span>物件用 <code>.key</code>，陣列用 <code>[索引]</code>：<code>jsonObj2.students[2].name</code> 是「students 陣列的第 3 個物件的 name」。</li>
+        <li><span class="where client">反方向</span><code>JSON.stringify(物件)</code> 把物件轉回文字，W06 下載 GeoJSON 時就是用它（加上第三個參數可以排版）。</li>
+      </ol>
+      <p>GeoJSON 取值的路徑：<code>data.features[0].geometry.coordinates[0]</code> 是第一個圖徵的經度，<code>data.features[0].properties.name</code> 是它的名稱。</p>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>JavaScript 透過 DOM 改網頁。用 let / const 宣告變數，用 === 比較，陣列索引從 0 開始。函式可以寫成箭頭函式，事件負責呼叫它。JSON 是資料格式，GeoJSON 是加上幾何的 JSON，座標經度在前。</p>

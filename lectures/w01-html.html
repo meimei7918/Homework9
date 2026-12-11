@@ -119,6 +119,63 @@
       </table>
       <p>想知道某個元素有哪些屬性，查 W3Schools 的 HTML Attribute Reference（講義標註為練習）。</p>
 
+      <h2>深入：瀏覽器怎麼把 HTML 變成畫面</h2>
+      <p>講義第 2 頁的圖（瀏覽器 ⇄ 網頁伺服器）可以展開成下面的順序。之後學的 CSS、JavaScript、PHP，都是插在這條流程的某一步。</p>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>在網址列輸入網址或點連結，送出 HTTP 請求（request）。</li>
+        <li><span class="where server">網頁伺服器</span>（例如 Apache）找到對應的 .html 檔，原封不動放進 HTTP 回應（response）傳回。第七週的 PHP 就是在這一步「先執行程式、再產生 HTML」。</li>
+        <li><span class="where client">解析</span>瀏覽器從第一行開始讀：&lt;!DOCTYPE html&gt; 告訴它用 HTML5 的規則；每遇到一個標籤，就在 DOM 樹上建立一個節點，巢狀關係就是父子關係。</li>
+        <li><span class="where client">遇到外部資源</span>&lt;img src&gt;、&lt;link href&gt;、&lt;script src&gt; 會再各送出一個請求去拿檔案；路徑就是依「目前這份 HTML 的位置」去解讀（見下面的表）。</li>
+        <li><span class="where client">畫出畫面</span>DOM 樹加上樣式，排版後畫出來。標籤本身不會顯示，只決定內容怎麼呈現。</li>
+      </ol>
+
+      <h2>深入：相對路徑怎麼解讀</h2>
+      <p>假設目前頁面是 <code>https://帳號.github.io/Homework9/lectures/w01-html.html</code>：</p>
+      <table>
+        <thead><tr><th>src 寫法</th><th>瀏覽器實際去拿</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td><code>pic.jpg</code></td><td>…/Homework9/lectures/pic.jpg</td><td>和目前頁面同一個資料夾</td></tr>
+          <tr><td><code>images/pic.jpg</code>、<code>./images/pic.jpg</code></td><td>…/Homework9/lectures/images/pic.jpg</td><td>兩種寫法相同；./ 代表「目前資料夾」</td></tr>
+          <tr><td><code>../pic.jpg</code></td><td>…/Homework9/pic.jpg</td><td>往上一層</td></tr>
+          <tr><td><code>/images/pic.jpg</code></td><td>https://帳號.github.io/images/pic.jpg</td><td>從網域根目錄算起，<strong>跳過了 /Homework9/</strong>，所以在 GitHub Pages 上會找不到</td></tr>
+        </tbody>
+      </table>
+      <p>本機用 VS Code 開發時常常沒發現，因為本機伺服器的根目錄剛好就是專案資料夾；一放上子路徑就壞掉。</p>
+
+      <h2>深入：區塊元素與行內元素</h2>
+      <p>講義第 15 頁的 span、p、pre、div 剛好是兩種排版方式的代表：</p>
+      <table>
+        <thead><tr><th></th><th>區塊元素（block）</th><th>行內元素（inline）</th></tr></thead>
+        <tbody>
+          <tr><td>例子</td><td>div、p、h1～h6、ul、ol、li、table、form、pre、hr</td><td>span、a、img、b、strong、i、em、mark、input</td></tr>
+          <tr><td>排列方式</td><td>自己佔一整行，前後自動換行</td><td>和前後文字排在同一行</td></tr>
+          <tr><td>常見用途</td><td>版面的大區塊、段落</td><td>一小段文字加樣式、連結</td></tr>
+        </tbody>
+      </table>
+      <p>所以範例 style.html 的兩個 span 會並排在同一行；想讓兩段內容上下排，就用 p 或 div。&lt;pre&gt; 也是區塊元素，而且會保留原本的空白和換行（筆記寫的「完全保留原有的樣式」）。</p>
+
+      <h2>深入：表格、清單、表單的最小完整範例</h2>
+<pre><code class="language-html">&lt;table border="1"&gt;
+  &lt;tr&gt;&lt;th&gt;站名&lt;/th&gt;&lt;th&gt;類型&lt;/th&gt;&lt;/tr&gt;     &lt;!-- 第一列用 th 當表頭 --&gt;
+  &lt;tr&gt;&lt;td&gt;A1 台北車站&lt;/td&gt;&lt;td&gt;地下&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;ol type="A" start="3"&gt;        &lt;!-- 從 C 開始編號 --&gt;
+  &lt;li&gt;第一項&lt;/li&gt;&lt;li&gt;第二項&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;form&gt;
+  &lt;input type="text" name="user"&gt;
+  &lt;input type="radio" name="g" value="m"&gt;&lt;input type="radio" name="g" value="f"&gt;
+  &lt;select name="city"&gt;&lt;option&gt;臺北&lt;/option&gt;&lt;option&gt;臺南&lt;/option&gt;&lt;/select&gt;
+  &lt;textarea name="memo"&gt;&lt;/textarea&gt;
+  &lt;input type="submit"&gt;
+&lt;/form&gt;</code></pre>
+      <ul>
+        <li>同一組單選鈕要用<strong>相同的 name</strong>，瀏覽器才知道它們互斥。</li>
+        <li><code>name</code> 是送出表單時資料的「欄位名稱」；第七週 PHP 就是用 <code>$_POST['user']</code> 這種寫法拿到它。表單送到哪裡、用什麼方法，由 &lt;form&gt; 的 action 與 method 決定（W03、W07 會用到）。</li>
+      </ul>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>HTML 負責結構，瀏覽器把它變成 DOM 樹，之後的 CSS 與 JavaScript 都作用在這棵樹上。寫圖片和連結時特別注意相對路徑：沒有開頭、<code>./</code>、<code>../</code>、<code>/</code> 指的是不同位置。</p>

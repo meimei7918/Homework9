@@ -260,6 +260,63 @@ if ($s !== false) {
   header('500 Internal Server Error', true, 500);
 }</code></pre>
 
+      <h2>深入：一次 PHP 請求的生命週期</h2>
+      <ol class="flow">
+        <li><span class="where client">瀏覽器</span>請求 <code>xxx.php</code>（網址參數、表單資料、cookie 一起送出）。</li>
+        <li><span class="where server">伺服器</span>看到副檔名是 .php，交給 PHP 執行，而不是直接把檔案內容送出去。</li>
+        <li><span class="where server">PHP 準備</span>把網址參數放進 <code>$_GET</code>、表單本文放進 <code>$_POST</code>、上傳的檔案放進 <code>$_FILES</code>、請求資訊放進 <code>$_SERVER</code>。</li>
+        <li><span class="where server">由上往下執行</span>&lt;?php … ?&gt; 外面的 HTML 原樣輸出；裡面的程式執行，echo 的內容接在輸出裡。遇到 <code>exit</code> 就提早結束。</li>
+        <li><span class="where server">送出回應</span>header() 設定的標頭先送出，接著是全部的輸出內容。</li>
+        <li><span class="where client">瀏覽器</span>只拿到輸出結果，看不到 PHP 原始碼。下一次請求，PHP 從頭再跑一次，上一次的變數都不在了（要跨請求保存資料就要用 session，第九週）。</li>
+      </ol>
+
+      <h2>深入：短標籤與 ini 設定</h2>
+      <p>講義第 6、7 頁：<code>&lt;? … ?&gt;</code> 這種短標籤，要在設定檔開啟 <code>short_open_tag=On</code> 才有效。範例 phptest 用 Dockerfile 把 custom.ini 複製進容器，裡面設定：</p>
+<pre><code class="language-ini">short_open_tag=On
+display_errors=On
+error_reporting=E_ALL &amp; ~E_NOTICE &amp; ~E_STRICT &amp; ~E_DEPRECATED</code></pre>
+      <table>
+        <thead><tr><th>設定</th><th>作用</th><th>沒開會怎樣</th></tr></thead>
+        <tbody>
+          <tr><td>short_open_tag</td><td>允許 &lt;? 當作 PHP 開頭</td><td>&lt;? 後面的程式被當成一般文字原樣輸出</td></tr>
+          <tr><td>display_errors</td><td>把錯誤訊息顯示在網頁上</td><td>出錯時只看到空白頁，要去看伺服器紀錄</td></tr>
+          <tr><td>error_reporting</td><td>決定哪些等級的錯誤要回報</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>開發時開 display_errors 方便除錯；正式網站應該關掉，避免把路徑、帳號等資訊顯示給使用者。<code>&lt;?php</code> 和輸出用的 <code>&lt;?=</code> 不受 short_open_tag 影響。</p>
+
+      <h2>深入：三種條件寫法</h2>
+<pre><code class="language-php">// if／elseif／else
+if ($score &gt;= 80) { $grade = "A"; } elseif ($score &gt;= 60) { $grade = "B"; } else { $grade = "C"; }
+
+// switch：和 JavaScript 一樣要寫 break
+switch ($city) { case "Taipei": $msg = "臺北"; break; default: $msg = "其他"; }
+
+// 三元運算子 ?：條件 ? 成立時的值 : 不成立時的值
+$msg = ($age &gt;= 18) ? "成年" : "未成年";</code></pre>
+      <p>三元運算子適合「二選一給值」，比 if／else 短。PHP 8 還有 <code>??</code>：<code>$_POST['pswd'] ?? ''</code> 表示「有這個值就用它，沒有就用空字串」，可以避免 Undefined array key 的警告。</p>
+
+      <h2>深入：時間與日期</h2>
+      <ul>
+        <li><code>time()</code>：Unix 時間戳記，從 1970-01-01 00:00:00（UTC）起算的秒數，可以到 EpochConverter 互相換算。</li>
+        <li><code>date(格式, 時間戳記)</code>：時間戳記可省略，預設是現在。常用格式字元：<code>Y</code> 四位數年、<code>m</code> 兩位數月、<code>d</code> 兩位數日、<code>H</code> 24 小時制、<code>i</code> 分、<code>s</code> 秒，例如 <code>date('Y-m-d H:i:s')</code>。</li>
+        <li><code>date_default_timezone_set('Asia/Taipei')</code>：沒設定時區，伺服器可能用 UTC，臺灣時間會差 8 小時。</li>
+      </ul>
+
+      <h2>深入：讀檔的兩種方式</h2>
+      <table>
+        <thead><tr><th></th><th>file_get_contents</th><th>fopen ＋ fgets ＋ fclose</th></tr></thead>
+        <tbody>
+          <tr><td>讀法</td><td>一次把整個檔案讀成一個字串</td><td>開檔後一次讀一行，用 feof 判斷讀完沒</td></tr>
+          <tr><td>適合</td><td>JSON 這種要整份解析的檔案；也能讀網址</td><td>很大的檔案、CSV 要逐行處理</td></tr>
+          <tr><td>範例</td><td>php1_json.php、php1_proxy.php</td><td>php1_file.php</td></tr>
+        </tbody>
+      </table>
+      <p>fopen 的模式：<code>r</code> 讀、<code>w</code> 寫（清空原內容）、<code>a</code> 附加在最後。開了就要 fclose。中文 CSV 若是 Big5，要用 <code>mb_convert_encoding</code> 轉成 UTF-8（實測用 CP950 比 BIG5 更完整）。</p>
+
+      <h2>深入：ASCII 與 chr()</h2>
+      <p>講義最後一頁的 ASCII（美國資訊交換標準碼）是 7 位元、128 個字元的編碼，包含 0～9、大小寫英文字母、符號，以及不會顯示的控制字元。PHP 的 <code>chr(編號)</code> 取得對應字元、<code>ord(字元)</code> 取得編號。showtime.php 裡的 <code>echo chr(7);</code> 輸出的是第 7 號控制字元「響鈴」（BEL），所以終端機每秒會嗶一聲。中文不在 ASCII 裡，要用 UTF-8 或 Big5 這類編碼，這也是 json_encode 會把中文跳脫成 \u 的原因。</p>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>PHP 在伺服器上執行，瀏覽器只收到結果；變數一律加 <code>$</code>，函式裡要用全域變數必須寫 <code>global</code>。陣列加上 <code>foreach</code>、<code>json_decode</code>／<code>json_encode</code>、<code>file_get_contents</code> 是處理資料最常用的組合。AJAX 被 CORS 擋下時，可以讓自己的伺服器加上 <code>Access-Control-Allow-Origin</code> 標頭，或用 PHP 代為抓取外部資料。</p>

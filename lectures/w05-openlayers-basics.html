@@ -123,6 +123,42 @@
   extent: ol.proj.transformExtent([119, 21.5, 123, 26], "EPSG:4326", "EPSG:3857")
 });</code></pre>
 
+      <h2>深入：new ol.Map 之後發生了什麼</h2>
+      <ol class="flow">
+        <li><span class="where client">找容器</span>依 target 找到 <code>&lt;div id="map"&gt;</code>。這時 div 必須已經存在，而且有高度；找不到或高度是 0，地圖就畫不出來，也不一定會報錯。</li>
+        <li><span class="where client">加入圖層</span>依 layers 陣列的順序疊起來，<strong>陣列後面的圖層在上面</strong>。</li>
+        <li><span class="where client">讀 View</span>依 center（EPSG:3857）、zoom 算出畫面要涵蓋的範圍與解析度。</li>
+        <li><span class="where client">向 Source 要資料</span>Tile 圖層算出需要的 z/x/y 去要圖磚；Vector 圖層依 url 下載 GeoJSON。這些都是非同步的。</li>
+        <li><span class="where client">畫出來</span>資料陸續回來就陸續畫上去，所以會看到圖磚一塊塊出現。</li>
+        <li><span class="where client">之後的操作</span>拖曳、縮放只改變 View，OpenLayers 再補要新的圖磚。</li>
+      </ol>
+      <p>預設控制項是 Zoom（放大縮小）、Rotate（旋轉後才會出現）、Attribution（資料來源）。在 Map 的 <code>controls</code> 參數自己給陣列，就會取代預設的那一組。</p>
+
+      <h2>深入：經緯度與 Web Mercator 的換算</h2>
+<pre><code class="language-javascript">ol.proj.fromLonLat([121.54, 25.02]);   // → 約 [13529770.9, 2878201.4]（公尺）
+ol.proj.toLonLat([13529770.9, 2878201.4]);  // → 約 [121.54, 25.02]</code></pre>
+      <p>Web Mercator 以赤道與本初子午線交點為原點、單位是公尺，所以臺灣附近的 x 約 1350 萬、y 約 290 萬。把經緯度 [121.54, 25.02] 直接當 center，等於只離原點一百多公尺，地圖會跑到非洲西邊的海上。數字是依 Web Mercator 公式實際算出來的。</p>
+
+      <h2>深入：WMTS 的解析度怎麼算</h2>
+      <table>
+        <thead><tr><th>步驟</th><th>程式</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td>取得 EPSG:3857 的全球範圍寬度</td><td><code>ol.extent.getWidth(projectionExtent)</code></td><td>約 40,075,016.69 公尺（赤道周長）</td></tr>
+          <tr><td>除以一張圖磚的像素數</td><td><code>size = 寬度 / 256</code></td><td>z = 0 時每像素約 156,543 公尺</td></tr>
+          <tr><td>每放大一級解析度減半</td><td><code>resolutions[z] = size / 2^z</code></td><td>z = 16 時每像素約 2.39 公尺</td></tr>
+          <tr><td>層級編號</td><td><code>matrixIds[z] = z</code></td><td>和國土測繪中心 GoogleMapsCompatible 的編號一致</td></tr>
+        </tbody>
+      </table>
+      <p>有了這兩個陣列，OpenLayers 才能把「目前的解析度」對應到「該向伺服器要哪一層的哪一張」。</p>
+
+      <h2>深入：多底圖切換的設計</h2>
+      <ol class="flow">
+        <li><span class="where client">建立</span>所有底圖都先建立好、全部加進地圖，visible 都設 false（或只留一個 true）。</li>
+        <li><span class="where client">初始</span>把預設的那一個設成可見，選單也要勾在同一個，畫面和選項才一致。</li>
+        <li><span class="where client">切換</span>選單 change 時跑一個迴圈：<code>layer.setVisible(index === 選到的)</code>。</li>
+        <li><span class="where client">好處</span>不用重建地圖；沒顯示的底圖不會下載圖磚，切過去時才開始下載。</li>
+      </ol>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>OpenLayers 地圖＝Map 綁 div，加上 Layer（每個都有 Source）與 View。顯示座標是 EPSG:3857，經緯度要先轉。底圖可以是 XYZ 或 WMTS，多底圖用 setVisible 切換。控制項加在 controls，範圍限制寫在 View。</p>

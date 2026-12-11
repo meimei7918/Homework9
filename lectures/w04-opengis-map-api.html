@@ -98,6 +98,62 @@ Google 道路： https://mt0.google.com/vt/lyrs=m&amp;x={x}&amp;y={y}&amp;z={z}<
       <h3>openrouteservice</h3>
       <p>由海德堡地理資訊技術研究所開發，以 OSM 為基礎的開源服務，提供路徑規劃（Directions）、<dfn class="term">等時圈<span>Isochrones</span></dfn>（例如走路 10 分鐘能到的範圍）、高程等 API。</p>
 
+      <h2>深入：三種 OGC 服務的一次請求</h2>
+      <p>以下是 AI 補充的請求範例，幫助理解三種服務回傳的東西為什麼不同（參數名稱依 OGC 標準）：</p>
+      <table>
+        <thead><tr><th>服務</th><th>瀏覽器問什麼</th><th>伺服器做什麼</th><th>回傳</th></tr></thead>
+        <tbody>
+          <tr><td>WMS</td><td><code>REQUEST=GetMap</code>，帶圖層名稱、範圍（BBOX）、圖片寬高、格式</td><td>依這個範圍<strong>即時</strong>畫一張圖</td><td>一張 PNG／JPEG</td></tr>
+          <tr><td>WFS</td><td><code>REQUEST=GetFeature</code>，帶圖層名稱、範圍或條件</td><td>從資料庫查出符合的圖徵</td><td>向量資料（GML、GeoJSON）</td></tr>
+          <tr><td>WMTS</td><td><code>REQUEST=GetTile</code>，帶圖層、TileMatrix（層級）、TileRow、TileCol</td><td>找出<strong>預先切好</strong>的那一張</td><td>一張 256×256 圖磚</td></tr>
+        </tbody>
+      </table>
+      <p>每種服務也都有 <code>GetCapabilities</code>：回傳一份說明文件，列出提供哪些圖層、支援哪些座標系統與層級。QGIS「Add WMS/WMTS Layer」連線後能列出圖層清單，就是先讀了這份文件。</p>
+
+      <h2>深入：從經緯度算出圖磚編號</h2>
+      <p>瀏覽器顯示 XYZ 圖磚時，就是對畫面範圍做這個計算，再把結果填進 <code>{z}/{x}/{y}</code>：</p>
+<pre><code class="language-javascript">const n = 2 ** z;                                   // 這一層一邊有幾張
+const x = Math.floor((lon + 180) / 360 * n);        // 經度 → 從左數第幾張
+const r = lat * Math.PI / 180;
+const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);  // 緯度 → 從上數第幾張</code></pre>
+      <table>
+        <thead><tr><th>臺大（121.5397, 25.0174）</th><th>x</th><th>y（XYZ）</th><th>y（TMS）</th></tr></thead>
+        <tbody>
+          <tr><td>z = 12</td><td>3430</td><td>1753</td><td>2342</td></tr>
+          <tr><td>z = 16</td><td>54893</td><td>28061</td><td>37474</td></tr>
+        </tbody>
+      </table>
+      <p>數字是用上面的程式實際算出來的。TMS 的 y 從下往上數，換算式是 <code>y_tms = 2^z − 1 − y_xyz</code>，x 不變。所以 z = 12 時的 OSM 圖磚網址就是 <code>https://tile.openstreetmap.org/12/3430/1753.png</code>。</p>
+
+      <h2>深入：地圖 API 該選哪一個</h2>
+      <table>
+        <thead><tr><th>需求</th><th>建議</th></tr></thead>
+        <tbody>
+          <tr><td>課堂作業、期末專題，要免費、功能完整、能接 WMTS 與 TWD97</td><td>OpenLayers</td></tr>
+          <tr><td>功能簡單、想很快做出地圖、外掛多</td><td>Leaflet</td></tr>
+          <tr><td>向量圖磚、平滑縮放與旋轉、3D 建物，且要免費</td><td>MapLibre GL JS</td></tr>
+          <tr><td>要用 Google 的圖資、地點與服務</td><td>Google Maps JavaScript API（需 token、計費）</td></tr>
+          <tr><td>在瀏覽器裡算距離、環域、點在不在面內</td><td>Turf.js（搭配上面任何一個）</td></tr>
+          <tr><td>路徑規劃、等時圈</td><td>openrouteservice API（需 API key）</td></tr>
+        </tbody>
+      </table>
+
+      <h2>深入：Turf.js 與 openrouteservice 的執行流程</h2>
+      <h3>Turf.js：全部在瀏覽器裡</h3>
+      <ol class="flow">
+        <li><span class="where client">引入</span>載入 turf.min.js，得到全域的 <code>turf</code> 物件。</li>
+        <li><span class="where client">準備資料</span>用 <code>turf.point([lng, lat])</code> 建點（GeoJSON 格式，經度在前）。</li>
+        <li><span class="where client">計算</span>例如 <code>turf.buffer(point, 500, {units: "meters"})</code> 產生 500 公尺環域面，或 <code>turf.distance</code> 算距離。</li>
+        <li><span class="where client">顯示</span>結果是 GeoJSON，交給 OpenLayers 的 GeoJSON 格式讀成圖徵畫出來。</li>
+      </ol>
+      <h3>openrouteservice：送到外部伺服器算</h3>
+      <ol class="flow">
+        <li><span class="where client">組請求</span>起點與終點座標（[經度, 緯度]）、交通方式（步行、開車、自行車、輪椅）、API key。</li>
+        <li><span class="where server">openrouteservice</span>用 OSM 路網計算路徑。</li>
+        <li><span class="where client">收到回應</span>GeoJSON 的路線（LineString）與距離、時間，畫成一條線。</li>
+      </ol>
+      <div class="callout warn"><p>API key 寫在前端程式裡，任何人打開網頁都看得到。課堂練習可以，正式上線應該由自己的伺服器代為呼叫（第七週的 Proxy 做法）。</p></div>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>OSM 是志工共編的開放資料，用 Overpass turbo 下載。OGC 標準讓不同來源互通：WMS 給圖片、WFS 給圖徵、WMTS 給圖磚。圖磚以 z/x/y 編號，每層張數乘 4，TMS 的 y 軸和 XYZ 相反。地圖 API 選免費的 OpenLayers 或 Leaflet 就夠用，分析交給 Turf.js。</p>

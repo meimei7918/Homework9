@@ -134,6 +134,86 @@ clearInterval(r);                 // 停止重複</code></pre>
         <p>AJAX 範例需要 PHP 伺服器回應，第七週學 PHP 後就能自己寫 <code>ajax001.php</code> 這一端。</p>
       </div>
 
+      <h2>深入：一個 jQuery 頁面的執行順序</h2>
+      <ol class="flow">
+        <li><span class="where client">head</span>下載 jQuery。從 CDN 引入時常帶 <code>integrity</code>：瀏覽器比對檔案的雜湊值，不符合（檔案被改過或版本不對）就拒絕執行，之後所有 <code>$</code> 都會出錯。</li>
+        <li><span class="where client">$(function(){…})</span>寫在 head 或 body 都只是「登記」，不會馬上執行。</li>
+        <li><span class="where client">解析 body</span>瀏覽器把剩下的 HTML 變成 DOM。</li>
+        <li><span class="where client">DOM ready</span>jQuery 依登記順序執行這些函式，通常在裡面綁定事件：<code>$("#btn").click(…)</code>。</li>
+        <li><span class="where client">使用者操作</span>點擊、輸入時才呼叫處理函式，函式裡用選擇器找元素、改內容或樣式。</li>
+        <li><span class="where client">非同步的部分</span>動畫的 callback、setTimeout、AJAX 的 success，都是「之後才回來執行」，寫在它們後面的程式會先跑。</li>
+      </ol>
+      <p>範例 jq_jquery2.html 的「it doesn't work!」：para2 的 <code>hide()</code> 寫在 ready 外面、元素之前，執行時選不到任何東西；jQuery 選不到元素時不會報錯，只是什麼都不做。</p>
+
+      <h2>深入：選擇器對照</h2>
+      <table>
+        <thead><tr><th>寫法</th><th>選到什麼</th></tr></thead>
+        <tbody>
+          <tr><td><code>$("p")</code>、<code>$(".test")</code>、<code>$("#test")</code></td><td>所有 p、所有 class="test"、id="test"（和 CSS 一樣）</td></tr>
+          <tr><td><code>$("ul li:first")</code></td><td>第一個 ul 的第一個 li</td></tr>
+          <tr><td><code>$("tr:even")</code></td><td>索引為偶數（0、2、4…）的列</td></tr>
+          <tr><td><code>$("a[href$='.pdf']")</code></td><td>href 以 .pdf 結尾的連結</td></tr>
+          <tr><td><code>$(this)</code></td><td>事件處理函式裡，觸發事件的那個元素</td></tr>
+        </tbody>
+      </table>
+
+      <h2>深入：取值、設值、新增的對照</h2>
+      <table>
+        <thead><tr><th>方法</th><th>不帶參數（取值）</th><th>帶參數（設值）</th></tr></thead>
+        <tbody>
+          <tr><td><code>text()</code></td><td>純文字內容</td><td>設成純文字，標籤會原樣顯示</td></tr>
+          <tr><td><code>html()</code></td><td>內容含標籤</td><td>設成 HTML，標籤會被解析</td></tr>
+          <tr><td><code>val()</code></td><td>表單欄位目前的值</td><td>改變欄位的值</td></tr>
+          <tr><td><code>attr("href")</code></td><td>屬性值</td><td><code>attr("href", "新網址")</code></td></tr>
+          <tr><td><code>css("color")</code></td><td>樣式值</td><td><code>css("color", "red")</code></td></tr>
+        </tbody>
+      </table>
+<pre><code class="language-plaintext">        before()
+        &lt;div id="box"&gt;
+            prepend()
+            原本的內容
+            append()
+        &lt;/div&gt;
+        after()</code></pre>
+
+      <h2>深入：計時器怎麼排程</h2>
+      <ol class="flow">
+        <li><span class="where client">setTimeout(fn, 1000)</span>把 fn 排到 1 秒後執行一次，並回傳一個編號；這一行本身馬上結束。</li>
+        <li><span class="where client">setInterval(fn, 1000)</span>每 1 秒執行一次 fn，直到 <code>clearInterval(編號)</code>。</li>
+        <li><span class="where client">時間到</span>瀏覽器等目前正在執行的程式跑完，才執行排定的 fn，所以時間只是「最少多久」。</li>
+        <li><span class="where client">停止</span>清除時要用當初拿到的編號。把新的編號存進同一個變數會覆蓋舊的，舊的計時器就再也停不掉（ass3_settimeout2.html 的問題）。</li>
+      </ol>
+<pre><code class="language-javascript">let timer = null;
+$("#start").click(function () {
+  if (timer !== null) return;              // 已經在跑就不要再開一個
+  timer = setInterval(tick, 1000);
+});
+$("#stop").click(function () {
+  clearInterval(timer);
+  timer = null;
+});</code></pre>
+
+      <h2>深入：四個圖表函式庫怎麼選</h2>
+      <table>
+        <thead><tr><th>函式庫</th><th>畫在哪裡</th><th>特色</th><th>授權</th></tr></thead>
+        <tbody>
+          <tr><td>Chart.js</td><td>&lt;canvas&gt;</td><td>設定物件就能畫，最容易上手</td><td>開源免費</td></tr>
+          <tr><td>Highcharts</td><td>SVG</td><td>圖表種類多、互動完整</td><td>個人與教育免費，商用要授權</td></tr>
+          <tr><td>Google Charts</td><td>SVG</td><td>先載入 loader.js，再依需要載入套件</td><td>免費，從 Google 載入</td></tr>
+          <tr><td>D3.js</td><td>SVG</td><td>把資料綁到圖形元素自己畫，最彈性也最難</td><td>開源免費</td></tr>
+        </tbody>
+      </table>
+      <p>jQuery UI 的元件（Datepicker、Autocomplete、Slider、Dialog、Progressbar）都需要三樣東西：jQuery UI 的 CSS 主題、jQuery、jquery-ui.js，而且 jQuery 要先載入。</p>
+
+      <h2>深入：一次 AJAX 請求的完整流程</h2>
+      <ol class="flow">
+        <li><span class="where client">$.ajax({url, type, data, dataType})</span>組出 HTTP 請求：type 是 GET 時 data 接在網址後面，POST 時放進請求本文。</li>
+        <li><span class="where client">立刻返回</span>不等回應，下一行程式馬上執行。</li>
+        <li><span class="where server">伺服器</span>收到請求、執行程式（第七週的 PHP）、回傳文字或 JSON。</li>
+        <li><span class="where client">收到回應</span>依 dataType（沒寫就看回應標頭）解析；成功呼叫 success(result)，網路錯誤、解析失敗或跨網域被擋就呼叫 error。</li>
+        <li><span class="where client">更新畫面</span>在 success 裡用 jQuery 只改需要的部分，頁面不會重新載入。</li>
+      </ol>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>jQuery 的一切都是 <code>$(選擇器).動作()</code>，程式包在 document ready 裡。取值不帶參數、設值帶參數；append 加在裡面、after 加在外面。走訪讓你從一個元素找到相關元素。AJAX 讓網頁不重新整理就能和伺服器交換資料。</p>

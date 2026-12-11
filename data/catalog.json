@@ -291,6 +291,12 @@
           "desc": "電腦名詞的白話解釋。"
         },
         {
+          "kind": "mentioned",
+          "title": "臺大地理系網站",
+          "url": "http://www.geog.ntu.edu.tw/index.php/tw/",
+          "desc": "講義連結與 head 範例使用的網址。"
+        },
+        {
           "kind": "practice",
           "title": "MDN：HTML 結構化內容（含 Test your skills）",
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
@@ -401,6 +407,36 @@
           "title": "font-size 單位說明（Wibibi）",
           "url": "https://www.wibibi.com/info.php?tid=93",
           "desc": "px、em、% 等單位比較。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "TechTerms",
+          "url": "https://techterms.com/",
+          "desc": "講義定義名詞時引用的電腦術語辭典。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools：CSS 顏色值試做",
+          "url": "https://www.w3schools.com/css/tryit.asp?filename=trycss_color_values",
+          "desc": "RGB、RGBA、HEX、HSL、HSLA 各種寫法並排比較，可以直接改。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools：Bootstrap 格線系統",
+          "url": "https://www.w3schools.com/bootstrap/bootstrap_grid_system.asp",
+          "desc": "講義 xs／sm／md／lg 斷點表的出處（Bootstrap 3 的數字）。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Chrome DevTools 說明",
+          "url": "https://developers.google.com/web/tools/chrome-devtools",
+          "desc": "用檢查面板即時修改樣式的官方說明。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Chrome DevTools 示範影片",
+          "url": "https://youtu.be/x4q86IjJFag",
+          "desc": "講義「快速調樣式」附的操作影片。"
         },
         {
           "kind": "practice",
@@ -583,6 +619,30 @@
           "title": "政府資料開放平臺：展覽資訊",
           "url": "https://data.gov.tw/dataset/6012",
           "desc": "講義用來示範 JSON 的資料集。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "TechTerms",
+          "url": "https://techterms.com/",
+          "desc": "講義定義名詞時引用的電腦術語辭典。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "W3Schools：JavaScript HTML DOM",
+          "url": "https://www.w3schools.com/js/js_htmldom.asp",
+          "desc": "DOM 樹狀結構圖的出處。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Snipcademy：Browser Object Model",
+          "url": "https://code.snipcademy.com/tutorials/javascript/browser-object-model/introduction",
+          "desc": "BOM（window、location、history…）結構的參考圖。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "JSToolNpp（Notepad++ 外掛）",
+          "url": "https://sourceforge.net/projects/jsminnpp/",
+          "desc": "講義介紹在 Notepad++ 把 JSON 排版好讀的外掛。"
         },
         {
           "kind": "practice",
@@ -792,6 +852,24 @@
           "title": "Google Charts",
           "url": "https://developers.google.com/chart",
           "desc": "Google 的圖表服務。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "TechTerms",
+          "url": "https://techterms.com/",
+          "desc": "講義定義名詞時引用的電腦術語辭典。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Hostucan：什麼是 CDN",
+          "url": "https://www.hostucan.com/cdn",
+          "desc": "講義說明 CDN 節點分布時引用的文章。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Google Charts 文件",
+          "url": "https://google-developers.appspot.com/chart/interactive/docs/",
+          "desc": "講義介紹 Google Charts 時的官方文件連結。"
         },
         {
           "kind": "practice",
@@ -1078,6 +1156,12 @@
           "desc": "講義向量資料範例的來源。"
         },
         {
+          "kind": "mentioned",
+          "title": "中研院人社中心 QGIS 教學：30m DEM",
+          "url": "http://gis.rchss.sinica.edu.tw/qgis/?p=1619",
+          "desc": "講義 30 公尺 DEM 範例的出處。"
+        },
+        {
           "kind": "practice",
           "title": "QGIS Training Manual",
           "url": "https://docs.qgis.org/latest/en/docs/training_manual/index.html",
@@ -1269,6 +1353,36 @@
           "desc": "期末專題找題目的靈感。"
         },
         {
+          "kind": "mentioned",
+          "title": "GeoJSON 規格",
+          "url": "https://geojson.org/",
+          "desc": "GeoJSON 標準的官方說明。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "geojson.io",
+          "url": "https://geojson.io/",
+          "desc": "在地圖上畫圖形、即時看到對應的 GeoJSON。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Wikipedia：OpenStreetMap",
+          "url": "https://en.wikipedia.org/wiki/OpenStreetMap",
+          "desc": "OSM 的歷史與介紹。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Geofabrik：關於 OpenStreetMap",
+          "url": "https://www.geofabrik.de/geofabrik/openstreetmap.html",
+          "desc": "Geofabrik 對 OSM 的說明。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Mapbox GL JS 指南",
+          "url": "https://docs.mapbox.com/mapbox-gl-js/guides/",
+          "desc": "講義 Map API 一節介紹 Mapbox GL JS 的官方指南。"
+        },
+        {
           "kind": "practice",
           "title": "OSM Queries：Overpass 教學",
           "url": "https://osm-queries.ldodds.com/tutorial/",
@@ -1368,6 +1482,12 @@
           "title": "ArcGIS：About Web GIS",
           "url": "https://enterprise.arcgis.com/en/server/latest/create-web-apps/windows/about-web-gis.htm",
           "desc": "WebGIS 定義的出處。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers 快速入門",
+          "url": "https://openlayers.org/en/latest/doc/quickstart.html",
+          "desc": "建立第一張地圖的官方教學（官網用 import 寫法，課堂改用 CDN 全域寫法）。"
         },
         {
           "kind": "practice",
@@ -1519,6 +1639,60 @@
           "title": "OGC 標準（WMS / WFS / WMTS）",
           "url": "https://www.ogc.org/",
           "desc": "講義參考文獻。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers 快速入門",
+          "url": "https://openlayers.org/en/latest/doc/quickstart.html",
+          "desc": "官方的第一張地圖教學。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers 下載",
+          "url": "https://openlayers.org/download/",
+          "desc": "下載 ol.js、ol.css 到本機使用。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers v4.6.5 發布頁",
+          "url": "https://github.com/openlayers/openlayers/releases/tag/v4.6.5",
+          "desc": "老師建議參考的不需編譯版本，dist 與 examples 兩個壓縮檔。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers 範例：Animation",
+          "url": "https://openlayers.org/en/latest/examples/animation.html",
+          "desc": "講義介紹 OpenLayers 範例集時截圖的範例。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OpenLayers GitHub",
+          "url": "https://github.com/openlayers/openlayers/",
+          "desc": "原始碼與各版本。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "Wikipedia：Well-known text",
+          "url": "https://en.wikipedia.org/wiki/Well-known_text",
+          "desc": "WKT 幾何文字格式。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "ArcGIS Enterprise：About Web GIS",
+          "url": "http://enterprise.arcgis.com/en/server/latest/create-web-apps/windows/about-web-gis.htm",
+          "desc": "講義參考資料：Web GIS 架構說明。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "OGC（WMS、WFS、WMTS）",
+          "url": "http://www.opengeospatial.org/",
+          "desc": "講義參考資料：地圖服務標準。"
+        },
+        {
+          "kind": "mentioned",
+          "title": "國土測繪中心 NLSC WMTS",
+          "url": "http://maps.nlsc.gov.tw/S_Maps/wmts",
+          "desc": "通用電子地圖等圖磚服務的位址。"
         },
         {
           "kind": "practice",

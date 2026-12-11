@@ -98,6 +98,50 @@
         <p>同一個 GeoJSON 裡同時有點和面時，在 QGIS 匯入要指定要載入哪一種幾何類型。</p>
       </div>
 
+      <h2>深入：拿到一份資料時，怎麼判斷座標系統</h2>
+      <ol class="flow">
+        <li><span class="where client">看欄位名稱</span>lat／lng、緯度／經度通常是 WGS84；X／Y、TWD97_X 通常是平面座標。</li>
+        <li><span class="where client">看數字位數</span>緯度 2 位、經度 3 位（25.01、121.53）→ WGS84（EPSG:4326）；X 6 位、Y 7 位（302000、2768000）→ TM2（TWD97 或 TWD67）；X 8 位（13529770）→ Web Mercator（EPSG:3857）。</li>
+        <li><span class="where client">TWD97 還是 TWD67</span>兩者位數一樣，要看資料說明或年代：2000 年後的政府資料多半是 TWD97（EPSG:3826）；用錯會整批偏移約東西 800 公尺、南北 200 公尺。</li>
+        <li><span class="where client">看附檔</span>Shapefile 的 .prj、GeoJSON 的 crs 屬性會直接寫出座標系統。</li>
+        <li><span class="where client">放到地圖上驗證</span>在 QGIS 匯入後疊上底圖，點有沒有落在預期的地方，是最後也最可靠的檢查。</li>
+      </ol>
+      <p>同一個點（臺大附近）在三種座標系統的樣子：WGS84 是 [121.5397, 25.0174]（經度在前）；Web Mercator 約 [13529771, 2878201]（公尺）。</p>
+
+      <h2>深入：網格還是向量？依用途選</h2>
+      <table>
+        <thead><tr><th>要處理的東西</th><th>建議</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td>高程、降雨、溫度這種到處都有值、連續變化的現象</td><td>網格</td><td>每一格都有一個值，適合計算坡度、內插</td></tr>
+          <tr><td>衛星影像、正射影像</td><td>網格</td><td>本來就是像素</td></tr>
+          <tr><td>捷運站、公廁、YouBike 站</td><td>向量（點）</td><td>只關心少數位置，還要帶屬性</td></tr>
+          <tr><td>道路、河川、捷運路線</td><td>向量（線）</td><td>形狀細、需要連通關係</td></tr>
+          <tr><td>行政區、土地使用分區</td><td>向量（面）</td><td>邊界明確，常要依屬性上色</td></tr>
+        </tbody>
+      </table>
+      <p>網頁地圖兩種都會用到：底圖多半是網格圖磚（圖片），疊在上面可以點選的資料則是向量（GeoJSON）。</p>
+
+      <h2>深入：規則網格 DTM 的兩個檔案</h2>
+      <p>內政部 20 公尺 DTM 用兩個檔描述一張網格：</p>
+      <ul>
+        <li><strong>.hdr（標頭）</strong>：記錄左下角座標、格子大小（20 公尺）、行數與列數、沒有資料時的值。有了這些，才能把「第幾列第幾行」換算成實際座標。</li>
+        <li><strong>.grd（資料）</strong>：依序存每一格的高程值。</li>
+      </ul>
+      <p>只拿到 .grd 而沒有 .hdr，就像只有一串數字卻不知道它們排在地圖的哪裡。這和 Shapefile「要整組一起給」是同一個道理。</p>
+
+      <h2>深入：Shapefile 與 GeoJSON 比較</h2>
+      <table>
+        <thead><tr><th></th><th>ESRI Shapefile</th><th>GeoJSON</th></tr></thead>
+        <tbody>
+          <tr><td>檔案</td><td>一組同名檔（.shp、.shx、.dbf，通常加 .prj）</td><td>單一文字檔</td></tr>
+          <tr><td>格式</td><td>二進位，不能用文字編輯器看</td><td>JSON 文字，人和程式都看得懂</td></tr>
+          <tr><td>幾何類型</td><td>一個檔只能有一種（點、線或面）</td><td>同一個檔可以混合</td></tr>
+          <tr><td>座標系統</td><td>任意，寫在 .prj</td><td>規格上是 WGS84（EPSG:4326）</td></tr>
+          <tr><td>適合</td><td>桌面 GIS 交換資料</td><td>網頁地圖直接讀取</td></tr>
+        </tbody>
+      </table>
+      <p>所以課堂的流程是：在 QGIS 開 Shapefile 或 CSV → 檢查座標 → Save Features As 成 GeoJSON（EPSG:4326）→ 放進網站給 OpenLayers 讀。</p>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>網格用格子存值，適合連續現象；向量用座標存點線面，省空間但邊界是硬的。Shapefile 是一組檔案，GeoJSON 是單一文字檔。臺灣資料多半是 TWD97（EPSG:3826），網頁地圖顯示用 Web Mercator（EPSG:3857），交換資料用 WGS84（EPSG:4326）。</p>

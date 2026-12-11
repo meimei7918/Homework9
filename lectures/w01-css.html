@@ -99,6 +99,61 @@ h1 { color: navy; font-size: 32px; }
       <h2>快速調樣式的技巧</h2>
       <p>在 Chrome 開發者工具的檢查面板，可以直接修改元素的樣式並即時看到結果，調到滿意再抄回 CSS 檔。</p>
 
+      <h2>深入：瀏覽器怎麼決定一個元素的樣式</h2>
+      <p>講義列出的優先順序（行內 &gt; 內部 &gt; 匯入 &gt; 外部 &gt; 瀏覽器預設，且「後面的規則會被套用」）其實是三個步驟的結果：</p>
+      <ol class="flow">
+        <li><span class="where client">收集</span>瀏覽器讀完 HTML 裡所有 &lt;link&gt;、&lt;style&gt;、style 屬性，把每一條規則記下來。</li>
+        <li><span class="where client">比對</span>對每個元素，找出所有「選擇器選得到它」的規則。例如 <code>&lt;p id="a" class="b"&gt;</code> 會被 p、.b、#a 三種選擇器同時選到。</li>
+        <li><span class="where client">比權重</span>同一個屬性有多條規則時，先比選擇器權重：行內樣式 &gt; id &gt; class（含屬性、偽類）&gt; 標籤。權重最高的勝出。</li>
+        <li><span class="where client">比順序</span>權重一樣時，<strong>在 HTML 裡越後面讀到的規則勝出</strong>。內部和外部樣式表誰贏，取決於 &lt;style&gt; 和 &lt;link&gt; 誰寫在後面。</li>
+        <li><span class="where client">繼承與預設</span>沒有任何規則設定的屬性，有些會從父元素繼承（如 color、font-family），其他就用瀏覽器預設值。</li>
+      </ol>
+      <table>
+        <thead><tr><th>情況</th><th>誰贏</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td><code>p {color:red}</code> vs <code>.note {color:blue}</code></td><td>blue</td><td>class 權重比標籤高</td></tr>
+          <tr><td><code>#a {color:red}</code> vs <code>.note {color:blue}</code></td><td>red</td><td>id 權重比 class 高</td></tr>
+          <tr><td>style.css 的 <code>p {color:red}</code> 在前，&lt;style&gt; 的 <code>p {color:blue}</code> 在後</td><td>blue</td><td>權重相同，後面的勝出</td></tr>
+          <tr><td>style 屬性 <code>color:green</code> vs 任何選擇器</td><td>green</td><td>行內樣式權重最高</td></tr>
+        </tbody>
+      </table>
+
+      <h2>深入：position 的定位基準</h2>
+      <table>
+        <thead><tr><th>值</th><th>top／left 以誰為基準</th><th>原本的位置</th><th>捲動頁面時</th></tr></thead>
+        <tbody>
+          <tr><td>static</td><td>無效</td><td>照常佔位</td><td>跟著內容走</td></tr>
+          <tr><td>relative</td><td>自己原本的位置</td><td>保留（空出來）</td><td>跟著內容走</td></tr>
+          <tr><td>absolute</td><td>最近一個 position 不是 static 的祖先；沒有就是 body</td><td>不保留，後面的元素會補上</td><td>跟著那個祖先走</td></tr>
+          <tr><td>fixed</td><td>瀏覽器視窗</td><td>不保留</td><td>固定不動</td></tr>
+          <tr><td>sticky</td><td>捲到門檻前像 relative，之後像 fixed</td><td>保留</td><td>到門檻後黏住</td></tr>
+        </tbody>
+      </table>
+      <p>WebGIS 介面最常用的組合：地圖容器設 <code>position: relative</code>，按鈕或圖例設 <code>position: absolute; top: 10px; right: 10px</code>，就會疊在地圖右上角；重疊時用 z-index 決定誰在上面。</p>
+
+      <h2>深入：顏色的六種寫法</h2>
+      <table>
+        <thead><tr><th>寫法</th><th>例子</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>名稱</td><td><code>tomato</code></td><td>約 140 個內建名稱</td></tr>
+          <tr><td>RGB</td><td><code>rgb(255, 99, 71)</code></td><td>紅綠藍各 0～255</td></tr>
+          <tr><td>RGBA</td><td><code>rgba(255, 99, 71, 0.5)</code></td><td>最後一個是透明度 0～1</td></tr>
+          <tr><td>HEX</td><td><code>#ff6347</code></td><td>RGB 的十六進位寫法，兩位一組</td></tr>
+          <tr><td>HSL</td><td><code>hsl(9, 100%, 64%)</code></td><td>色相 0～360、飽和度、亮度</td></tr>
+          <tr><td>HSLA</td><td><code>hsla(9, 100%, 64%, 0.5)</code></td><td>再加透明度</td></tr>
+        </tbody>
+      </table>
+      <p>六種寫法可以表示同一個顏色。地圖圖層常用 RGBA，讓填色半透明、看得到底圖（W06 的面樣式 <code>rgba(0, 0, 255, 0.3)</code>）。</p>
+
+      <h2>深入：Bootstrap 格線怎麼依寬度換行</h2>
+      <ol class="flow">
+        <li><span class="where client">載入</span>head 的 &lt;link&gt; 先下載 bootstrap.min.css，裡面用 media query 為每個斷點寫好規則。</li>
+        <li><span class="where client">量寬度</span>瀏覽器依目前視窗寬度，判斷哪些斷點的規則生效。</li>
+        <li><span class="where client">套用欄寬</span><code>col-md-4</code> 在 md 以上寬度是 4/12；比 md 窄時沒有對應規則，欄位回到佔滿 12 格，於是上下排列。</li>
+        <li><span class="where client">縮放視窗</span>寬度跨過斷點時重新套用，所以 rwd.html 拉動視窗時版面會跳換。</li>
+      </ol>
+      <p>同一個元素可以寫多組，例如 <code>class="col-12 col-md-6 col-lg-4"</code>：手機一欄、平板兩欄、桌機三欄。</p>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>CSS 有行內、內部、外部三種套用方式，正式專案用外部樣式表。版面靠盒模型（margin / padding）與 position；衝突看權重，同權重後者勝。要支援手機，用 Bootstrap 的 container / row / col 格線。</p>

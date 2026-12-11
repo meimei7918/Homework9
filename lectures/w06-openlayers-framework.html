@@ -141,6 +141,60 @@ geolocation.on("change:position", function () {
 });</code></pre>
       <p>講義用的是舊式的 <code>keyCode</code>（Delete 是 46），現代寫法用 <code>e.key</code> 比較好讀。</p>
 
+      <h2>深入：框架頁面的載入順序</h2>
+      <p>講義的「三個檔案」各自分成「載入時立刻執行」和「DOM ready 後才執行」兩部分，順序如下（以 11/19 版展示系統為例）：</p>
+      <ol class="flow">
+        <li><span class="where client">head</span>載入 Bootstrap、jQuery、jQuery UI、OpenLayers、proj4。之後的程式都依賴它們，所以一定在最前面。</li>
+        <li><span class="where client">body</span>解析導覽列、側邊欄、<code>&lt;div id="map"&gt;</code>。</li>
+        <li><span class="where client">map.js 立刻執行</span>註冊座標系統 → 建立 View、Map → 定義 layers 與樣式 → initLayers() 產生選單並加入圖層 → 登記點擊事件。</li>
+        <li><span class="where client">main.js 立刻執行</span>計算版面高度、建立 Accordion，登記 ready 函式。</li>
+        <li><span class="where client">draw.js</span>整段在 ready 裡，只登記。</li>
+        <li><span class="where client">DOM ready</span>依順序執行：顯示預設底圖並綁定圖層選項 → 綁定側邊欄按鈕 → 建立繪圖圖層與按鈕事件。</li>
+      </ol>
+      <p>所以 map.js 一定要在 div 之後（要找得到容器），也一定要在 main.js、draw.js 之前（它們要用到 map）。</p>
+
+      <h2>深入：樣式怎麼套到圖徵上</h2>
+      <table>
+        <thead><tr><th>寫法</th><th>效果</th><th>什麼時候用</th></tr></thead>
+        <tbody>
+          <tr><td><code>layer.setStyle(new ol.style.Style({…}))</code></td><td>整個圖層同一種樣式</td><td>捷運站全部黑點紅框</td></tr>
+          <tr><td><code>layer.setStyle(function (feature) { … return style; })</code></td><td>每個圖徵依屬性回傳不同樣式</td><td>依車站類型上色、只畫臺北市界</td></tr>
+          <tr><td>沒有設定樣式</td><td>OpenLayers 預設的藍色樣式</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>樣式函式在每次重畫時都會對每個圖徵呼叫一次，回傳 undefined 或 null 的圖徵就不畫。</p>
+
+      <h2>深入：點擊查詢與 Popup 的完整流程</h2>
+      <ol class="flow">
+        <li><span class="where client">準備</span>建立一個 HTML 元素（資訊框）→ <code>new ol.Overlay({element})</code> → <code>map.addOverlay</code>，一開始不給位置所以看不見。</li>
+        <li><span class="where client">點擊</span><code>map.on('singleclick', evt)</code>：evt.pixel 是螢幕位置，evt.coordinate 是地圖座標（EPSG:3857）。</li>
+        <li><span class="where client">找圖徵</span><code>map.forEachFeatureAtPixel(evt.pixel, …)</code> 回傳點到的第一個圖徵；沒點到就是 undefined。</li>
+        <li><span class="where client">填內容</span>用 <code>feature.get('name')</code> 或 <code>feature.getProperties()</code> 取屬性，組成文字或表格放進資訊框。</li>
+        <li><span class="where client">顯示或關閉</span>有圖徵就 <code>overlay.setPosition(evt.coordinate)</code>；沒有就 <code>setPosition(undefined)</code> 收起來。</li>
+      </ol>
+      <p>屬性名稱要和資料一致：11/19 版的台北捷運站欄位是中文（中文站名…），沒有 name，所以用 get('name') 的資訊框不會出現。</p>
+
+      <h2>深入：讀入 TWD97 資料的流程</h2>
+      <ol class="flow">
+        <li><span class="where client">引入 proj4.js</span>OpenLayers 本身只認得 EPSG:4326 與 3857。</li>
+        <li><span class="where client">proj4.defs</span>告訴 proj4 EPSG:3826 的投影參數（橫麥卡托、中央經線 121°、尺度 0.9999、東偏 250000 公尺、GRS80）。</li>
+        <li><span class="where client">ol.proj.proj4.register(proj4)</span>把 proj4 認得的座標系統交給 OpenLayers。</li>
+        <li><span class="where client">讀資料</span>GeoJSON 檔有寫 crs 就照它；沒寫就在讀取時指定 <code>dataProjection: 'EPSG:3826'</code>、<code>featureProjection: 'EPSG:3857'</code>。</li>
+        <li><span class="where client">畫出</span>座標被換算成 3857 後，才和底圖對得上。</li>
+      </ol>
+
+      <h2>深入：繪製、編輯、刪除的互動怎麼搭配</h2>
+      <table>
+        <thead><tr><th>功能</th><th>需要的互動</th><th>使用者操作</th><th>結果放在哪</th></tr></thead>
+        <tbody>
+          <tr><td>繪製</td><td>Draw（指定 source 與 type）</td><td>點地圖加頂點，雙擊結束（點只要點一下）</td><td>Draw 指定的 source</td></tr>
+          <tr><td>編輯</td><td>Select＋Modify</td><td>先點選圖徵，再拖曳節點</td><td>直接改原本的圖徵</td></tr>
+          <tr><td>刪除</td><td>Select（Alt＋點選）＋ keydown</td><td>選好後按 Delete</td><td>從圖徵所在的 source 移除</td></tr>
+          <tr><td>下載</td><td>不需要互動</td><td>按按鈕</td><td>GeoJSON 字串（3857 轉回 4326）</td></tr>
+        </tbody>
+      </table>
+      <p>同時有好幾個互動時要注意：切換功能前先 <code>map.removeInteraction</code> 移除舊的，否則點一下可能同時觸發畫圖和選取。</p>
+
       <h2>小結</h2>
       <div class="callout key">
         <p>WebGIS 網站分成 index.html（介面）、map.js（地圖與圖層）、main.js（互動）。樣式用 Style 的 image / stroke / fill。Popup＝點擊事件找圖徵＋Overlay。TWD97 資料要用 proj4 定義並註冊。繪圖用 Draw，編輯用 Select＋Modify，刪除用 Select＋鍵盤事件。</p>
